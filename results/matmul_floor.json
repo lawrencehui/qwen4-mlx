@@ -1,0 +1,20 @@
+{
+  "step_ms": 26.314666378311813,
+  "groups_ms": {
+    "gdn": 3.74331243801862,
+    "attention": 1.418729079887271,
+    "hyper_mixers": 2.0328544778749347,
+    "experts": 4.120041499845684,
+    "shared_router": 1.6659584362059832,
+    "lm_head": 1.5853331424295902
+  },
+  "ops": {
+    "gdn": 60,
+    "attention": 20,
+    "hyper_mixers": 162,
+    "experts": 40,
+    "shared_router": 160,
+    "lm_head": 1
+  },
+  "matmuls_ms": 12.054853956215084
+}

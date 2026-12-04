@@ -1,0 +1,5 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True}
+1. real decode inputs: 0 of 640 routings pick a different expert set; max|weight diff| 1.5e-07
+1. random inputs: 0 of 160 routings pick a different expert set; max|weight diff| 1.2e-07
+2. stage E on vs off: max|logit diff| 2 (logit scale 22.4); top-1 same 16/16
+PASS

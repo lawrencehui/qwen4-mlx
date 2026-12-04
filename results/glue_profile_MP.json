@@ -1,0 +1,90 @@
+{
+  "gdn": {
+    "ms": 4.662708495743573,
+    "kernels": 90,
+    "matmul_ms": 3.74331243801862,
+    "glue_ms": 0.9193960577249527,
+    "top": {
+      "QuantizedMatmul": 60,
+      "CustomKernel": 30
+    }
+  },
+  "attention": {
+    "ms": 2.5365205947309732,
+    "kernels": 200,
+    "matmul_ms": 1.418729079887271,
+    "glue_ms": 1.1177915148437023,
+    "top": {
+      "SliceUpdate": 50,
+      "RMSNorm": 30,
+      "RoPE": 30,
+      "QuantizedMatmul": 20,
+      "Multiply": 20,
+      "AsType": 20,
+      "ScaledDotProductAttention": 10,
+      "Sigmoid": 10
+    }
+  },
+  "mixers": {
+    "ms": 5.3821459878236055,
+    "kernels": 162,
+    "matmul_ms": 2.0328544778749347,
+    "glue_ms": 3.349291509948671,
+    "top": {
+      "CustomKernel": 162
+    }
+  },
+  "moe": {
+    "ms": 7.022854057140648,
+    "kernels": 520,
+    "matmul_ms": 5.785999936051667,
+    "glue_ms": 1.2368541210889816,
+    "top": {
+      "QuantizedMatmul": 120,
+      "AsType": 80,
+      "CustomKernel": 80,
+      "GatherQMM": 80,
+      "Matmul": 40,
+      "CompiledSigmoidBroadcastBroadcastMultiplyBroadcastBroadcastMultiply": 40,
+      "CompiledSigmoidBroadcastBroadcastMultiply": 40,
+      "Multiply": 40
+    }
+  },
+  "inject": {
+    "ms": 0.5374789470806718,
+    "kernels": 80,
+    "matmul_ms": 0.0,
+    "glue_ms": 0.5374789470806718,
+    "top": {
+      "CompiledBroadcastBroadcastMultiply": 40,
+      "Add": 40
+    }
+  },
+  "ple": {
+    "ms": 0.6622289074584842,
+    "kernels": 30,
+    "matmul_ms": 0.0,
+    "glue_ms": 0.6622289074584842,
+    "top": {
+      "Multiply": 6,
+      "Concatenate": 3,
+      "RMSNorm": 3,
+      "BitwiseXor": 2,
+      "CustomKernel": 2,
+      "QuantizedMatmul": 2,
+      "Contiguous": 2,
+      "Sum": 1
+    }
+  },
+  "head": {
+    "ms": 1.5706251142546535,
+    "kernels": 5,
+    "matmul_ms": 1.5853331424295902,
+    "glue_ms": -0.014708028174936771,
+    "top": {
+      "Gather": 3,
+      "Quantize": 1,
+      "QuantizedMatmul": 1
+    }
+  }
+}

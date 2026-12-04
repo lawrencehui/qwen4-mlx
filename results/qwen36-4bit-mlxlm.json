@@ -1,0 +1,152 @@
+{
+  "label": "qwen36-4bit-mlxlm",
+  "model": "/Users/work/.cache/huggingface/hub/models--mlx-community--Qwen3.6-35B-A3B-4bit/snapshots/38740b847e4cb78f352aba30aa41c76e08e6eb46/",
+  "load_s": 9.210281916894019,
+  "gen": 128,
+  "kv_bits": null,
+  "mlx": "0.32.5",
+  "results": {
+    "512": {
+      "runs": [
+        {
+          "ctx": 512,
+          "gen_tokens": 128,
+          "prompt_tokens": 512,
+          "prefill_tps": 130.6852135921057,
+          "decode_tps": 72.30847759777355,
+          "ttft_wall_s": 5.233569416915998,
+          "total_wall_s": 7.015646625077352,
+          "decode_wall_tps": 71.26515025184088,
+          "peak_mem_gb": 20.191475534,
+          "finish": "length",
+          "warm": false
+        },
+        {
+          "ctx": 512,
+          "gen_tokens": 128,
+          "prompt_tokens": 512,
+          "prefill_tps": 670.0055713320378,
+          "decode_tps": 71.76151296839541,
+          "ttft_wall_s": 0.7654135830234736,
+          "total_wall_s": 2.5524857081472874,
+          "decode_wall_tps": 71.06596214811479,
+          "peak_mem_gb": 20.191475534,
+          "finish": "length",
+          "warm": true
+        },
+        {
+          "ctx": 512,
+          "gen_tokens": 128,
+          "prompt_tokens": 512,
+          "prefill_tps": 648.716588308938,
+          "decode_tps": 71.80249603242933,
+          "ttft_wall_s": 0.7904731661546975,
+          "total_wall_s": 2.5764020001515746,
+          "decode_wall_tps": 71.11145616915555,
+          "peak_mem_gb": 20.19152418,
+          "finish": "length",
+          "warm": true
+        },
+        {
+          "ctx": 512,
+          "gen_tokens": 128,
+          "prompt_tokens": 512,
+          "prefill_tps": 665.4100336563287,
+          "decode_tps": 72.62154170315056,
+          "ttft_wall_s": 0.7707048750016838,
+          "total_wall_s": 2.536572666140273,
+          "decode_wall_tps": 71.91931391314037,
+          "peak_mem_gb": 20.19152418,
+          "finish": "length",
+          "warm": true
+        }
+      ],
+      "summary": {
+        "prefill_tps": {
+          "median": 665.4100336563287,
+          "max": 670.0055713320378
+        },
+        "decode_tps": {
+          "median": 71.80249603242933,
+          "max": 72.62154170315056
+        },
+        "decode_wall_tps": {
+          "median": 71.11145616915555,
+          "max": 71.91931391314037
+        },
+        "all_full_length": true
+      }
+    },
+    "4096": {
+      "runs": [
+        {
+          "ctx": 4096,
+          "gen_tokens": 128,
+          "prompt_tokens": 4096,
+          "prefill_tps": 774.090867352363,
+          "decode_tps": 71.22948394212862,
+          "ttft_wall_s": 5.292512540938333,
+          "total_wall_s": 7.09277991601266,
+          "decode_wall_tps": 70.54507666937896,
+          "peak_mem_gb": 21.524178334,
+          "finish": "length",
+          "warm": false
+        },
+        {
+          "ctx": 4096,
+          "gen_tokens": 128,
+          "prompt_tokens": 4096,
+          "prefill_tps": 790.7367837691088,
+          "decode_tps": 70.33178125038651,
+          "ttft_wall_s": 5.1812712089158595,
+          "total_wall_s": 7.00448395893909,
+          "decode_wall_tps": 69.65725749690034,
+          "peak_mem_gb": 21.524178334,
+          "finish": "length",
+          "warm": true
+        },
+        {
+          "ctx": 4096,
+          "gen_tokens": 128,
+          "prompt_tokens": 4096,
+          "prefill_tps": 788.7739962500193,
+          "decode_tps": 70.97505260501009,
+          "ttft_wall_s": 5.194142999825999,
+          "total_wall_s": 7.000853749923408,
+          "decode_wall_tps": 70.29348776119963,
+          "peak_mem_gb": 21.524178334,
+          "finish": "length",
+          "warm": true
+        },
+        {
+          "ctx": 4096,
+          "gen_tokens": 128,
+          "prompt_tokens": 4096,
+          "prefill_tps": 790.5186589295935,
+          "decode_tps": 70.42260949194508,
+          "ttft_wall_s": 5.182620499981567,
+          "total_wall_s": 7.003670916892588,
+          "decode_wall_tps": 69.73996920712679,
+          "peak_mem_gb": 21.524178334,
+          "finish": "length",
+          "warm": true
+        }
+      ],
+      "summary": {
+        "prefill_tps": {
+          "median": 790.5186589295935,
+          "max": 790.7367837691088
+        },
+        "decode_tps": {
+          "median": 70.42260949194508,
+          "max": 70.97505260501009
+        },
+        "decode_wall_tps": {
+          "median": 69.73996920712679,
+          "max": 70.29348776119963
+        },
+        "all_full_length": true
+      }
+    }
+  }
+}

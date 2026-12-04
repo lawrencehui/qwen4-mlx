@@ -1,0 +1,6 @@
+vendor/
+.venv/
+.venv-*/
+__pycache__/
+results/*.dot
+.DS_Store

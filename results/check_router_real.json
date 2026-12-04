@@ -1,0 +1,18 @@
+{
+  "real decode inputs": {
+    "routings": 640,
+    "expert_set_differs": 0,
+    "max_weight_diff": 1.4901161193847656e-07
+  },
+  "random inputs": {
+    "routings": 160,
+    "expert_set_differs": 0,
+    "max_weight_diff": 1.1920928955078125e-07
+  },
+  "E_on_vs_off": {
+    "max_logit_diff": 2.0,
+    "logit_scale": 22.375,
+    "top1_same": 16,
+    "steps": 16
+  }
+}

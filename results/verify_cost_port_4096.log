@@ -1,0 +1,6 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True}
+S=1: 30.6 ms  (1.00x S=1)
+S=2: 38.5 ms  (1.26x S=1)
+S=3: 48.1 ms  (1.58x S=1)
+S=4: 54.7 ms  (1.79x S=1)
+S=6: 64.0 ms  (2.10x S=1)

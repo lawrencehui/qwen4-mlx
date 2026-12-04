@@ -1,0 +1,9 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True}
+gdn          4.66 ms     90 kernels  matmuls  3.74 ms  rest  0.92 ms  {'QuantizedMatmul': 60, 'CustomKernel': 30}
+attention    2.54 ms    200 kernels  matmuls  1.42 ms  rest  1.12 ms  {'SliceUpdate': 50, 'RMSNorm': 30, 'RoPE': 30, 'QuantizedMatmul': 20, 'Multiply': 20, 'AsType': 20, 'ScaledDotProductAttention': 10, 'Sigmoid': 10}
+mixers       5.38 ms    162 kernels  matmuls  2.03 ms  rest  3.35 ms  {'CustomKernel': 162}
+moe          7.02 ms    520 kernels  matmuls  5.79 ms  rest  1.24 ms  {'QuantizedMatmul': 120, 'AsType': 80, 'CustomKernel': 80, 'GatherQMM': 80, 'Matmul': 40, 'CompiledSigmoidBroadcastBroadcastMultiplyBroadcastBroadcastMultiply': 40, 'CompiledSigmoidBroadcastBroadcastMultiply': 40, 'Multiply': 40}
+inject       0.54 ms     80 kernels  matmuls  0.00 ms  rest  0.54 ms  {'CompiledBroadcastBroadcastMultiply': 40, 'Add': 40}
+ple          0.66 ms     30 kernels  matmuls  0.00 ms  rest  0.66 ms  {'Multiply': 6, 'Concatenate': 3, 'RMSNorm': 3, 'BitwiseXor': 2, 'CustomKernel': 2, 'QuantizedMatmul': 2, 'Contiguous': 2, 'Sum': 1}
+head         1.57 ms      5 kernels  matmuls  1.59 ms  rest -0.01 ms  {'Gather': 3, 'Quantize': 1, 'QuantizedMatmul': 1}
+sum of components 22.4 ms, 1087 kernels

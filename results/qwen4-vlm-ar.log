@@ -1,0 +1,12 @@
+loaded in 8.7s, active mem 34.7 GB
+{"ctx": 512, "gen_tokens": 128, "prefill_tps": 50.62930166043433, "decode_tps": 17.747595995967185, "ttft_s": 10.112720958190039, "total_s": 17.268619708018377, "peak_mem_gb": 35.77048795, "nonce": 835549143, "warm": false}
+{"ctx": 512, "gen_tokens": 128, "prefill_tps": 419.74679104495203, "decode_tps": 30.00818402174144, "ttft_s": 1.2197829999495298, "total_s": 5.451961791841313, "peak_mem_gb": 35.774335686, "nonce": 473233031, "warm": true}
+{"ctx": 512, "gen_tokens": 128, "prefill_tps": 448.2910269970557, "decode_tps": 30.09539648325015, "ttft_s": 1.1421152090188116, "total_s": 5.362029708921909, "peak_mem_gb": 35.774352178, "nonce": 125467289, "warm": true}
+{"ctx": 512, "gen_tokens": 128, "prefill_tps": 396.37515447992735, "decode_tps": 30.139884961162057, "ttft_s": 1.2917055829893798, "total_s": 5.505391207989305, "peak_mem_gb": 35.774352178, "nonce": 8043909, "warm": true}
+512 {"prefill_tps": {"median": 419.74679104495203, "max": 448.2910269970557}, "decode_tps": {"median": 30.09539648325015, "max": 30.139884961162057}, "all_full_length": true}
+{"ctx": 4096, "gen_tokens": 128, "prefill_tps": 457.3403126947484, "decode_tps": 27.42906163681174, "ttft_s": 8.956131542101502, "total_s": 13.586257125018165, "peak_mem_gb": 37.03576908, "nonce": 97327825, "warm": false}
+{"ctx": 4096, "gen_tokens": 128, "prefill_tps": 461.43734663523145, "decode_tps": 27.253269326425453, "ttft_s": 8.876611375017092, "total_s": 13.536602749954909, "peak_mem_gb": 37.037940361, "nonce": 978152988, "warm": true}
+{"ctx": 4096, "gen_tokens": 128, "prefill_tps": 463.09162045291396, "decode_tps": 27.657123673315134, "ttft_s": 8.844902000157163, "total_s": 13.436847334029153, "peak_mem_gb": 37.037907593, "nonce": 866512239, "warm": true}
+{"ctx": 4096, "gen_tokens": 128, "prefill_tps": 459.1596278164686, "decode_tps": 27.926517378007556, "ttft_s": 8.92064491705969, "total_s": 13.468293959042057, "peak_mem_gb": 37.035851012, "nonce": 625162102, "warm": true}
+4096 {"prefill_tps": {"median": 461.43734663523145, "max": 463.09162045291396}, "decode_tps": {"median": 27.657123673315134, "max": 27.926517378007556}, "all_full_length": true}
+wrote /Users/work/Dev/research/llm-research/experiments/qwen4-mlx/results/qwen4-vlm-ar.json

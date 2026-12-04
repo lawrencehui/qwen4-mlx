@@ -1,0 +1,5 @@
+patch: {'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True}
+logit scale 20.00; max diff per step: [0.7812, 0.7188, 1.5039, 0.7383, 2.1152, 1.1113, 1.5312, 3.0, 1.5, 23.625, 21.7812, 28.5176, 18.4219, 18.2344, 23.4609, 21.3281, 17.0, 22.1953, 23.5312, 25.1094, 25.6895, 23.5, 21.75, 20.3125, 19.8906, 21.125, 18.0625, 19.1719, 20.1562, 17.2109, 10.3125, 14.8438, 21.7734]
+greedy tokens agree: False (first divergence at step 8)
+ref : '  # noqa: E402\n\nMAX_STEPS = 40\nMAX_OBS = 4000\nMAX_FILE = 60'
+new : '  # noqa: E402  (validate.py has no main guard; importing is side-effect-free)\n\nMAX_STEPS = 40\n'

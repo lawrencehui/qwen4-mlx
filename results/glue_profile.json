@@ -1,0 +1,95 @@
+{
+  "gdn": {
+    "ms": 4.748333478346467,
+    "kernels": 90,
+    "matmul_ms": 3.74331243801862,
+    "glue_ms": 1.005021040327847,
+    "top": {
+      "QuantizedMatmul": 60,
+      "CustomKernel": 30
+    }
+  },
+  "attention": {
+    "ms": 2.9635210521519184,
+    "kernels": 200,
+    "matmul_ms": 1.418729079887271,
+    "glue_ms": 1.5447919722646475,
+    "top": {
+      "SliceUpdate": 50,
+      "RMSNorm": 30,
+      "RoPE": 30,
+      "QuantizedMatmul": 20,
+      "Multiply": 20,
+      "AsType": 20,
+      "ScaledDotProductAttention": 10,
+      "Sigmoid": 10
+    }
+  },
+  "mixers": {
+    "ms": 8.455708506517112,
+    "kernels": 487,
+    "matmul_ms": 2.0328544778749347,
+    "glue_ms": 6.422854028642178,
+    "top": {
+      "QuantizedMatmul": 162,
+      "RMSNorm": 81,
+      "Multiply": 81,
+      "CompiledBroadcastDivideSigmoidMultiply": 81,
+      "CustomKernel": 81,
+      "Full": 1
+    }
+  },
+  "moe": {
+    "ms": 6.888604024425149,
+    "kernels": 520,
+    "matmul_ms": 5.785999936051667,
+    "glue_ms": 1.1026040883734822,
+    "top": {
+      "QuantizedMatmul": 120,
+      "AsType": 80,
+      "CustomKernel": 80,
+      "GatherQMM": 80,
+      "Matmul": 40,
+      "CompiledSigmoidBroadcastBroadcastMultiplyBroadcastBroadcastMultiply": 40,
+      "CompiledSigmoidBroadcastBroadcastMultiply": 40,
+      "Multiply": 40
+    }
+  },
+  "inject": {
+    "ms": 0.4430831177160144,
+    "kernels": 80,
+    "matmul_ms": 0.0,
+    "glue_ms": 0.4430831177160144,
+    "top": {
+      "CompiledBroadcastBroadcastMultiply": 40,
+      "Add": 40
+    }
+  },
+  "ple": {
+    "ms": 2.116187009960413,
+    "kernels": 106,
+    "matmul_ms": 0.0,
+    "glue_ms": 2.116187009960413,
+    "top": {
+      "Gather": 51,
+      "Quantize": 16,
+      "Multiply": 9,
+      "BitwiseXor": 4,
+      "Concatenate": 4,
+      "RMSNorm": 3,
+      "Remainder": 2,
+      "QuantizedMatmul": 2
+    }
+  },
+  "head": {
+    "ms": 1.7519789980724454,
+    "kernels": 5,
+    "matmul_ms": 1.5853331424295902,
+    "glue_ms": 0.16664585564285517,
+    "top": {
+      "Gather": 3,
+      "Quantize": 1,
+      "QuantizedMatmul": 1
+    }
+  }
+}

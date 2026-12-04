@@ -1,0 +1,10 @@
+# Versions the README numbers were measured with (Python 3.12.13, macOS 27.2, M1 Max), 2026-12-04.
+# mlx-lm is NOT the PyPI release: see "Setup" in README.md (mlx-lm main at 3c5fda5 + patches/mlx-lm-3c5fda5-pr2140.diff).
+mlx==0.32.5
+mlx-metal==0.32.5
+numpy==2.5.5
+tiktoken==0.14.0
+transformers==5.26.0
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.5.0

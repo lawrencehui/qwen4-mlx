@@ -1,0 +1,11 @@
+drafter: Qwen4ExpMTPDraftModel
+loaded in 8.3s, active mem 35.2 GB
+{"ctx": 512, "gen_tokens": 128, "prefill_tps": 55.55163576532146, "decode_tps": 15.15423717048564, "ttft_s": 9.216650292044505, "total_s": 17.5971447089687, "peak_mem_gb": 36.280536074, "nonce": 835549143, "warm": false}
+{"ctx": 512, "gen_tokens": 128, "prefill_tps": 450.0893968180095, "decode_tps": 32.04563736483605, "ttft_s": 1.137551792198792, "total_s": 5.100649750092998, "peak_mem_gb": 36.284987202, "nonce": 473233031, "warm": true}
+{"ctx": 512, "gen_tokens": 128, "prefill_tps": 443.5559207193982, "decode_tps": 30.06631219990384, "ttft_s": 1.154307666933164, "total_s": 5.378304250072688, "peak_mem_gb": 36.284995546, "nonce": 125467289, "warm": true}
+512 {"prefill_tps": {"median": 446.82265876870383, "max": 450.0893968180095}, "decode_tps": {"median": 31.055974782369944, "max": 32.04563736483605}, "all_full_length": true}
+{"ctx": 4096, "gen_tokens": 128, "prefill_tps": 461.8884559987016, "decode_tps": 29.655491626239815, "ttft_s": 8.867941917153075, "total_s": 13.150453959126025, "peak_mem_gb": 37.548569585, "nonce": 8043909, "warm": false}
+{"ctx": 4096, "gen_tokens": 128, "prefill_tps": 467.59180754955975, "decode_tps": 31.280702464078825, "ttft_s": 8.759777083061635, "total_s": 12.8197882079985, "peak_mem_gb": 37.54901302, "nonce": 97327825, "warm": true}
+{"ctx": 4096, "gen_tokens": 128, "prefill_tps": 470.49651711176045, "decode_tps": 29.580300662395846, "ttft_s": 8.705696750199422, "total_s": 12.999094625003636, "peak_mem_gb": 37.548996688, "nonce": 978152988, "warm": true}
+4096 {"prefill_tps": {"median": 469.04416233066013, "max": 470.49651711176045}, "decode_tps": {"median": 30.430501563237335, "max": 31.280702464078825}, "all_full_length": true}
+wrote /Users/work/Dev/research/llm-research/experiments/qwen4-mlx/results/qwen4-vlm-mtp-b4.json

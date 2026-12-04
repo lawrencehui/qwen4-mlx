@@ -1,0 +1,11 @@
+PLE on layer 1; heads 16; eos 248044; vocab 248320
+1. embedding: 0 of 4096000 elements differ
+2. PLE layer + per-token states, S=1: at most 0 elements differ (output has 8192); largest |diff| / max|out| 0.00e+00
+2. PLE layer + per-token states, S=2: at most 0 elements differ (output has 16384); largest |diff| / max|out| 0.00e+00
+2. PLE layer + per-token states, S=3: at most 132 elements differ (output has 24576); largest |diff| / max|out| 7.44e-04
+2. PLE layer + per-token states, S=8: at most 333 elements differ (output has 65536); largest |diff| / max|out| 1.53e-03
+   kinds: key_proj QuantizedLinear, value_proj QuantizedLinear
+3. S=1: stock 1.96 ms, stage P 0.69 ms
+3. S=2: stock 3.49 ms, stage P 0.75 ms
+3. S=3: stock 5.31 ms, stage P 0.77 ms
+PASS

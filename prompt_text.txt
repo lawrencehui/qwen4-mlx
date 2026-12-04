@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Agentic eval: a local model (llama-server, OpenAI-compatible, --jinja tool calling) acts as a coding
+agent on the held-out commit-tasks (VALID rows from parents-agent, houseparty, incity_game).
+
+Per task: worktree at the parent (dependencies set up exactly as commit-tasks/validate.py does) ->
+agent loop (request = commit message with trailers stripped; tools confined to the worktree; no shell,
+no git, no network) -> the commit's test-file changes are written over the agent's tree (Rust inline
+tests re-inserted with validate.swap_rust_tests) -> the task's selection is run in validate's no-network
+sandbox -> resolved iff every FAIL_TO_PASS and every PASS_TO_PASS id passes.
+
+    python3 -u agent_eval.py --port 8820 --model-name q35 --out results/q35.jsonl
+    python3 -u agent_eval.py --dry-run          # scripted fake model: noop must fail, oracle must pass
+"""
+import argparse, collections, contextlib, fcntl, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CT = os.path.join(os.path.dirname(HERE), "commit-tasks")
+sys.path.insert(0, CT)
+import validate as V  # noqa: E402  (reused: worktrees, dep setup, sandboxed runners, swap_rust_tests)
+
+HELD_OUT = ("./faffless/parents-agent", "./ashlock-labs/houseparty", "./ai-dev/game-dev/incity_game")
+KNOWN_FLAKY = {"cargo:houseparty-daemon:main.rs::push_tests::a_blocked_agent_sends_a_real_push_to_a_real_subscription"}
+MAX_TOOL_OUT = 12000
+SKIP_DIRS = {".git", "node_modules", "target", "__pycache__", ".venv", "venv", "dist", ".next"}
+
+
+def log(*a):
+    V.log(*a)
+
+
+# =====================================================================================================
+# tasks
+# =====================================================================================================
+def load_tasks(split="heldout"):
+    """heldout: VALID tasks in the 3 eval repos. train: VALID tasks everywhere else (best-of-N data, never eval)."""
+    last = {}
+    for l in open(V.TASKS):
+        if l.strip():
+            r = json.loads(l); last[r["hash"]] = r          # last row per hash wins
+    keep = (lambda rp: rp in HELD_OUT) if split == "heldout" else (lambda rp: rp not in HELD_OUT)
+    rows = [r for r in last.values() if r["status"] == "VALID" and keep(r["repo"])]
+    # round-robin over repos so --n N covers all of them
+    repos = sorted({r["repo"] for r in rows}, key=lambda rp: (list(HELD_OUT).index(rp) if rp in HELD_OUT else 99, rp))
+    by = collections.OrderedDict((rp, sorted([r for r in rows if r["repo"] == rp], key=lambda r: r["hash"])) for rp in repos)
+    out = []
+    while any(by.values()):
+        for rp in by:
+            if by[rp]: out.append(by[rp].pop(0))
+    return out
+
+
+def request_text(row):
+    msg = row.get("message") or ""
+    return "\n".join(l for l in msg.strip().splitlines() if not V.TRAILER.match(l.strip())).strip()
+
+
+def check_ids(row):
+    drop = set(row.get("flaky_tests") or []) | KNOWN_FLAKY
+    return [t for t in row["FAIL_TO_PASS"] if t not in drop], [t for t in row["PASS_TO_PASS"] if t not in drop]
+
+
+# =====================================================================================================
+# environment: same setup as validate.process(), stopped at the parent instead of running before/after
+# =====================================================================================================
+class SetupError(Exception):
+    pass
+
+
+class TaskEnv:
+    pass
+
+
+@contextlib.contextmanager
+def task_env(row, logdir):
+    path = os.path.join(V.DEV, row["repo"]); h = row["hash"]; parent = row["parent"]
+    task = {"repo": row["repo"], "hash": h, "slug": V.slug(row["repo"])}
+    pb = sorted({p for rep in (row.get("env_repairs") or []) for p in rep.get("prebuild", [])})
+    if pb: task["prebuild"] = pb
+    test_files, rs_inline, _ = V.classify_files(path, parent, h)
+    got = [f for _, f in test_files] + [f for _, f in rs_inline]
+    if sorted(got) != sorted(row["test_files"]):
+        raise SetupError(f"classify_files disagrees with the task row: {got} vs {row['test_files']}")
+    groups = collections.defaultdict(list)
+    for st, f in test_files:
+        r = V.runner_for(f)
+        if r and st != "D": groups[r].append(f)
+    for st, f in rs_inline: groups["cargo"].append(f)
+    cheap = {k: v for k, v in groups.items() if not k.startswith("DEFER")}
+    wt = V.worktree_path(task)
+    node_stash = []
+    try:
+        V.add_worktree(path, wt, h)            # deps are set up from the commit state, as in validate.py
+        env_errs = []; plan = []
+        if "pytest" in cheap:
+            byroot = collections.defaultdict(list)
+            for f in cheap["pytest"]: byroot[V.py_root(wt, f)].append(f)
+            for root, fs in byroot.items():
+                vdir, err = V.ensure_venv(wt, task, root, logdir)
+                if err: env_errs.append(err)
+                else: plan.append(("pytest", root, fs, vdir))
+        if "node" in cheap:
+            js_test = re.compile(r"\.(test|spec)\.[cm]?[jt]sx?$|(^|/)__tests__/")
+            bypkg = collections.defaultdict(list)
+            for f in [f for f in cheap["node"] if js_test.search(f)]:
+                pk = V.nearest(wt, f, ["package.json"])
+                if pk is None: env_errs.append(f"no package.json for {f}"); continue
+                bypkg[pk].append(f)
+            for pk, fs in bypkg.items():
+                rn = V.node_runner(wt, pk); up = pk
+                while not rn and up:
+                    up = os.path.dirname(up)
+                    if os.path.exists(os.path.join(wt, up, "package.json")): rn = V.node_runner(wt, up)
+                if rn: pk = up
+                if not rn: env_errs.append(f"no js test runner for {pk}"); continue
+                wsroot, pm, lk = V.node_ws_root(wt, pk)
+                cache, err = V.ensure_node(wt, task, wsroot, pm, lk, logdir)
+                if err: env_errs.append(err); continue
+                node_stash.append((wsroot, cache))
+                plan.append(("node", pk, fs, (wsroot, rn)))
+        if "cargo" in cheap:
+            for rev in (h, parent):
+                if rev != h: V.checkout(wt, rev)
+                V.link_external_path_deps(path, wt)
+                p = V.sh(["cargo", "fetch"], cwd=wt, env=V.base_env(), timeout=1200)
+                if p.returncode: env_errs.append("cargo fetch failed: " + p.stderr.strip()[-200:])
+            V.checkout(wt, h)
+            sels = V.cargo_selectors(wt, cheap["cargo"])
+            if sels: plan.append(("cargo", None, cheap["cargo"], sels))
+            else: env_errs.append("could not map .rs test files to cargo targets")
+        if env_errs or not plan:
+            raise SetupError("; ".join(env_errs) or "empty plan")
+        V.checkout(wt, parent)                 # agent starts here; reset --hard + clean (keeps node_modules)
+        e = TaskEnv()
+        e.path, e.wt, e.h, e.parent, e.task, e.plan = path, wt, h, parent, task, plan
+        e.test_files, e.rs_inline, e.logdir = test_files, rs_inline, logdir
+        yield e
+    finally:
+        for wsroot, cache in node_stash:
+            try: V.stash_node(wt, wsroot, cache)
+            except Exception as ex: log("stash_node failed", ex)
+        V.remove_worktree(path, wt)
+
+
+def git_bytes(path, rev, f):
+    return subprocess.run(["git", "-C", path, "show", f"{rev}:{f}"], capture_output=True).stdout
+
+
+def hidden_tests_absent(e):
+    """True iff every task test file in the worktree is still the parent's version (no leak of new tests)."""
+    for st, f in e.test_files + e.rs_inline:
+        dst = os.path.join(e.wt, f)
+        if st == "A":
+            if os.path.exists(dst): return False, f
+        else:
+            if not os.path.exists(dst) or open(dst, "rb").read() != git_bytes(e.path, e.parent, f): return False, f
+    return True, None
+
+
+def apply_hidden_tests(e):
+    """Write the commit's test-path files over the agent's tree; re-insert Rust inline tests."""
+    notes = []
+    for st, f in e.test_files:
+        dst = os.path.join(e.wt, f)
+        if st == "D":
+            if os.path.lexists(dst): os.remove(dst)
+            continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if os.path.islink(dst): os.remove(dst)
+        open(dst, "wb").write(git_bytes(e.path, e.h, f))
+    for st, f in e.rs_inline:
+        dst = os.path.join(e.wt, f)
+        if not os.path.exists(dst):
+            notes.append(f"{f}: agent tree has no such file; inline tests not inserted"); continue
+        try:
+            sw = V.swap_rust_tests(open(dst, errors="replace").read(), git_bytes(e.path, e.h, f).decode("utf-8", "replace"))
+        except ValueError as ex:
+            notes.append(f"{f}: could not re-insert inline tests ({ex})"); continue
+        open(dst, "w").write(sw)
+    return notes
+
+
+def hidden_check(e, row):
+    t0 = time.time()
+    notes = apply_hidden_tests(e)
+    if e.task.get("prebuild"): V.prebuild_ws(e.wt, e.task["prebuild"], e.logdir, "check")
+    res, meta = V.run_plan(e.plan, e.wt, e.task, "check", e.logdir)
+    f2p, p2p = check_ids(row)
+    f2p_fail = [t for t in f2p if res.get(t) != "pass"]
+    p2p_fail = [t for t in p2p if res.get(t) != "pass"]
+    return {"resolved": not f2p_fail and not p2p_fail, "f2p_total": len(f2p), "f2p_failed": f2p_fail[:50],
+            "n_f2p_failed": len(f2p_fail), "p2p_total": len(p2p), "p2p_failed": p2p_fail[:50], "n_p2p_failed": len(p2p_fail),
+            "check_notes": notes, "check_runs": [{k: m.get(k) for k in ("cmd", "rc", "timeout", "secs", "n", "compile_error", "env_error")} for m in meta],
+            "check_s": round(time.time() - t0, 1)}
+
+
+# =====================================================================================================
+# tools (confined to the worktree; no shell, no git, no network)
+# =====================================================================================================
+TOOLS = [
+    {"name": "list_dir", "description": "List a directory in the repository.",
+     "parameters": {"type": "object", "properties": {"path": {"type": "string", "description": "relative path, default ."}}}},
+    {"name": "read_file", "description": "Read a text file with line numbers. Use start_line/end_line for large files (max 400 lines per call).",
+     "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "start_line": {"type": "integer"}, "end_line": {"type": "integer"}}, "required": ["path"]}},
+    {"name": "grep", "description": "Search file contents with an extended regular expression (grep -rnE). Returns at most 200 matching lines.",
+     "parameters": {"type": "object", "properties": {"pattern": {"type": "string"}, "path": {"type": "string", "description": "relative dir or file, default ."}}, "required": ["pattern"]}},
+    {"name": "edit_file", "description": "Replace exactly one occurrence of old_string with new_string in a file.",
+     "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "old_string": {"type": "string"}, "new_string": {"type": "string"}}, "required": ["path", "old_string", "new_string"]}},
+    {"name": "write_file", "description": "Create or overwrite a file with the given content.",
+     "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}},
+    {"name": "apply_patch", "description": "Apply a unified diff (git diff format, paths a/... b/...) to the repository.",
+     "parameters": {"type": "object", "properties": {"patch": {"type": "string"}}, "required": ["patch"]}},
+    {"name": "run_tests", "description": "Run the repository's existing tests relevant to this task (no network). Optionally pass paths of test files to run instead.",
+     "parameters": {"type": "object", "properties": {"paths": {"type": "array", "items": {"type": "string"}}}}},
+    {"name": "finish", "description": "Call when the change is complete.",
+     "parameters": {"type": "object", "properties": {"summary": {"type": "string"}}}},
+]
+OPENAI_TOOLS = [{"type": "function", "function": t} for t in TOOLS]
+
+
+class ToolError(Exception):
+    pass
+
+
+class Tools:
+    def __init__(self, e):
+        self.e = e; self.wt = os.path.realpath(e.wt); self.n_runs = 0
+
+    def _path(self, p, write=False):
+        p = (p or ".").strip()
+        if os.path.isabs(p):
+            if not (os.path.normpath(p) + "/").startswith(self.wt + "/"): raise ToolError("path must be inside the repository")
+            p = os.path.relpath(os.path.normpath(p), self.wt)
+        full = os.path.normpath(os.path.join(self.wt, p))
+        if not (full + "/").startswith(self.wt + "/"): raise ToolError("path escapes the repository")
+        rel = os.path.relpath(full, self.wt)
+        if rel.split(os.sep)[0] == ".git" or "/.git/" in "/" + rel + "/": raise ToolError("access to .git is not allowed")
+        if write:
+            real = os.path.realpath(full)
+            if not (real + "/").startswith(self.wt + "/"): raise ToolError("path resolves outside the repository")
+        return full, rel
+
+    def list_dir(self, path="."):
+        full, rel = self._path(path)
+        if not os.path.isdir(full): raise ToolError(f"not a directory: {rel}")
+        out = []
+        for n in sorted(os.listdir(full)):
+            if n == ".git": continue
+            out.append(n + ("/" if os.path.isdir(os.path.join(full, n)) else ""))
+        return "\n".join(out[:500]) + (f"\n... ({len(out) - 500} more)" if len(out) > 500 else "")
+
+    def read_file(self, path, start_line=None, end_line=None):
+        full, rel = self._path(path)
+        if not os.path.isfile(full): raise ToolError(f"no such file: {rel}")
+        lines = open(full, errors="replace").read().splitlines()
+        s = max(1, int(start_line or 1)); en = min(len(lines), int(end_line or s + 399), s + 399)
+        body = "\n".join(f"{i:6d}\t{lines[i - 1]}" for i in range(s, en + 1))
+        tail = f"\n[lines {s}-{en} of {len(lines)}]" if (s > 1 or en < len(lines)) else ""
+        return body + tail
+
+    def grep(self, pattern, path="."):
+        full, rel = self._path(path)
+        cmd = ["grep", "-rnIE", *[f"--exclude-dir={d}" for d in sorted(SKIP_DIRS)], "-e", pattern, full]
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=60)
+        if p.returncode == 2: raise ToolError(p.stderr.strip()[:500])
+        lines = [l[len(self.wt) + 1:] if l.startswith(self.wt + "/") else l for l in p.stdout.splitlines()]
+        return "\n".join(lines[:200]) + (f"\n... ({len(lines) - 200} more matches)" if len(lines) > 2

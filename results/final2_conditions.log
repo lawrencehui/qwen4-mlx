@@ -1,0 +1,9 @@
+start: 19:01:50 load averages: 3.12 8.39 11.60; rustc running: 0
+final2_512: # 19:01:50 load averages: 3.12 8.39 11.60; rustc: 0
+final2_4096: # 19:04:12 load averages: 7.04 7.85 10.87; rustc: 0
+final2_512_vocab: # 19:08:54 load averages: 1.92 4.54 8.52; rustc: 0
+final2_4096_vocab: # 19:10:57 load averages: 3.01 4.15 7.82; rustc: 0
+final2_512_norouter: # 19:14:37 load averages: 3.26 3.47 6.69; rustc: 0
+final2_litert_512: # 19:16:17 load averages: 2.14 3.09 6.18; rustc: 0
+final2_litert_4096: # 19:16:43 load averages: 2.03 2.98 6.05; rustc: 0
+done: 19:17:32

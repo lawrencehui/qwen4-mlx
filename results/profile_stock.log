@@ -1,0 +1,38 @@
+kernel-launching primitives per decode step: 3292
+    642  Multiply
+    525  QuantizedMatmul
+    272  Sigmoid
+    271  AsType
+    204  RMSNorm
+    162  Divide
+    152  CompiledSigmoidBroadcastBroadcastMultiply
+    132  Sum
+    122  Add
+    120  Arange
+    120  GatherQMM
+     54  Gather
+     50  SliceUpdate
+     40  Matmul
+     40  Negative
+     40  ArgPartition
+     40  CompiledSigmoidBroadcastBroadcastMultiplyBroadcastBroadcastMultiply
+     40  GatherAxis
+     40  Softmax
+     34  Concatenate
+     32  Contiguous
+     31  Convolution
+     30  CompiledAsTypeExpNegativeBroadcastBroadcastAddBroadcastBroadcastLogAddExpAsTypeBroadcastBroadcastMultiplyExp
+     30  CustomKernel
+     30  RoPE
+     17  Quantize
+     10  ScaledDotProductAttention
+      4  BitwiseXor
+      2  Remainder
+      1  Equal
+sync decode step: median 31.19 ms (32.1 tok/s), min 30.30 ms
+   0.000 GB  embed row (~0)
+   1.939 GB  dense (attn, gdn, shared, router, hc, ple proj)
+   0.566 GB  experts (8 of 256)
+   0.000 GB  ngram table (rows hit only, ~0)
+   0.413 GB  lm_head
+bytes/step ~2.918 GB -> floor 7.30 ms at 400 GB/s

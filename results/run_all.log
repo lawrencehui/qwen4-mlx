@@ -1,0 +1,56 @@
+=== correctness: stock vs full port, real weights 14:23:31
+exit 0
+logit scale 20.00; max diff per step: [0.7812, 0.7188, 1.5039, 0.7383, 2.1152, 1.1113, 1.5312, 3.0, 1.5, 23.625, 21.7812, 28.5176, 18.4219, 18.2344, 23.4609, 21.3281, 17.0, 22.1953, 23.5312, 25.1094, 25.6895, 23.5, 21.75, 20.3125, 19.8906, 21.125, 18.0625, 19.1719, 20.1562, 17.2109, 10.3125, 14.8438, 21.7734]
+greedy tokens agree: False (first divergence at step 8)
+ref : '  # noqa: E402\n\nMAX_STEPS = 40\nMAX_OBS = 4000\nMAX_FILE = 60'
+new : '  # noqa: E402  (validate.py has no main guard; importing is side-effect-free)\n\nMAX_STEPS = 40\n'
+=== ablation, 512-token prompt 14:24:52
+exit 0
+stock      decode   35.2 (max   35.7)  prefill    507  peak 34.8 GB
+F+C        decode   37.8 (max   37.8)  prefill    524  peak 34.9 GB
++R         decode   36.9 (max   38.0)  prefill    505  peak 34.9 GB
++A         decode   40.4 (max   41.0)  prefill    512  peak 34.9 GB
++B         decode   41.0 (max   41.8)  prefill    502  peak 34.9 GB
++G         decode   43.2 (max   43.9)  prefill    528  peak 34.9 GB
++I         decode   43.2 (max   44.0)  prefill    523  peak 34.9 GB
+stock      greedy tokens identical to stock: 4/4 runs
+F+C        greedy tokens identical to stock: 0/4 runs
++R         greedy tokens identical to stock: 0/4 runs
++A         greedy tokens identical to stock: 0/4 runs
++B         greedy tokens identical to stock: 0/4 runs
++G         greedy tokens identical to stock: 0/4 runs
++I         greedy tokens identical to stock: 0/4 runs
+=== ablation, 4096-token prompt 14:27:15
+exit 0
+stock      decode   32.7 (max   33.0)  prefill    572  peak 36.0 GB
+F+C        decode   34.5 (max   34.6)  prefill    599  peak 36.5 GB
++R         decode   33.4 (max   34.3)  prefill    584  peak 36.5 GB
++A         decode   37.3 (max   37.4)  prefill    594  peak 36.5 GB
++B         decode   39.0 (max   39.0)  prefill    594  peak 36.5 GB
++G         decode   39.5 (max   39.5)  prefill    596  peak 36.5 GB
++I         decode   39.5 (max   39.6)  prefill    595  peak 36.5 GB
+stock      greedy tokens identical to stock: 3/3 runs
+F+C        greedy tokens identical to stock: 2/3 runs
++R         greedy tokens identical to stock: 2/3 runs
++A         greedy tokens identical to stock: 2/3 runs
++B         greedy tokens identical to stock: 1/3 runs
++G         greedy tokens identical to stock: 1/3 runs
++I         greedy tokens identical to stock: 1/3 runs
+=== mlx-vlm 0.8.3 plain decode 14:31:43
+exit 0
+512 {"prefill_tps": {"median": 419.74679104495203, "max": 448.2910269970557}, "decode_tps": {"median": 30.09539648325015, "max": 30.139884961162057}, "all_full_length": true}
+4096 {"prefill_tps": {"median": 461.43734663523145, "max": 463.09162045291396}, "decode_tps": {"median": 27.657123673315134, "max": 27.926517378007556}, "all_full_length": true}
+=== mlx-vlm 0.8.3 native MTP 14:33:29
+exit 1
+drafter kind: mtp
+=== profile stock 14:36:12
+exit 0
+kernel-launching primitives per decode step: 3292
+sync decode step: median 31.19 ms (32.1 tok/s), min 30.30 ms
+bytes/step ~2.918 GB -> floor 7.30 ms at 400 GB/s
+=== profile port 14:36:38
+exit 0
+kernel-launching primitives per decode step: 1489
+sync decode step: median 26.93 ms (37.1 tok/s), min 25.45 ms
+bytes/step ~1.433 GB -> floor 3.58 ms at 400 GB/s
+=== done 14:37:42

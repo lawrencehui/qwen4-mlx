@@ -1,0 +1,4 @@
+Usage: litert-lm benchmark [OPTIONS] [MODEL_REFERENCE]
+Try 'litert-lm benchmark --help' for help.
+
+Error: Speculative decoding (on) cannot be used with --prefill-tokens=512 and --decode-tokens=128, because synthetic prefill tokens and decoding past stop tokens skew draft acceptance rates. Pass `-p 0 -d 0 --prompt "..."` to benchmark with a real prompt, or `--speculative-decoding off`.

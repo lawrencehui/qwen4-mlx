@@ -1,0 +1,2 @@
+noise_2chunk  mean KL 0.00503  max KL 0.0734  top-1 0.984
+port          mean KL 0.00575  max KL 0.0368  top-1 0.969

@@ -1,0 +1,22 @@
+patched {'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True}; draft vocab full; active mem 34.3 GB
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 12.18543537320532, "decode_tps": 36.175566580022355, "ttft_s": 42.01737437513657, "peak_mem_gb": 35.454105233, "warm": false}
+mtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 439.5424367073645, "decode_tps": 37.7156310453972, "ttft_s": 1.164847708074376, "peak_mem_gb": 35.450584871, "warm": false, "drafted": 68, "accepted": 60, "rounds": 68, "first_diff_vs_ar": 30}
+mtp3 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 528.9825440156428, "decode_tps": 42.953252572458574, "ttft_s": 0.9678958328440785, "peak_mem_gb": 35.450568487, "warm": false, "drafted": 109, "accepted": 73, "rounds": 55, "first_diff_vs_ar": 51}
+mtp4 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 526.2095430893805, "decode_tps": 38.631387287148044, "ttft_s": 0.9729964169673622, "peak_mem_gb": 35.450568487, "warm": false, "drafted": 154, "accepted": 76, "rounds": 52, "first_diff_vs_ar": 51}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 513.4467861883365, "decode_tps": 36.28639120314709, "ttft_s": 0.9971822081133723, "peak_mem_gb": 35.456810813, "warm": true}
+mtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 527.7450535698019, "decode_tps": 45.18022194767061, "ttft_s": 0.9701654170639813, "peak_mem_gb": 35.450584871, "warm": true, "drafted": 65, "accepted": 62, "rounds": 65, "first_diff_vs_ar": 115}
+mtp3 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 568.8291884313959, "decode_tps": 42.81537078373806, "ttft_s": 0.9000944579020143, "peak_mem_gb": 35.450568487, "warm": true, "drafted": 110, "accepted": 72, "rounds": 55, "first_diff_vs_ar": 50}
+mtp4 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 531.5362613423548, "decode_tps": 39.125737440408265, "ttft_s": 0.9632456658873707, "peak_mem_gb": 35.450568487, "warm": true, "drafted": 152, "accepted": 77, "rounds": 51, "first_diff_vs_ar": 50}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 518.2105371894509, "decode_tps": 36.18612061181148, "ttft_s": 0.9880154170095921, "peak_mem_gb": 35.456827197, "warm": true}
+mtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 555.0705361454144, "decode_tps": 44.82720986330826, "ttft_s": 0.9224052920471877, "peak_mem_gb": 35.450584871, "warm": true, "drafted": 66, "accepted": 61, "rounds": 66, "first_diff_vs_ar": 125}
+mtp3 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 547.9173522771114, "decode_tps": 44.923809921542514, "ttft_s": 0.934447499923408, "peak_mem_gb": 35.450568487, "warm": true, "drafted": 104, "accepted": 75, "rounds": 52, "first_diff_vs_ar": 30}
+mtp4 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 551.042509582006, "decode_tps": 39.14082600256069, "ttft_s": 0.929147917078808, "peak_mem_gb": 35.450568487, "warm": true, "drafted": 152, "accepted": 76, "rounds": 51, "first_diff_vs_ar": 30}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 528.074794894941, "decode_tps": 36.25695517530389, "ttft_s": 0.9695596247911453, "peak_mem_gb": 35.456827193, "warm": true}
+mtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 554.172979435612, "decode_tps": 43.6887081507902, "ttft_s": 0.9238992498721927, "peak_mem_gb": 35.450584871, "warm": true, "drafted": 68, "accepted": 60, "rounds": 68, "first_diff_vs_ar": 33}
+mtp3 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 553.5555291979651, "decode_tps": 43.05209159091321, "ttft_s": 0.9249297911301255, "peak_mem_gb": 35.450568487, "warm": true, "drafted": 109, "accepted": 73, "rounds": 55, "first_diff_vs_ar": 33}
+mtp4 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 541.8737002145679, "decode_tps": 38.36703649028278, "ttft_s": 0.9448696251492947, "peak_mem_gb": 35.450568487, "warm": true, "drafted": 156, "accepted": 75, "rounds": 52, "first_diff_vs_ar": 33}
+512 ar {"prefill_tps": 518.2105371894509, "decode_tps": 36.25695517530389}
+512 mtp2 {"prefill_tps": 554.172979435612, "decode_tps": 44.82720986330826, "accept_rate": 0.9195979899497487, "tokens_per_round": 1.914572864321608, "same_as_ar": 0, "runs": 3}
+512 mtp3 {"prefill_tps": 553.5555291979651, "decode_tps": 43.05209159091321, "accept_rate": 0.6811145510835913, "tokens_per_round": 2.3518518518518516, "same_as_ar": 0, "runs": 3}
+512 mtp4 {"prefill_tps": 541.8737002145679, "decode_tps": 39.125737440408265, "accept_rate": 0.4956521739130435, "tokens_per_round": 2.4740259740259742, "same_as_ar": 0, "runs": 3}
+wrote /Users/work/Dev/research/llm-research/experiments/qwen4-mlx/results/mtp_portM_512.json

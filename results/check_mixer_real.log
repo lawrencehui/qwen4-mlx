@@ -1,0 +1,5 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': False}
+1. real decode states: worst 64.00 bf16 steps, 0.113% of elements differ
+1. random states S=1: worst 12.00 bf16 steps, 0.008% of elements differ
+1. random states S=3: worst 96.00 bf16 steps, 0.021% of elements differ
+2. 81 mixers: fused 6.68 ms, stage G path 8.31 ms

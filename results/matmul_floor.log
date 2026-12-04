@@ -1,0 +1,8 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True}
+step 26.3 ms; all matmuls alone 12.1 ms (443 ops)
+  gdn              3.74 ms  (60 ops)
+  attention        1.42 ms  (20 ops)
+  hyper_mixers     2.03 ms  (162 ops)
+  experts          4.12 ms  (40 ops)
+  shared_router    1.67 ms  (160 ops)
+  lm_head          1.59 ms  (1 ops)

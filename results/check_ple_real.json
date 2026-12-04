@@ -1,0 +1,38 @@
+{
+  "embedding_elements": 4096000,
+  "embedding_differ": 0,
+  "layer": {
+    "1": {
+      "differ_max": 0,
+      "max_rel_diff": 0.0,
+      "output_elements": 8192
+    },
+    "2": {
+      "differ_max": 0,
+      "max_rel_diff": 0.0,
+      "output_elements": 16384
+    },
+    "3": {
+      "differ_max": 132,
+      "max_rel_diff": 0.0007440476329065859,
+      "output_elements": 24576
+    },
+    "8": {
+      "differ_max": 333,
+      "max_rel_diff": 0.0015337422955781221,
+      "output_elements": 65536
+    }
+  },
+  "ms_S1": {
+    "stock": 1.9565625116229057,
+    "stage_P": 0.6871044170111418
+  },
+  "ms_S2": {
+    "stock": 3.4927709493786097,
+    "stage_P": 0.7466039387509227
+  },
+  "ms_S3": {
+    "stock": 5.30543748755008,
+    "stage_P": 0.7685414748266339
+  }
+}

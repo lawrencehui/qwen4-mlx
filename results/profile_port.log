@@ -1,0 +1,39 @@
+patch: {'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True}
+kernel-launching primitives per decode step: 1489
+    365  QuantizedMatmul
+    191  CustomKernel
+    150  Multiply
+    114  RMSNorm
+    101  AsType
+     81  CompiledBroadcastDivideSigmoidMultiply
+     80  GatherQMM
+     54  Gather
+     50  SliceUpdate
+     42  Add
+     41  CompiledSigmoidBroadcastBroadcastMultiply
+     40  CompiledBroadcastBroadcastMultiply
+     40  Matmul
+     40  CompiledSigmoidBroadcastBroadcastMultiplyBroadcastBroadcastMultiply
+     30  RoPE
+     17  Quantize
+     11  Sum
+     11  Sigmoid
+     10  ScaledDotProductAttention
+      4  BitwiseXor
+      4  Concatenate
+      2  Remainder
+      2  Contiguous
+      1  Equal
+      1  Select
+      1  Divide
+      1  Abs
+      1  Maximum
+      1  Sqrt
+      1  Sign
+sync decode step: median 26.93 ms (37.1 tok/s), min 25.45 ms
+   0.000 GB  embed row (~0)
+   0.831 GB  dense (attn, gdn, shared, router, hc, ple proj)
+   0.189 GB  experts (8 of 256)
+   0.000 GB  ngram table (rows hit only, ~0)
+   0.413 GB  lm_head
+bytes/step ~1.433 GB -> floor 3.58 ms at 400 GB/s

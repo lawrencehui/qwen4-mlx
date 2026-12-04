@@ -1,0 +1,12 @@
+patched {'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True}; draft vocab 99013; active mem 34.5 GB
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 11.645858385595877, "decode_tps": 45.85183779662356, "ttft_s": 43.964127250015736, "peak_mem_gb": 35.619321487, "warm": false}
+mtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 441.6709021806163, "decode_tps": 54.880256523117225, "ttft_s": 1.1592341661453247, "peak_mem_gb": 35.615801127, "warm": false, "drafted": 68, "accepted": 60, "rounds": 68, "first_diff_vs_ar": 54}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 501.9071899605367, "decode_tps": 46.270936003451126, "ttft_s": 1.0201089170295745, "peak_mem_gb": 35.622059845, "warm": true}
+mtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 507.8447714439205, "decode_tps": 57.62938790364364, "ttft_s": 1.0081820839550346, "peak_mem_gb": 35.615801127, "warm": true, "drafted": 65, "accepted": 62, "rounds": 65, "first_diff_vs_ar": 11}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 504.0617621505368, "decode_tps": 46.48017088273922, "ttft_s": 1.0157485420349985, "peak_mem_gb": 35.622059845, "warm": true}
+mtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 504.4438100429817, "decode_tps": 58.014842859343176, "ttft_s": 1.014979250030592, "peak_mem_gb": 35.615801127, "warm": true, "drafted": 65, "accepted": 63, "rounds": 65, "first_diff_vs_ar": 11}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 501.45693065982556, "decode_tps": 46.411541238288336, "ttft_s": 1.0210248751100153, "peak_mem_gb": 35.622059845, "warm": true}
+mtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 503.8177681087508, "decode_tps": 55.236348779434095, "ttft_s": 1.0162404591683298, "peak_mem_gb": 35.615801127, "warm": true, "drafted": 68, "accepted": 59, "rounds": 68, "first_diff_vs_ar": 53}
+512 ar {"prefill_tps": 501.9071899605367, "decode_tps": 46.411541238288336}
+512 mtp2 {"prefill_tps": 504.4438100429817, "decode_tps": 57.62938790364364, "accept_rate": 0.9292929292929293, "tokens_per_round": 1.9242424242424243, "same_as_ar": 0, "runs": 3}
+wrote /Users/work/Dev/research/llm-research/experiments/qwen4-mlx/results/final_M_512_vocab.json

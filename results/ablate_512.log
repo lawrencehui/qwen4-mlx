@@ -1,0 +1,16 @@
+stock      decode   35.2 (max   35.7)  prefill    507  peak 34.8 GB
+patch: {'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True}
+F+C        decode   37.8 (max   37.8)  prefill    524  peak 34.9 GB
++R         decode   36.9 (max   38.0)  prefill    505  peak 34.9 GB
++A         decode   40.4 (max   41.0)  prefill    512  peak 34.9 GB
++B         decode   41.0 (max   41.8)  prefill    502  peak 34.9 GB
++G         decode   43.2 (max   43.9)  prefill    528  peak 34.9 GB
++I         decode   43.2 (max   44.0)  prefill    523  peak 34.9 GB
+stock      greedy tokens identical to stock: 4/4 runs
+F+C        greedy tokens identical to stock: 0/4 runs
++R         greedy tokens identical to stock: 0/4 runs
++A         greedy tokens identical to stock: 0/4 runs
++B         greedy tokens identical to stock: 0/4 runs
++G         greedy tokens identical to stock: 0/4 runs
++I         greedy tokens identical to stock: 0/4 runs
+wrote /Users/work/Dev/research/llm-research/experiments/qwen4-mlx/results/ablate_512.json

@@ -1,0 +1,26 @@
+drafter kind: mtp
+loaded in 23.7s, active mem 69.4 GB
+Traceback (most recent call last):
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_vlm.py", line 93, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_vlm.py", line 76, in main
+    r = one(model, tok, n, a.gen, random.randrange(10**9), draft, a.block)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_vlm.py", line 36, in one
+    for t, _ in generate_step(mx.array([ids]), model, None, None, max_tokens=n_gen, temperature=0.0, **kw):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/.venv-vlm/lib/python3.12/site-packages/mlx_vlm/_generation_stream.py", line 18, in generate
+    value = next(iterator)
+            ^^^^^^^^^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/.venv-vlm/lib/python3.12/site-packages/mlx_vlm/generate/ar.py", line 540, in generate_step
+    yield from run_speculative_rounds(
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/.venv-vlm/lib/python3.12/site-packages/mlx_vlm/speculative/utils.py", line 366, in run_speculative_rounds
+    yield from _mtp_rounds(
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/.venv-vlm/lib/python3.12/site-packages/mlx_vlm/speculative/mtp.py", line 956, in _mtp_rounds
+    block_total = _dflash_block_total(draft_model, draft_block_size)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/.venv-vlm/lib/python3.12/site-packages/mlx_vlm/speculative/common.py", line 439, in _dflash_block_total
+    configured = int(draft_model.config.block_size)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'ModelConfig' object has no attribute 'block_size'

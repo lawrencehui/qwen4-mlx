@@ -1,0 +1,16 @@
+{
+  "real decode states": {
+    "worst_bf16_steps": 64.00000762939453,
+    "share_differ": 0.0011312354425465838
+  },
+  "random states S=1": {
+    "worst_bf16_steps": 12.000001907348633,
+    "share_differ": 7.582006987577639e-05
+  },
+  "random states S=3": {
+    "worst_bf16_steps": 96.00001525878906,
+    "share_differ": 0.0002133071360030784
+  },
+  "fused_ms": 6.680479506030679,
+  "stage_g_ms": 8.305749972350895
+}
