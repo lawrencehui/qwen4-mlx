@@ -1,12 +1,142 @@
-# Qwen4-35B-A3B on MLX (M1 Max 64 GB): speed, and an MLX port of alesha-pro/Strata's CUDA decode work
+# qwen4-mlx: Qwen4-35B-A3B on Apple silicon, 1.4x mlx-lm, and bitwise mlx-lm if you want it
 
-Started 2026-12-04. Model: `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` (oQ mixed 4/6/8-bit, 35.2 GB incl. 12.8 GB n-gram
-table and the MTP head). Results are filled in below as they are measured; nothing here is cited from a README.
+A set of Metal kernels and fusions for mlx-lm's Qwen4-35B-A3B (`mlx-community/Qwen4-35B-A3B-oQ4e-mtp`), applied
+to the loaded model with one call. Measured on one M1 Max 64 GB, mlx 0.32.5, against stock mlx-lm in the same
+process on the same prompts:
+
+- **Decode 1.41x to 1.42x, prefill 1.36x to 1.42x** with the fast profile.
+- **Decode 1.25x to 1.27x, prefill 1.15x to 1.27x with output that is bit for bit stock mlx-lm's** (the exact
+  profile). Identical greedy tokens in 10 of 10 runs; the whole-model audit below is the stronger check.
+- **76 tok/s decode at a 512-token prompt with the checkpoint's own MTP head** (1.95x stock), from a run made
+  before this session's fixes and without the wired limit (see the footnote).
+- Against Google's LiteRT-LM Metal backend on its own build of the model: the fast profile is ahead in every
+  cell (decode +5 to 9%, prefill +39 to 71%); the exact profile is ahead in prefill and 4 to 6% behind in decode.
+
+![Decode speed](docs/decode.svg)
+
+![Prefill speed](docs/prefill.svg)
+
+## The comparison
+
+Greedy, 128 tokens, median of 5 warm runs, every MLX row on the same nonce prompts. The charts and this table
+are drawn from the result files by `docs/make_charts.py`.
+
+| | decode 512 | decode 4096 | prefill 512 | prefill 4096 | output |
+|---|---|---|---|---|---|
+| stock mlx-lm (main + PR 2140) | 39.1 | 35.5 | 566 | 661 | reference |
+| LiteRT-LM nightly, Metal, its own 29.4 GB build | 51.0 | 47.8 | 450 | 674 | another model file |
+| **port, exact profile** | **48.9** (x1.25) | **45.0** (x1.27) | **649** (x1.15) | **838** (x1.27) | stock's bits |
+| **port, fast profile** | **55.6** (x1.42) | **50.2** (x1.41) | **771** (x1.36) | **936** (x1.42) | within stock's own float noise |
+| port, fast + pipelined MTP* | **76.1** (block 2) | **60.3** (block 3) | | | not token-identical to plain decode: same 128 tokens in 1 of 5 runs at 512, 2 of 5 at 4096 |
+
+Sources: `results/bench_profiles_z.json` (stock, exact, fast: 2026-12-05 13:40, 1-minute load about 2, wired
+limit set as `mlx_lm.stream_generate` sets it; stock measured first because the patch is one-way, the two
+profiles then alternating). `results/final3_*.json` and `final3_litert_*.log` (MTP and LiteRT: 2026-12-05 02:12,
+1-minute load 2.8 to 7.7, another session's simulator on the GPU).
+
+\* The MTP row and LiteRT come from the earlier run. That run had no wired limit (it costs MLX prefill, not
+decode) and predates the fixes to stages R, B and F; plain decode in it was 55.7 / 50.6, the same as the fast
+profile today (55.6 / 50.2), so I expect the MTP numbers to hold. Not re-measured.
+
+For scale, the same protocol on the previous generation, Qwen3.6-35B-A3B 4-bit, stock mlx-lm (first session,
+no wired limit): 71.8 / 70.4 decode, 665 / 791 prefill. Qwen4 adds hyper-connection mixers around every block and
+a 12.8 GB n-gram embedding; stock mlx-lm decodes it at about half of Qwen3.6's speed, and this port takes back
+part of that gap.
+
+## Two profiles
+
+```python
+import mlx.core as mx
+import qwen4_kernels as K, qwen4_tok
+from mlx_lm.generate import generate_step
+
+model, tok = qwen4_tok.load(MODEL_DIR)
+K.patch(model, F=True, R=True, C=True, A=True, B=True, G=True, I=True, M=True, P=True, E=True, X=True,
+        Y=True, Q=True, H=True, T=True, K=True, Z=True)   # each stage self-tests on the real weights at load
+K.set_profile("exact")                                   # or "fast"; switchable at any time
+mx.set_wired_limit(mx.device_info()["max_recommended_working_set_size"])   # as mlx_lm.stream_generate does
+for token, _ in generate_step(mx.array(tok.encode(prompt)), model, max_tokens=256): ...
+```
+
+- **exact**: every stage whose output is unpatched mlx-lm's bits. Use it where a result has to be reproducible
+  against stock mlx-lm: evals, regression tests, comparing checkpoints.
+- **fast**: adds three stages that sum in another order than mlx's kernels (M, E, Y) and fuses projections at
+  every row count. Its output differs from stock by about as much as stock differs from itself when a prompt is
+  read in two chunks instead of one: stage Y mean KL 0.0047 against that floor of 0.0050 (2048-token prompt,
+  256 teacher-forced steps), the decode stages with M, P, E 0.0058 against 0.0050 (top-1 0.969 against 0.984,
+  `results/kl_check_MPE.log`). Greedy text from the fast profile diverges from stock at some token.
+
+## What is in it
+
+| stage | what | where | in exact | measured gain |
+|---|---|---|---|---|
+| F | one quantized matmul per shared input (Gated DeltaNet and attention in-projections 4 into 1, shared expert and experts gate/up 2 into 1), a member run on its own where mlx would pick another kernel | both | yes | F + C +7% decode (ablation) |
+| A | Gated DeltaNet conv + norms + gates + recurrence + gated norm in one kernel | decode | yes | +9% decode (ablation) |
+| B, G | MoE combine, shared-expert gate and hyper-connection inject; mixer tail; one kernel each a layer | decode | yes | +7% decode (ablation) |
+| R | top-8 of 256 + softmax in one kernel, in mlx's arithmetic | both | yes | within noise |
+| P | the n-gram hash and 16 table lookups in two kernels | decode | yes | see notebook |
+| X | the experts' gate/up + SwiGLU and down projection as two direct kernels in mlx's sum order | decode | yes | +3.8% plain, +6.5% MTP |
+| M | the whole hyper-connection mixer in two kernels on the packed 8-bit weights | decode | no | +7.5% decode |
+| E | router logits from one wide kernel | decode | no | +4.2% decode |
+| Q | dense quantized matmuls of a prompt as dequantize + mlx's float matmul (same bits, bigger tiles) | prefill | yes | +7 to 11% prefill |
+| T | the Gated DeltaNet recurrence in another thread layout with the same sums | prefill | yes | 2.6x the stock kernel, +8% prefill at 2048 |
+| K | combine and mixer-tail kernels on prompt chunks | prefill | yes | +5% prefill at 2048 |
+| H | n-gram kernels on prompt chunks | prefill | yes | about 5 ms a forward |
+| Z | the experts of long prompts on mlx's own gather kernel with 32 x 64 tiles | prefill | yes | +5% at 2048, on from 1280 tokens |
+| Y | the experts of a prompt as direct block-multiply kernels on the packed 4-bit weights | prefill | no | +13 to 19% prefill |
+| MTP | the checkpoint's MTP head as drafter, verify + rollback through the kernels, pipelined rounds | decode | no | 1.37x over plain at 512, 1.19x at 4096 |
+
+Gains are from interleaved A/Bs on the real model; each stage's section in the notebook names its result file.
+The gains are not additive and were measured at different points in the work.
+
+## How "exact" is checked
+
+`exact_audit.py` runs unpatched mlx-lm first, then the patched model per set of stages, and compares bitwise:
+the last logits and all 102 cache states after prompts of 300, 1400 and 2048 tokens, the logits of 48 decode
+steps, and one forward of each of 8 to 21 chunk sizes from 2 to 513 tokens. Any element that differs anywhere
+moves what comes after it, so the whole model is the test.
+
+This audit is the reason the exact profile exists. Its first run found three stages I had called exact that were
+not: the router's softmax (47% of routing weights one bit off), a multiply-add the Metal compiler had fused (3
+outputs per million one bf16 step off; the tiny-model tests of 8192 elements could not see it), and the fused
+projections from 3 rows up. All three are fixed, and each stage also tests itself against stock on the real
+weights at load and switches itself off, loudly, if it does not match.
+
+## Findings that apply beyond this model
+
+- **mlx's wired limit is worth 12% of prefill.** `mlx_lm.stream_generate` and the server set it; a bare
+  `generate_step` loop, which is what most benchmark scripts call, does not. 4096-token prompt: 736 against 822
+  tok/s, decode unchanged. Benchmarks that skip it understate MLX prefill.
+- **In MSL, `acc += a * b` is contracted to a fused multiply-add; `p = a * b; acc = acc + p;` is not.** A kernel
+  that has to match separate mlx ops must keep them in separate statements.
+- **mlx picks its quantized-matmul kernel by row count and by number of outputs.** Fusing projections changes
+  the second, so a fusion that is exact in decode can be inexact in prefill.
+- **A kernel's output rows that it never writes can hold the previous run's correct values.** Test kernels on
+  data they have not run on.
+- **mlx-lm's Gated DeltaNet kernel loads its keys and queries twice per step.** A layout that loads them once
+  and keeps mlx's sum chains is 2.6x faster with the same bits (stage T).
+- **Dequantize + float matmul gives `mx.quantized_matmul`'s exact bits for a prompt chunk** wherever neither
+  op splits its sum, and is 15 to 33% faster on the model's seven weight shapes on this GPU (stage Q).
+
+## Limits
+
+- One machine (M1 Max 64 GB, `applegpu_g13s`), mlx 0.32.5, mlx-lm at 3c5fda5 + draft PR 2140, batch 1, greedy.
+  On another GPU the self-tests decide which stages run; the M5's matrix kernels change mlx's routes.
+- One kind of prompt (source code) in every speed and audit number.
+- LiteRT-LM runs another weights file and quantization (29.4 against 35.2 GB) through its own benchmark tool;
+  output quality of the two builds is not compared. oMLX was not run (its build failed here).
+- No task-level eval of the fast profile; its quality evidence is KL and top-1 agreement on 256 teacher-forced
+  steps and greedy runs on 6 prompts.
+- Two open gaps: exact versions of M and E (the 10% decode gap between profiles) and a faster exact expert
+  kernel for prompts under 1280 tokens.
+
+Everything below is the lab notebook, in the order the work was done. Read the last section first: earlier
+sections call stages R, B and F exact on the strength of tests that later proved too small.
 
 ## Setup
 
-Python 3.12 on Apple silicon. The latest decode numbers are in "Stage X, two neutral fusions, and where the
-ceiling is"; the latest prefill numbers are in the last section ("Prefill: two stages").
+Python 3.12 on Apple silicon. The current numbers are in the comparison above; the notebook sections below keep
+the numbers of the day they were measured.
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt

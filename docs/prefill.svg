@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Prefill speed">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="16" y="28" font-size="17" font-weight="600" fill="#191919">Prefill speed</text>
+<text x="16" y="48" font-size="12" fill="#666666">prompt tokens per second, higher is better; Qwen4-35B-A3B, M1 Max 64 GB, greedy, median of warm runs</text>
+<text x="16" y="76" font-size="13" font-weight="600" fill="#191919">512-token prompt</text>
+<text x="180" y="97" font-size="12" text-anchor="end" fill="#191919">stock mlx-lm</text>
+<rect x="190" y="84" width="290.3" height="18" rx="4" fill="#9c9c9c"/>
+<text x="486.3" y="97" font-size="12" fill="#191919">566<tspan fill="#666666"></tspan></text>
+<text x="180" y="123" font-size="12" text-anchor="end" fill="#191919">LiteRT-LM (Metal)</text>
+<rect x="190" y="110" width="230.8" height="18" rx="4" fill="#9c9c9c"/>
+<text x="426.8" y="123" font-size="12" fill="#191919">450<tspan fill="#666666">  x0.80</tspan></text>
+<text x="180" y="149" font-size="12" text-anchor="end" fill="#191919">port, exact profile</text>
+<rect x="190" y="136" width="332.9" height="18" rx="4" fill="#257de0"/>
+<text x="528.9" y="149" font-size="12" fill="#191919">649<tspan fill="#666666">  x1.15</tspan></text>
+<text x="180" y="175" font-size="12" text-anchor="end" fill="#191919">port, fast profile</text>
+<rect x="190" y="162" width="395.1" height="18" rx="4" fill="#257de0"/>
+<text x="591.1" y="175" font-size="12" fill="#191919">771<tspan fill="#666666">  x1.36</tspan></text>
+<text x="16" y="214" font-size="13" font-weight="600" fill="#191919">4096-token prompt</text>
+<text x="180" y="235" font-size="12" text-anchor="end" fill="#191919">stock mlx-lm</text>
+<rect x="190" y="222" width="339.0" height="18" rx="4" fill="#9c9c9c"/>
+<text x="535.0" y="235" font-size="12" fill="#191919">661<tspan fill="#666666"></tspan></text>
+<text x="180" y="261" font-size="12" text-anchor="end" fill="#191919">LiteRT-LM (Metal)</text>
+<rect x="190" y="248" width="345.5" height="18" rx="4" fill="#9c9c9c"/>
+<text x="541.5" y="261" font-size="12" fill="#191919">674<tspan fill="#666666">  x1.02</tspan></text>
+<text x="180" y="287" font-size="12" text-anchor="end" fill="#191919">port, exact profile</text>
+<rect x="190" y="274" width="429.6" height="18" rx="4" fill="#257de0"/>
+<text x="625.6" y="287" font-size="12" fill="#191919">838<tspan fill="#666666">  x1.27</tspan></text>
+<text x="180" y="313" font-size="12" text-anchor="end" fill="#191919">port, fast profile</text>
+<rect x="190" y="300" width="480.0" height="18" rx="4" fill="#257de0"/>
+<text x="676.0" y="313" font-size="12" fill="#191919">936<tspan fill="#666666">  x1.42</tspan></text>
+<line x1="190" y1="56" x2="190" y2="318" stroke="#e7e7e7"/>
+</svg>
