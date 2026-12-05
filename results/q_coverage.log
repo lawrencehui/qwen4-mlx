@@ -1,0 +1,14 @@
+# dense quantized matmuls built in one prompt forward (stage Q on): which op each goes to. The 248320-output
+# vocabulary head is built but never evaluated in prefill (mlx-lm evaluates the cache states only).
+512 tokens: float matmul (stage Q) 0.783e12 multiply-adds, stock quantized_matmul 0.131e12 (14.4% stays stock)
+   stock:  80 x  rows   512  weight    260 x  8192  8-bit  0.087e12
+   stock:  40 x  rows   512  weight   1024 x  2048  8-bit  0.043e12
+   stock:   1 x  rows   512  weight    256 x  8192  8-bit  0.001e12
+   stock:  40 x  rows   512  weight      1 x  2048  8-bit  0.000e12
+2048 tokens: float matmul (stage Q) 3.652e12 multiply-adds, stock quantized_matmul 0.004e12 (0.1% stays stock)
+   stock:   1 x  rows  2048  weight    256 x  8192  8-bit  0.004e12
+   stock:  40 x  rows  2048  weight      1 x  2048  8-bit  0.000e12
+512 ar peak memory GB (median of warm runs): 35.56
+512 ar_stockprefill peak memory GB (median of warm runs): 35.46
+4096 ar peak memory GB (median of warm runs): 36.95
+4096 ar_stockprefill peak memory GB (median of warm runs): 37.03

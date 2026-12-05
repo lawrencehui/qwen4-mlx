@@ -1,0 +1,120 @@
+
+gdn in (qkv|z|b|a): outputs [8192, 4096, 32, 32], inputs 2048, 8-bit group 64
+  M     1:           same            same            same            same
+  M     2:           same            same            same            same
+  M     3:           same            same            same            same
+  M     4:           same            same            same            same
+  M     5:           same            same            same            same
+  M     8:           same            same            same            same
+  M    12:           same            same            same            same
+  M    16:           same            same         204/512         203/512
+  M    17:      27/139264        20/69632           1/544            same
+  M    24:      44/196608        29/98304            same            same
+  M    32:      60/262144       34/131072            same          1/1024
+  M    33:           same       34/135168            same            same
+  M    48:           same       39/196608            same            same
+  M    64:           same       68/262144            same          1/2048
+  M    65:           same            same            same            same
+  M    96:           same            same            same            same
+  M   128:           same            same          1/4096            same
+  M   129:           same            same          2/4128          3/4128
+  M   192:           same            same          2/6144          2/6144
+  M   256:           same            same          1/8192          2/8192
+  M   257:           same            same          4/8224            same
+  M   300:           same            same          3/9600          1/9600
+  M   512:           same            same         3/16384         5/16384
+  M   513:           same            same         3/16416         6/16416
+  M   700:           same            same         4/22400         5/22400
+  M  1024:           same            same         5/32768        11/32768
+  M  1025:           same            same         7/32800        14/32800
+  M  2048:           same            same        21/65536        17/65536
+
+attn (q|k|v|index): outputs [8192, 512, 512, 640], inputs 2048, 8-bit group 64
+  M     1:           same            same            same            same
+  M     2:           same            same            same            same
+  M     3:           same            same          1/1536            same
+  M     4:           same          2/2048          3/2048            same
+  M     5:           same          1/2560          1/2560          1/3200
+  M     8:           same            same          1/4096          2/5120
+  M    12:           same          2/6144          3/6144          3/7680
+  M    16:           same       3367/8192       3386/8192      4245/10240
+  M    17:      35/139264          5/8704          4/8704         2/10880
+  M    24:      46/196608         1/12288         3/12288         2/15360
+  M    32:      53/262144         6/16384         4/16384         8/20480
+  M    33:           same         4/16896         4/16896         6/21120
+  M    48:           same         9/24576         6/24576         6/30720
+  M    64:           same         9/32768         7/32768         9/40960
+  M    65:           same         9/33280         6/33280        11/41600
+  M    96:           same        10/49152        17/49152        23/61440
+  M   128:           same        22/65536        13/65536        14/81920
+  M   129:           same        12/66048        15/66048        24/82560
+  M   192:           same        22/98304        19/98304       25/122880
+  M   256:           same       33/131072       38/131072       45/163840
+  M   257:           same       33/131584       33/131584       47/164480
+  M   300:           same       31/153600       25/153600       51/192000
+  M   512:           same       82/262144       60/262144            same
+  M   513:           same            same            same            same
+  M   700:           same            same            same            same
+  M  1024:           same            same            same            same
+  M  1025:           same            same            same            same
+  M  2048:           same            same            same            same
+
+shared (gate|up): outputs [512, 512], inputs 2048, 8-bit group 128
+  M     1:           same            same
+  M     2:           same            same
+  M     3:         1/1536            same
+  M     4:         1/2048            same
+  M     5:         1/2560          1/2560
+  M     8:         4/4096          1/4096
+  M    12:         1/6144          2/6144
+  M    16:      3340/8192       3313/8192
+  M    17:           same            same
+  M    24:           same            same
+  M    32:           same            same
+  M    33:        3/16896         5/16896
+  M    48:        2/24576         2/24576
+  M    64:        5/32768         6/32768
+  M    65:        9/33280         5/33280
+  M    96:        8/49152         8/49152
+  M   128:       16/65536         9/65536
+  M   129:       17/66048        20/66048
+  M   192:       24/98304        29/98304
+  M   256:      31/131072       28/131072
+  M   257:      30/131584       28/131584
+  M   300:      38/153600       42/153600
+  M   512:      63/262144       53/262144
+  M   513:           same            same
+  M   700:           same            same
+  M  1024:           same            same
+  M  1025:           same            same
+  M  2048:           same            same
+
+experts gate|up (gather_qmm): 256 experts, outputs [512, 512], inputs 2048, 4-bit group 64
+  M     1 (unsorted):           same            same
+  M     2 (unsorted):           same            same
+  M     3 (unsorted):           same            same
+  M     4 (unsorted):           same            same
+  M     5 (unsorted):           same            same
+  M     8 (sorted):           same            same
+  M    12 (sorted):           same            same
+  M    16 (sorted):           same            same
+  M    17 (sorted):           same            same
+  M    24 (sorted):           same            same
+  M    32 (sorted):           same            same
+  M    33 (sorted):           same            same
+  M    48 (sorted):           same            same
+  M    64 (sorted):           same            same
+  M    65 (sorted):           same            same
+  M    96 (sorted):           same            same
+  M   128 (sorted):           same            same
+  M   129 (sorted):           same            same
+  M   192 (sorted):           same            same
+  M   256 (sorted):           same            same
+  M   257 (sorted):           same            same
+  M   300 (sorted):           same            same
+  M   512 (sorted):           same            same
+  M   513 (sorted):           same            same
+  M   700 (sorted):           same            same
+  M  1024 (sorted):           same            same
+  M  1025 (sorted):           same            same
+  M  2048 (sorted):           same            same

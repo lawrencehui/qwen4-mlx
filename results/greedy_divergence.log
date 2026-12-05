@@ -1,0 +1,19 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'Y': True, 'Q': True}
+ctx 512 prompt 0: first difference from stock: stock chunks 13  Q None  Y+Q 11
+ctx 512 prompt 1: first difference from stock: stock chunks 11  Q None  Y+Q 11
+ctx 512 prompt 2: first difference from stock: stock chunks 50  Q None  Y+Q 39
+ctx 512 prompt 3: first difference from stock: stock chunks 11  Q None  Y+Q 100
+ctx 512 prompt 4: first difference from stock: stock chunks 11  Q None  Y+Q 63
+ctx 512 prompt 5: first difference from stock: stock chunks 11  Q None  Y+Q 62
+ctx   512 stock chunks identical to stock in 0/6 prompts over 128 tokens; first differences at [13, 11, 50, 11, 11, 11] (chunks of 256)
+ctx   512 Q            identical to stock in 6/6 prompts over 128 tokens; first differences at []
+ctx   512 Y+Q          identical to stock in 0/6 prompts over 128 tokens; first differences at [11, 11, 39, 100, 63, 62]
+ctx 4096 prompt 0: first difference from stock: stock chunks None  Q None  Y+Q None
+ctx 4096 prompt 1: first difference from stock: stock chunks None  Q None  Y+Q None
+ctx 4096 prompt 2: first difference from stock: stock chunks None  Q None  Y+Q None
+ctx 4096 prompt 3: first difference from stock: stock chunks 17  Q None  Y+Q None
+ctx 4096 prompt 4: first difference from stock: stock chunks None  Q None  Y+Q None
+ctx 4096 prompt 5: first difference from stock: stock chunks 75  Q None  Y+Q None
+ctx  4096 stock chunks identical to stock in 4/6 prompts over 128 tokens; first differences at [17, 75] (chunks of 1024)
+ctx  4096 Q            identical to stock in 6/6 prompts over 128 tokens; first differences at []
+ctx  4096 Y+Q          identical to stock in 6/6 prompts over 128 tokens; first differences at []

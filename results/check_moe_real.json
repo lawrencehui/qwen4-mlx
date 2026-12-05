@@ -1,0 +1,27 @@
+{
+  "X": {
+    "elements": 5242880,
+    "differ": 0
+  },
+  "X + S": {
+    "elements": 5242880,
+    "differ": 0
+  },
+  "X + D": {
+    "elements": 5242880,
+    "differ": 0
+  },
+  "X + S + D": {
+    "elements": 5242880,
+    "differ": 0
+  },
+  "verify_mode": {
+    "elements": 3604480,
+    "differ": 0
+  },
+  "on_vs_off": {
+    "steps": 16,
+    "bitwise_equal_steps": 16,
+    "max_logit_diff": 0.0
+  }
+}

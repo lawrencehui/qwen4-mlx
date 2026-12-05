@@ -1,0 +1,14 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'Y': True, 'Q': True}
+weight 248320 x  2048  6-bit g64  never eligible (one output, or over the size cap)
+weight  12352 x  2048  8-bit g64  smallest eligible rows   256  bitwise 25/25 eligible row counts; refused from 256 rows up: none
+weight   9856 x  2048  8-bit g64  smallest eligible rows   256  bitwise 25/25 eligible row counts; refused from 256 rows up: none
+weight   8192 x  2048  8-bit g64  smallest eligible rows   256  bitwise 25/25 eligible row counts; refused from 256 rows up: none
+weight   2048 x  4096  8-bit g64  smallest eligible rows   257  bitwise 25/25 eligible row counts; refused from 256 rows up: 256 differs
+weight   2048 x  2048  8-bit g64  smallest eligible rows   257  bitwise 25/25 eligible row counts; refused from 256 rows up: 256 differs
+weight    260 x  8192  8-bit g64  smallest eligible rows  1921  bitwise 12/12 eligible row counts; refused from 256 rows up: 256 differs, 257 differs, 300 differs, 384 equal, 500 differs, 512 differs, 513 differs, 640 equal, 777 equal, 1000 differs, 1024 differs, 1025 differs, 1500 differs, 1920 differs
+weight   8192 x   256  8-bit g64  smallest eligible rows   256  bitwise 25/25 eligible row counts; refused from 256 rows up: none
+weight    256 x  8192  8-bit g64  smallest eligible rows  2049  bitwise 8/8 eligible row counts; refused from 256 rows up: 256 equal, 257 differs, 300 differs, 384 differs, 500 equal, 512 equal, 513 differs, 640 differs, 777 equal, 1000 equal, 1024 equal, 1025 differs, 1500 differs, 1920 differs, 1921 differs, 2000 differs, 2047 differs, 2048 differs
+weight   1024 x  2048  8-bit g128  smallest eligible rows   513  bitwise 20/20 eligible row counts; refused from 256 rows up: 256 equal, 257 differs, 300 differs, 384 differs, 500 differs, 512 differs
+weight   2048 x   512  8-bit g128  smallest eligible rows   256  bitwise 25/25 eligible row counts; refused from 256 rows up: none
+weight      1 x  2048  8-bit g64  never eligible (one output, or over the size cap)
+stage Q: bitwise at every eligible row count

@@ -1,0 +1,8 @@
+# 2026-12-05 03:17:13 load { 2.91 3.71 4.31 }
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False}
+S=1: 20.6 ms  (1.00x S=1)
+S=2: 24.9 ms  (1.21x S=1)
+S=3: 31.0 ms  (1.51x S=1)
+S=4: 34.8 ms  (1.69x S=1)
+S=6: 42.3 ms  (2.05x S=1)
+exit 0

@@ -20,13 +20,13 @@ sys.path.insert(0, str(HERE))
 from test_port_tiny import run  # noqa: E402
 
 
-def make(hidden=64):
+def make(hidden=64, moe=32, expert_gs=None, shared8=False):
     from mlx_lm.models import qwen4_exp
     mx.random.seed(0)
     args = qwen4_exp.ModelArgs(model_type="qwen4_exp", text_config=dict(
         hidden_size=hidden, num_hidden_layers=8, num_attention_heads=4, num_key_value_heads=2, head_dim=32,
         vocab_size=10_000, rms_norm_eps=1e-6, full_attention_interval=4, num_experts=8, num_experts_per_tok=2,
-        moe_intermediate_size=32, shared_expert_intermediate_size=32, linear_num_key_heads=2,
+        moe_intermediate_size=moe, shared_expert_intermediate_size=moe, linear_num_key_heads=2,
         linear_num_value_heads=4, linear_key_head_dim=128, linear_value_head_dim=128, linear_conv_kernel_dim=4,
         hc_count=4, hc_lowrank=64, indexer_n_heads=2, indexer_kv_heads=1, indexer_head_dim=16, indexer_budget=8,
         indexer_compress_ratio=4, ngram_size=3, heads_per_ngram=2, ngram_vocab_size_base=101, ple_embed_dim=128,
@@ -39,6 +39,12 @@ def make(hidden=64):
             return False
         if path.endswith(("input_mix_weight_down", "input_mix_weight_up")):
             return {"group_size": 64, "bits": 8}
+        if expert_gs and "switch_mlp" in path:
+            return {"group_size": expert_gs, "bits": 4}
+        if shared8 and path.endswith("shared_expert_gate"):  # as the real model: 8-bit, group 64
+            return {"group_size": 64, "bits": 8}
+        if shared8 and "shared_expert." in path:  # as the real model: 8-bit, group 128
+            return {"group_size": 128, "bits": 8}
         return m.weight.shape[-1] % 32 == 0
 
     nn.quantize(model, 32, 4, class_predicate=pred)

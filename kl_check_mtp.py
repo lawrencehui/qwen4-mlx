@@ -64,7 +64,7 @@ def run_verify(model, prompt, cont, block=3):
 def main():
     model_dir = sys.argv[1]
     model, tok = qwen4_tok.load(model_dir)
-    print(K.patch(model, F=True, R=True, C=True, A=True, B=True, G=True, I=True, M=True, P=True, E=True), flush=True)
+    print(K.patch(model, F=True, R=True, C=True, A=True, B=True, G=True, I=True, M=True, P=True, E=True, X=True), flush=True)
     ids = tok.encode((HERE / "prompt_text.txt").read_text())
     prompt, cont = ids[:256], ids[256:256 + 96]
     ref = run_single(model, prompt, cont, 1)

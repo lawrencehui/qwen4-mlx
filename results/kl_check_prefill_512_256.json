@@ -1,0 +1,34 @@
+{
+  "ctx": 512,
+  "steps": 256,
+  "arms": {
+    "noise": {
+      "mean_kl": 0.005668142688476305,
+      "max_kl": 0.1585293710231781,
+      "top1": 0.98828125,
+      "cache_rel_diff": 0.055926129785029845,
+      "cache_bitwise_equal": false
+    },
+    "Q": {
+      "mean_kl": 0.0,
+      "max_kl": 0.0,
+      "top1": 1.0,
+      "cache_rel_diff": 0.0,
+      "cache_bitwise_equal": true
+    },
+    "Y": {
+      "mean_kl": 0.0048518339641753505,
+      "max_kl": 0.16185936331748962,
+      "top1": 0.98828125,
+      "cache_rel_diff": 0.05612102929834566,
+      "cache_bitwise_equal": false
+    },
+    "Y+Q": {
+      "mean_kl": 0.0048518339641753505,
+      "max_kl": 0.16185936331748962,
+      "top1": 0.98828125,
+      "cache_rel_diff": 0.05612102929834566,
+      "cache_bitwise_equal": false
+    }
+  }
+}

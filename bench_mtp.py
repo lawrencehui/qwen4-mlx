@@ -1,13 +1,16 @@
 """MTP speculative decode on the ported Qwen4 (qwen4_mtp), against plain decode on the same loaded model.
 
 python bench_mtp.py MODEL_DIR --label NAME [--ctx 512 4096] [--blocks 2 3 4] [--gen 128] [--runs 4]
-                    [--text FILE] [--vocab FILE.json] [--no-patch]
+                    [--text FILE] [--vocab FILE.json] [--no-patch] [--no-prefill] [--prefill-ab]
 
 One model load. Per context and run (run 1 discarded), the same nonce prompt goes through every arm, one after
 the other: "ar" = mlx_lm generate_step on the patched model (the ablation's last row), then "mtpB" for each
 block B. Prefill = prompt tokens / time to first token (for MTP that includes the head's own prefill);
 decode = (n-1) / time from first to last token. Greedy. Each MTP run records how many drafts stood and where
 its tokens first differ from the "ar" tokens of the same prompt.
+--prefill-ab adds the arm "ar_stockprefill": "ar" with the prefill stages Y and Q switched off for that call, on
+the same prompt, the two in alternating order. --exact runs the exact profile (no M, E, Y). mlx's wired limit is
+set as mlx_lm.stream_generate sets it unless --no-wired (results before 2026-12-05 13:00 were measured without).
 Writes results/<label>.json.
 """
 import argparse, json, pathlib, random, statistics, sys, time
@@ -62,15 +65,26 @@ def main():
     ap.add_argument("--no-mixer", action="store_true", help="without stage M (the fused hyper-connection mixer)")
     ap.add_argument("--no-ple", action="store_true", help="without stage P (the fused n-gram lookup)")
     ap.add_argument("--no-router", action="store_true", help="without stage E (router logits kernel)")
+    ap.add_argument("--no-expert", action="store_true", help="without stage X (the experts' matmuls as direct kernels)")
+    ap.add_argument("--no-prefill", action="store_true", help="without the prefill stages Y and Q")
+    ap.add_argument("--prefill-ab", action="store_true", help="add the arm ar_stockprefill (stages Y and Q off)")
+    ap.add_argument("--exact", action="store_true",
+                    help="the exact profile: without the float stages M, E, Y (output is unpatched mlx-lm's bits)")
+    ap.add_argument("--no-wired", action="store_true",
+                    help="leave mlx's wired limit at 0 (mlx_lm.stream_generate and the server set it)")
     a = ap.parse_args()
     random.seed(a.seed)
     text = pathlib.Path(a.text).read_text()
 
     model, tok = qwen4_tok.load(a.model)
+    if not a.no_wired:
+        mx.set_wired_limit(mx.device_info()["max_recommended_working_set_size"])
     patched = None
     if not a.no_patch:
         patched = K.patch(model, F=True, R=True, C=True, A=True, B=True, G=True, I=True, M=not a.no_mixer,
-                          P=not a.no_ple, E=not a.no_router)
+                          P=not a.no_ple, E=not a.no_router, X=not a.no_expert, Y=not a.no_prefill,
+                          Q=not a.no_prefill, H=not a.no_prefill, T=not a.no_prefill, K=not a.no_prefill, Z=not a.no_prefill)
+        K.set_profile("exact" if a.exact else "fast")
     else:
         M.commit = M.commit_stock
     vocab = json.loads(pathlib.Path(a.vocab).read_text()) if a.vocab else None
@@ -90,10 +104,26 @@ def main():
                 ids = ids + ids
             ids = ids[:n]
             K.FLAGS["V"] = False
-            r = timed(generate_step(mx.array(ids), model, max_tokens=a.gen, sampler=make_sampler(0.0)), n)
+            pre = (K.FLAGS["Y"], K.FLAGS["Q"]) if patched else (False, False)
+            ab = a.prefill_ab and any(pre)
+            r = r0 = None
+            for stock in ([True, False] if i % 2 else [False, True]) if ab else [False]:
+                if stock:
+                    K.FLAGS["Y"] = K.FLAGS["Q"] = False
+                x = timed(generate_step(mx.array(ids), model, max_tokens=a.gen, sampler=make_sampler(0.0)), n)
+                if stock:
+                    K.FLAGS["Y"], K.FLAGS["Q"] = pre
+                    r0 = x
+                else:
+                    r = x
             r["warm"] = i > 0
             arms.setdefault("ar", []).append(r)
             print("ar", json.dumps({k: v for k, v in r.items() if k != "tokens"}), flush=True)
+            if r0 is not None:
+                r0["warm"] = i > 0
+                r0["first_diff_vs_ar"] = first_diff(r0["tokens"], r["tokens"])
+                arms.setdefault("ar_stockprefill", []).append(r0)
+                print("ar_stockprefill", json.dumps({k: v for k, v in r0.items() if k != "tokens"}), flush=True)
             todo = [(b, g, t) for b in a.blocks for g, t in loops]
             if a.adaptive:
                 todo.append(("A", M.generate_pipelined, "pmtp"))
@@ -112,7 +142,10 @@ def main():
         for name, runs in arms.items():
             warm = [x for x in runs if x["warm"]]
             s = {k: statistics.median(x[k] for x in warm) for k in ("prefill_tps", "decode_tps")}
-            if name != "ar":
+            if name == "ar_stockprefill":
+                s["same_as_ar"] = sum(x["first_diff_vs_ar"] is None for x in warm)
+                s["runs"] = len(warm)
+            elif name != "ar":
                 s["accept_rate"] = sum(x["accepted"] for x in warm) / max(1, sum(x["drafted"] for x in warm))
                 s["tokens_per_round"] = sum(x["gen_tokens"] - 1 for x in warm) / sum(x["rounds"] for x in warm)
                 s["same_as_ar"] = sum(x["first_diff_vs_ar"] is None for x in warm)

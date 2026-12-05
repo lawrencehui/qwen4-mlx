@@ -1,0 +1,22 @@
+# 2026-12-05 03:28:54 load { 2.80 3.48 3.94 }
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False}
+default cache limit GB 60.799999999813735
+rep 0 default  ttft 19.621 s  prefill  208.8 tok/s  decode  51.3 tok/s  cache  0.2 GB active 33.9 GB
+rep 0 2GB      ttft  6.724 s  prefill  609.2 tok/s  decode  51.5 tok/s  cache  0.2 GB active 33.9 GB
+rep 0 8GB      ttft  6.686 s  prefill  612.7 tok/s  decode  51.0 tok/s  cache  0.2 GB active 33.9 GB
+rep 1 2GB      ttft  6.698 s  prefill  611.5 tok/s  decode  51.1 tok/s  cache  0.2 GB active 33.9 GB
+rep 1 8GB      ttft  6.714 s  prefill  610.1 tok/s  decode  51.0 tok/s  cache  0.2 GB active 33.9 GB
+rep 1 default  ttft  6.729 s  prefill  608.7 tok/s  decode  51.3 tok/s  cache  0.2 GB active 33.9 GB
+rep 2 8GB      ttft  6.708 s  prefill  610.6 tok/s  decode  51.4 tok/s  cache  0.2 GB active 33.9 GB
+rep 2 default  ttft  6.688 s  prefill  612.4 tok/s  decode  51.3 tok/s  cache  0.2 GB active 33.9 GB
+rep 2 2GB      ttft  6.712 s  prefill  610.2 tok/s  decode  50.7 tok/s  cache  0.2 GB active 33.9 GB
+rep 3 default  ttft  6.693 s  prefill  611.9 tok/s  decode  51.4 tok/s  cache  0.2 GB active 33.9 GB
+rep 3 2GB      ttft  6.724 s  prefill  609.1 tok/s  decode  51.2 tok/s  cache  0.2 GB active 33.9 GB
+rep 3 8GB      ttft  6.692 s  prefill  612.0 tok/s  decode  51.1 tok/s  cache  0.2 GB active 33.9 GB
+rep 4 2GB      ttft  6.697 s  prefill  611.6 tok/s  decode  51.2 tok/s  cache  0.2 GB active 33.9 GB
+rep 4 8GB      ttft  6.688 s  prefill  612.4 tok/s  decode  51.3 tok/s  cache  0.2 GB active 33.9 GB
+rep 4 default  ttft  6.728 s  prefill  608.8 tok/s  decode  50.8 tok/s  cache  0.2 GB active 33.9 GB
+default  median ttft 6.711 s  prefill 610.4 tok/s  decode 51.3 tok/s
+2GB      median ttft 6.705 s  prefill 610.9 tok/s  decode 51.1 tok/s
+8GB      median ttft 6.700 s  prefill 611.3 tok/s  decode 51.2 tok/s
+exit 0

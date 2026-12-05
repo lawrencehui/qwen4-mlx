@@ -1,0 +1,11 @@
+start: 02:12:02 load averages: 2.86 3.57 4.36; rustc running: 0
+final3_512: # 02:12:02 load averages: 2.86 3.57 4.36; rustc: 0
+final3_4096: # 02:14:18 load averages: 5.14 4.43 4.60; rustc: 0
+final3_512_vocab: # 02:18:54 load averages: 3.21 4.12 4.45; rustc: 0
+final3_4096_vocab: # 02:20:50 load averages: 4.58 4.52 4.57; rustc: 0
+final3_512_norouter: # 02:24:32 load averages: 2.82 3.90 4.31; rustc: 0
+final3_512_noexpert: # 02:26:10 load averages: 3.86 3.90 4.26; rustc: 0
+final3_4096_noexpert: # 02:27:41 load averages: 3.28 3.78 4.18; rustc: 0
+final3_litert_512: # 02:30:22 load averages: 7.71 7.32 5.68; rustc: 0
+final3_litert_4096: # 02:30:49 load averages: 6.31 7.02 5.62; rustc: 0
+done: 02:31:37

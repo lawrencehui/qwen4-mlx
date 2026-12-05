@@ -46,15 +46,15 @@ def main():
 
     # Record what each MoE block sees.
     seen = []
-    orig_parts = K._moe_parts
+    orig_moe = K._moe_inject
 
-    def parts(self, x):
-        seen[-1][id(self)] = x
-        return orig_parts(self, x)
+    def spy_moe(moe, x, h, inject):
+        seen[-1][id(moe)] = x
+        return orig_moe(moe, x, h, inject)
 
-    K._moe_parts = parts
+    K._moe_inject = spy_moe
     base = decode(False, spy=seen)
-    K._moe_parts = orig_parts
+    K._moe_inject = orig_moe
     assert all(len(s) == len(mlps) for s in seen), [len(s) for s in seen]
 
     mx.random.seed(3)

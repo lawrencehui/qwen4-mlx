@@ -1,0 +1,17 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'Y': True, 'Q': True}
+rep 1: none 2492  gdn 1664  attn 2341  mix 2250  moe 1679  inject 2608  ple 2338  experts 1838  shared 2468  router 2470  all 34
+rep 2: none 2521  gdn 1715  attn 2310  mix 2260  moe 1707  inject 2611  ple 2336  experts 1832  shared 2475  router 2470  all 37
+rep 3: none 2508  gdn 1722  attn 2292  mix 2299  moe 1714  inject 2585  ple 2338  experts 1838  shared 2490  router 2479  all 38
+rep 4: none 2509  gdn 1705  attn 2312  mix 2232  moe 1679  inject 2599  ple 2343  experts 1868  shared 2460  router 2467  all 33
+full forward of 2048 tokens: 2509 ms (816 tok/s, 1225 us per token); baseline runs 2492 to 2521 ms; peak memory 39.9 GB
+  without gdn           1710 ms   saves    798 ms (31.8% of the forward)
+  without attn          2311 ms   saves    197 ms ( 7.9% of the forward)
+  without mix           2255 ms   saves    254 ms (10.1% of the forward)
+  without moe           1693 ms   saves    815 ms (32.5% of the forward)
+  without inject        2604 ms   saves    -95 ms (-3.8% of the forward)
+  without ple           2338 ms   saves    171 ms ( 6.8% of the forward)
+  without experts       1838 ms   saves    671 ms (26.7% of the forward)
+  without shared        2472 ms   saves     37 ms ( 1.5% of the forward)
+  without router        2470 ms   saves     39 ms ( 1.5% of the forward)
+  without all             36 ms   saves   2473 ms (98.6% of the forward)
+single knockouts (gdn, attn, mix, moe, inject, ple) add up to 2140 ms; knocking all out at once saves 2473 ms and leaves 36 ms

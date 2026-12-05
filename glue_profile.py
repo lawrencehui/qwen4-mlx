@@ -12,7 +12,8 @@ weights and real caches but with a fixed input, and with no dependency between l
   ple        the one PLE layer (n-gram table lookups)
   head       embedding + lm_head
 For each: kernel-launching primitives (from export_to_dot), time (median of 30), and time minus the same
-component's matmul-only time from results/matmul_floor.json. Writes results/glue_profile_MPE.json (results/glue_profile_MP.json: before stage E; results/glue_profile.json is the run before stages M and P).
+component's matmul-only time from results/matmul_floor.json. Writes results/glue_profile_MPEX.json (glue_profile_MPE.json: before stage X; glue_profile_MP.json: before
+stage E; glue_profile.json: before stages M and P).
 """
 import collections, json, pathlib, re, statistics, sys, time
 
@@ -47,7 +48,7 @@ def count(arrays, tag):
 
 def main():
     model, tok = qwen4_tok.load(sys.argv[1])
-    print(K.patch(model, F=True, R=True, C=True, A=True, B=True, G=True, I=True, M=True, P=True, E=True), flush=True)
+    print(K.patch(model, F=True, R=True, C=True, A=True, B=True, G=True, I=True, M=True, P=True, E=True, X=True), flush=True)
     ids = (tok.encode((HERE / "prompt_text.txt").read_text()) * 2)[:600]
     cache = model.make_cache()
     mx.eval(model(mx.array([ids[:512]]), cache=cache), M.cache_arrays(cache))
@@ -94,12 +95,7 @@ def main():
     def moe():
         outs = []
         for l in m.layers:
-            ye, w, g, sh = K._moe_parts(l.mlp, x)
-            (h_out,) = K._combine_kernel(8, d, hc)(
-                inputs=[ye.reshape(-1), w.reshape(-1).astype(mx.float32), g.reshape(-1).astype(mx.bfloat16),
-                        sh.reshape(-1), hx.reshape(-1), inj.reshape(-1)],
-                grid=(d, 1, 1), threadgroup=(256, 1, 1), output_shapes=[(1, 1, hc * d)], output_dtypes=[hx.dtype])
-            outs.append(h_out)
+            outs.append(K._moe_inject(l.mlp, x, hx, inj))
         return outs
 
     def inject():
@@ -141,7 +137,7 @@ def main():
               f"{out[name]['top']}", flush=True)
     tot = sum(v["ms"] for v in out.values())
     print(f"sum of components {tot:.1f} ms, {sum(v['kernels'] for v in out.values())} kernels")
-    (HERE / "results" / "glue_profile_MPE.json").write_text(json.dumps(out, indent=2))
+    (HERE / "results" / "glue_profile_MPEX.json").write_text(json.dumps(out, indent=2))
 
 
 if __name__ == "__main__":

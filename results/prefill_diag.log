@@ -1,0 +1,17 @@
+# 2026-12-05 about 03:19, load { 3.19 3.66 4.23 }: probes/prefill_diag.py (output copied from the terminal). Swap in use 14.4 of 15.4 GB before it started.
+# Plain prompt forwards from an empty cache, port patched, mlx's buffer cache uncapped and never cleared.
+state                        n=  512    29723 ms      17 tok/s  active 34.0 cache 18.8 peak 36.9 GB
+state                        n=  512    10552 ms      49 tok/s  active 34.2 cache 18.6 peak 36.9 GB
+state                        n=  512     1200 ms     426 tok/s  active 34.0 cache 18.8 peak 36.9 GB
+state                        n= 1024     1741 ms     588 tok/s  active 34.6 cache 18.2 peak 36.9 GB
+state                        n= 1024     1847 ms     555 tok/s  active 34.6 cache 18.2 peak 36.9 GB
+state                        n= 1024     1804 ms     568 tok/s  active 34.6 cache 18.2 peak 36.9 GB
+state                        n= 2048     7260 ms     282 tok/s  active 34.8 cache 18.0 peak 36.9 GB
+state                        n= 2048     9866 ms     208 tok/s  active 34.8 cache 18.0 peak 36.9 GB
+state                        n= 2048     3233 ms     633 tok/s  active 35.4 cache 17.5 peak 36.9 GB
+cache_arrays                 n= 2048     3204 ms     639 tok/s  active 34.8 cache 18.0 peak 36.9 GB
+cache_arrays                 n= 2048     3461 ms     592 tok/s  active 35.3 cache 17.5 peak 36.9 GB
+cache_arrays                 n= 2048    10796 ms     190 tok/s  active 34.8 cache 18.0 peak 36.9 GB
+state, own stream            n= 2048    13649 ms     150 tok/s  active 34.8 cache 18.0 peak 36.9 GB
+state, own stream            n= 2048     3240 ms     632 tok/s  active 34.8 cache 18.1 peak 36.9 GB
+state, own stream            n= 2048     3224 ms     635 tok/s  active 34.8 cache 18.1 peak 36.9 GB

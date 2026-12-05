@@ -1,0 +1,25 @@
+# 2026-12-05 03:16:07 load { 2.71 3.82 4.40 }
+buffer 1073.741824 MB
+CH=    4 words/thread  threadgroup    32     3.93 ms   273.4 GB/s
+CH=    4 words/thread  threadgroup   256     3.94 ms   272.7 GB/s
+CH=    4 words/thread  threadgroup  1024     4.02 ms   267.1 GB/s
+CH=   16 words/thread  threadgroup    32     3.48 ms   308.8 GB/s
+CH=   16 words/thread  threadgroup   256     3.41 ms   315.1 GB/s
+CH=   16 words/thread  threadgroup  1024     3.43 ms   313.4 GB/s
+CH=   64 words/thread  threadgroup    32     3.22 ms   333.6 GB/s
+CH=   64 words/thread  threadgroup   256     3.23 ms   332.0 GB/s
+CH=   64 words/thread  threadgroup  1024     3.25 ms   330.8 GB/s
+CH=  256 words/thread  threadgroup    32     3.25 ms   330.8 GB/s
+CH=  256 words/thread  threadgroup   256     3.33 ms   322.1 GB/s
+CH=  256 words/thread  threadgroup  1024     3.31 ms   324.3 GB/s
+CH= 1024 words/thread  threadgroup    32     3.42 ms   314.4 GB/s
+CH= 1024 words/thread  threadgroup   256     3.28 ms   327.7 GB/s
+CH= 1024 words/thread  threadgroup  1024     3.28 ms   327.5 GB/s
+CH= 4096 words/thread  threadgroup    32     6.87 ms   156.4 GB/s
+CH= 4096 words/thread  threadgroup   256     6.93 ms   154.9 GB/s
+CH= 4096 words/thread  threadgroup  1024     6.93 ms   154.9 GB/s
+40 kernels x 26.8 MB, CH=64:    3.23 ms   332.9 GB/s
+400 kernels x 2.7 MB, CH=64:    3.63 ms   296.1 GB/s
+40 kernels x 26.8 MB, CH=256:    3.24 ms   331.6 GB/s
+mx.sum(uint32 buffer): 3.16 ms  339.8 GB/s
+exit 0

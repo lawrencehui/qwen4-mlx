@@ -1,0 +1,1212 @@
+{
+  "patch": {
+    "F": 200,
+    "R": true,
+    "C": true,
+    "A": true,
+    "B": true,
+    "G": true,
+    "I": true,
+    "M": true,
+    "P": true,
+    "E": true,
+    "X": true,
+    "S": false,
+    "D": false,
+    "Y": true,
+    "Q": true
+  },
+  "sites": {
+    "12352x2048_8bit_g64": {
+      "min_rows": 256,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "256": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "257": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "271": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "272": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "287": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "288": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "300": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "384": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "512": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "513": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "640": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "777": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1024": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1025": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1920": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1921": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2047": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2048": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    },
+    "9856x2048_8bit_g64": {
+      "min_rows": 256,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "256": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "257": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "271": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "272": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "287": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "288": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "300": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "384": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "512": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "513": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "640": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "777": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1024": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1025": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1920": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1921": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2047": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2048": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    },
+    "8192x2048_8bit_g64": {
+      "min_rows": 256,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "256": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "257": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "271": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "272": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "287": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "288": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "300": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "384": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "512": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "513": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "640": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "777": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1024": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1025": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1920": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1921": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2047": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2048": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    },
+    "2048x4096_8bit_g64": {
+      "min_rows": 257,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "256": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "257": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "258": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "272": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "273": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "288": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "289": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "300": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "384": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "512": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "513": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "640": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "777": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1024": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1025": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1920": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1921": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2047": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2048": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    },
+    "2048x2048_8bit_g64": {
+      "min_rows": 257,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "256": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "257": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "258": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "272": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "273": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "288": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "289": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "300": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "384": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "512": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "513": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "640": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "777": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1024": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1025": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1920": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1921": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2047": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2048": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    },
+    "260x8192_8bit_g64": {
+      "min_rows": 1921,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "256": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "257": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "300": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "384": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "500": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "512": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "513": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "640": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "777": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "1024": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "1025": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "1500": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "1920": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "1921": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1922": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1936": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1937": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1952": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1953": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2047": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2048": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    },
+    "8192x256_8bit_g64": {
+      "min_rows": 256,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "256": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "257": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "271": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "272": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "287": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "288": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "300": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "384": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "512": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "513": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "640": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "777": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1024": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1025": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1920": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1921": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2047": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2048": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    },
+    "256x8192_8bit_g64": {
+      "min_rows": 2049,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "256": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "257": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "300": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "384": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "500": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "512": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "513": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "640": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "777": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "1024": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "1025": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "1500": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "1920": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "1921": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "2000": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "2047": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "2048": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2050": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2064": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2065": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2080": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2081": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    },
+    "1024x2048_8bit_g128": {
+      "min_rows": 513,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "256": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "257": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "300": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "384": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "500": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "512": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "513": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "514": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "528": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "529": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "544": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "545": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "640": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "777": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1024": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1025": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1920": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1921": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2047": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2048": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    },
+    "2048x512_8bit_g128": {
+      "min_rows": 256,
+      "rows": {
+        "64": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "128": {
+          "q_ok": false,
+          "bitwise": false
+        },
+        "255": {
+          "q_ok": false,
+          "bitwise": true
+        },
+        "256": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "257": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "271": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "272": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "287": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "288": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "300": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "384": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "512": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "513": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "640": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "777": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1024": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1025": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1500": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1920": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "1921": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2047": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2048": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "2049": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "3000": {
+          "q_ok": true,
+          "bitwise": true
+        },
+        "4096": {
+          "q_ok": true,
+          "bitwise": true
+        }
+      }
+    }
+  },
+  "not_bitwise": 0
+}

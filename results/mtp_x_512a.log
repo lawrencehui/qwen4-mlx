@@ -1,0 +1,12 @@
+patched {'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False}; draft vocab full; active mem 34.3 GB
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 10.522145797992696, "decode_tps": 56.15593708005905, "ttft_s": 48.659276332939044, "peak_mem_gb": 35.454138001, "warm": false}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 458.6632542181084, "decode_tps": 74.48928101613134, "ttft_s": 1.116287374868989, "peak_mem_gb": 35.450617575, "warm": false, "drafted": 67, "accepted": 60, "rounds": 67, "first_diff_vs_ar": 50}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 507.5320053988168, "decode_tps": 55.05378085419125, "ttft_s": 1.0088033750653267, "peak_mem_gb": 35.456859917, "warm": true}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 517.9996662840698, "decode_tps": 79.90315154691332, "ttft_s": 0.9884176251944155, "peak_mem_gb": 35.450617575, "warm": true, "drafted": 65, "accepted": 62, "rounds": 65, "first_diff_vs_ar": null}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 514.5864618452182, "decode_tps": 55.37503360101034, "ttft_s": 0.9949737079441547, "peak_mem_gb": 35.456859917, "warm": true}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 519.8694811261105, "decode_tps": 76.47180181542747, "ttft_s": 0.9848625829908997, "peak_mem_gb": 35.450617575, "warm": true, "drafted": 67, "accepted": 60, "rounds": 67, "first_diff_vs_ar": 11}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 515.7709520316378, "decode_tps": 56.158519580269356, "ttft_s": 0.9926887080073357, "peak_mem_gb": 35.456859917, "warm": true}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 519.8986907877035, "decode_tps": 76.89222804623708, "ttft_s": 0.9848072500899434, "peak_mem_gb": 35.450617575, "warm": true, "drafted": 67, "accepted": 60, "rounds": 67, "first_diff_vs_ar": 53}
+512 ar {"prefill_tps": 514.5864618452182, "decode_tps": 55.37503360101034}
+512 pmtp2 {"prefill_tps": 519.8694811261105, "decode_tps": 76.89222804623708, "accept_rate": 0.914572864321608, "tokens_per_round": 1.914572864321608, "same_as_ar": 1, "runs": 3}
+wrote /Users/work/Dev/research/llm-research/experiments/qwen4-mlx/results/mtp_x_512a.json

@@ -1,0 +1,7 @@
+# 2026-12-05 10:18:02
+10:18  up 20 days,  1:32, 1 user, load averages: 3.28 4.92 5.44
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'Y': True, 'Q': True}
+noise  mean KL 0.00670  max KL 0.0857  top-1 0.984  cache states: mean abs diff / mean abs 4.76e-02
+Q      mean KL 0.00000  max KL 0.0000  top-1 1.000  cache states: bitwise equal
+Y      mean KL 0.00516  max KL 0.0578  top-1 0.969  cache states: mean abs diff / mean abs 5.55e-02
+Y+Q    mean KL 0.00516  max KL 0.0578  top-1 0.969  cache states: mean abs diff / mean abs 5.55e-02

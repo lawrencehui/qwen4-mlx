@@ -1,0 +1,14 @@
+# 2026-12-05 03:16:09 load { 2.71 3.82 4.40 }
+trivial kernel,     2048 threads, threadgroup   32:   2.53 us per chained link
+trivial kernel,     2048 threads, threadgroup  256:   3.39 us per chained link
+trivial kernel,    65536 threads, threadgroup   32:   4.96 us per chained link
+trivial kernel,   262144 threads, threadgroup   32:  10.72 us per chained link
+trivial kernel,  1048576 threads, threadgroup   32:  29.29 us per chained link
+mlx add (2048 bf16):   3.75 us per chained link
+attn-size 8-bit        O=  2048 I= 2048   4.46 MB: chained   18.1 us/link, independent   12.5 us/kernel, read floor at 335 GB/s  13.3 us
+GDN in_proj 8-bit      O= 12352 I= 2048  26.88 MB: chained   82.7 us/link, independent   83.4 us/kernel, read floor at 335 GB/s  80.2 us
+GDN out_proj 8-bit     O=  2048 I= 4096   8.91 MB: chained   35.3 us/link, independent   25.5 us/kernel, read floor at 335 GB/s  26.6 us
+shared gate|up 8-bit   O=  1024 I= 2048   2.16 MB: chained   16.2 us/link, independent    5.3 us/kernel, read floor at 335 GB/s   6.5 us
+mixer down 8-bit       O=   260 I= 8192   2.26 MB: chained   44.6 us/link, independent    5.3 us/kernel, read floor at 335 GB/s   6.8 us
+mixer up 8-bit         O=  8192 I=  256   2.23 MB: chained   11.9 us/link, independent    7.4 us/kernel, read floor at 335 GB/s   6.7 us
+exit 0

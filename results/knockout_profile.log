@@ -1,0 +1,21 @@
+# 2026-12-05 03:12:40 load { 4.64 4.79 4.82 }
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': True, 'D': True}
+rep 1: none 18.18  head 17.59  gdn 12.30  attn 15.56  mix 11.99  moe 10.58  inject 14.89  ple 17.66  moe+mix 7.14  gdn+attn 10.33  gdn+attn+moe+mix 1.82  all 0.43
+rep 2: none 17.98  head 17.58  gdn 11.88  attn 15.32  mix 11.93  moe 10.55  inject 14.91  ple 17.71  moe+mix 7.13  gdn+attn 10.32  gdn+attn+moe+mix 1.90  all 0.39
+rep 3: none 18.01  head 17.60  gdn 12.42  attn 15.56  mix 11.77  moe 10.58  inject 14.90  ple 17.88  moe+mix 7.14  gdn+attn 10.31  gdn+attn+moe+mix 1.85  all 0.40
+rep 4: none 17.99  head 17.84  gdn 12.26  attn 15.54  mix 11.87  moe 10.24  inject 14.90  ple 17.58  moe+mix 7.15  gdn+attn 10.32  gdn+attn+moe+mix 1.85  all 0.38
+
+full step 18.00 ms (55.5 tok/s)
+  without head        17.60 ms   saves  0.40 ms ( 2.2% of the step)
+  without gdn         12.28 ms   saves  5.72 ms (31.8% of the step)
+  without attn        15.55 ms   saves  2.45 ms (13.6% of the step)
+  without mix         11.90 ms   saves  6.10 ms (33.9% of the step)
+  without moe         10.56 ms   saves  7.44 ms (41.3% of the step)
+  without inject      14.90 ms   saves  3.11 ms (17.3% of the step)
+  without ple         17.68 ms   saves  0.32 ms ( 1.8% of the step)
+  without moe+mix      7.14 ms   saves 10.86 ms (60.3% of the step)
+  without gdn+attn    10.32 ms   saves  7.68 ms (42.7% of the step)
+  without gdn+attn+moe+mix   1.85 ms   saves 16.15 ms (89.7% of the step)
+  without all          0.40 ms   saves 17.61 ms (97.8% of the step)
+single knockouts add up to 25.56 ms; knocking all out at once saves 17.61 ms and leaves 0.40 ms
+exit 0

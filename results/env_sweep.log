@@ -1,0 +1,12 @@
+round 1  load 5.79  default  ->  base                         median  55.2 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 1  load 6.68  MLX_MAX_OPS_PER_BUFFER=5  ->  base                         median  49.2 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 1  load 5.19  MLX_MAX_OPS_PER_BUFFER=20  ->  base                         median  55.3 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 1  load 5.35  MLX_MAX_OPS_PER_BUFFER=100  ->  base                         median  56.1 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 1  load 4.68  MLX_MAX_OPS_PER_BUFFER=300  ->  base                         median  56.5 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 1  load 7.82  MLX_MAX_OPS_PER_BUFFER=1000  ->  base                         median  56.4 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 1  load 7.78  MLX_METAL_FAST_SYNCH=1  ->  base                         median  56.1 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 1  load 6.55  MLX_METAL_FAST_SYNCH=0  ->  base                         median  56.1 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 2  load 8.54  default  ->  base                         median  56.1 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 2  load 5.85  MLX_MAX_OPS_PER_BUFFER=5  ->  base                         median  49.0 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 2  load 4.17  MLX_MAX_OPS_PER_BUFFER=20  ->  base                         median  54.5 tok/s ( +0.0% vs base)  same tokens as the rep's first config 6/6
+round 2 stopped after 3 settings: ab_decode.py and qwen4_kernels.py were edited while it ran (stages S and D added), so round 2 is not comparable with round 1

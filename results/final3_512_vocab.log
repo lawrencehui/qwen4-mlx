@@ -1,0 +1,25 @@
+# 02:18:54 load averages: 3.21 4.12 4.45; rustc: 0
+patched {'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False}; draft vocab 99013; active mem 34.5 GB
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 10.823149767167108, "decode_tps": 55.7083697576305, "ttft_s": 47.30600712494925, "peak_mem_gb": 35.619321489, "warm": false}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 451.13470950205846, "decode_tps": 78.1202884724937, "ttft_s": 1.1349160000681877, "peak_mem_gb": 35.615801063, "warm": false, "drafted": 67, "accepted": 60, "rounds": 67, "first_diff_vs_ar": 50}
+pmtpA {"ctx": 512, "gen_tokens": 128, "prefill_tps": 528.8031838795738, "decode_tps": 77.89887115492311, "ttft_s": 0.9682241249829531, "peak_mem_gb": 35.615784679, "warm": false, "drafted": 78, "accepted": 65, "rounds": 62, "first_diff_vs_ar": 54}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 506.7047033472636, "decode_tps": 55.20554213149856, "ttft_s": 1.0104504588525742, "peak_mem_gb": 35.622043405, "warm": true}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 515.5757971064407, "decode_tps": 81.88738607011366, "ttft_s": 0.9930644589476287, "peak_mem_gb": 35.615801063, "warm": true, "drafted": 65, "accepted": 62, "rounds": 65, "first_diff_vs_ar": null}
+pmtpA {"ctx": 512, "gen_tokens": 128, "prefill_tps": 523.3931793327494, "decode_tps": 80.02428453373663, "ttft_s": 0.9782320829108357, "peak_mem_gb": 35.615784679, "warm": true, "drafted": 79, "accepted": 68, "rounds": 59, "first_diff_vs_ar": null}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 512.0177287041457, "decode_tps": 55.471452557857205, "ttft_s": 0.9999653748236597, "peak_mem_gb": 35.622043421, "warm": true}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 516.2225065358231, "decode_tps": 79.24531010254266, "ttft_s": 0.991820374969393, "peak_mem_gb": 35.615801063, "warm": true, "drafted": 67, "accepted": 60, "rounds": 67, "first_diff_vs_ar": 11}
+pmtpA {"ctx": 512, "gen_tokens": 128, "prefill_tps": 524.4952023554982, "decode_tps": 76.80271696676104, "ttft_s": 0.9761767080053687, "peak_mem_gb": 35.615784679, "warm": true, "drafted": 79, "accepted": 64, "rounds": 63, "first_diff_vs_ar": 57}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 511.6045935817364, "decode_tps": 56.03317238701179, "ttft_s": 1.0007728750351816, "peak_mem_gb": 35.622043405, "warm": true}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 521.5037541291043, "decode_tps": 78.89243307441382, "ttft_s": 0.9817762498278171, "peak_mem_gb": 35.615801063, "warm": true, "drafted": 67, "accepted": 60, "rounds": 67, "first_diff_vs_ar": 53}
+pmtpA {"ctx": 512, "gen_tokens": 128, "prefill_tps": 528.633861011307, "decode_tps": 78.92726657478447, "ttft_s": 0.9685342498123646, "peak_mem_gb": 35.615784679, "warm": true, "drafted": 82, "accepted": 68, "rounds": 59, "first_diff_vs_ar": 69}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 512.4992598180118, "decode_tps": 56.13553992245801, "ttft_s": 0.9990258330944926, "peak_mem_gb": 35.622043421, "warm": true}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 516.3954939245901, "decode_tps": 77.53604884344671, "ttft_s": 0.991488124942407, "peak_mem_gb": 35.615801063, "warm": true, "drafted": 68, "accepted": 59, "rounds": 68, "first_diff_vs_ar": 10}
+pmtpA {"ctx": 512, "gen_tokens": 128, "prefill_tps": 523.5430552253197, "decode_tps": 75.7250524758174, "ttft_s": 0.9779520421288908, "peak_mem_gb": 35.615784679, "warm": true, "drafted": 88, "accepted": 68, "rounds": 59, "first_diff_vs_ar": 10}
+ar {"ctx": 512, "gen_tokens": 128, "prefill_tps": 516.1345390440383, "decode_tps": 56.1241935621152, "ttft_s": 0.9919894160702825, "peak_mem_gb": 35.622027021, "warm": true}
+pmtp2 {"ctx": 512, "gen_tokens": 128, "prefill_tps": 518.0116112895649, "decode_tps": 77.2697788370628, "ttft_s": 0.9883948329370469, "peak_mem_gb": 35.615801063, "warm": true, "drafted": 68, "accepted": 60, "rounds": 68, "first_diff_vs_ar": 86}
+pmtpA {"ctx": 512, "gen_tokens": 128, "prefill_tps": 524.4991650157003, "decode_tps": 75.46132232572388, "ttft_s": 0.9761693328619003, "peak_mem_gb": 35.615784679, "warm": true, "drafted": 80, "accepted": 63, "rounds": 64, "first_diff_vs_ar": 86}
+512 ar {"prefill_tps": 512.0177287041457, "decode_tps": 56.03317238701179}
+512 pmtp2 {"prefill_tps": 516.3954939245901, "decode_tps": 78.89243307441382, "accept_rate": 0.8985074626865671, "tokens_per_round": 1.8955223880597014, "same_as_ar": 1, "runs": 5}
+512 pmtpA {"prefill_tps": 524.4952023554982, "decode_tps": 76.80271696676104, "accept_rate": 0.8112745098039216, "tokens_per_round": 2.088815789473684, "same_as_ar": 1, "runs": 5}
+wrote /Users/work/Dev/research/llm-research/experiments/qwen4-mlx/results/final3_512_vocab.json
+exit 0

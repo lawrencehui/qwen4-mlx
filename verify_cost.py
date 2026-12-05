@@ -37,7 +37,7 @@ def main():
     model, tok = qwen4_tok.load(a.model)
     if a.patch:
         import qwen4_kernels as K
-        print(K.patch(model, F=True, R=True, C=True, A=True, B=True, G=True, I=True, M=True, P=True, E=True), flush=True)
+        print(K.patch(model, F=True, R=True, C=True, A=True, B=True, G=True, I=True, M=True, P=True, E=True, X=True), flush=True)
         K.FLAGS["V"] = True  # S > 1 forwards use the decode kernels, as in MTP verify
     ids = (tok.encode((HERE / "prompt_text.txt").read_text()) * 4)[: a.ctx + 16]
     cache = model.make_cache()

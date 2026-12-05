@@ -1,0 +1,63 @@
+1024 x 2048, 4-bit g64
+      1 rows:     16.1 us a call,   16.15 us a row,  0.13e12 multiply-adds/s
+      2 rows:     25.3 us a call,   12.65 us a row,  0.17e12 multiply-adds/s
+      3 rows:     27.9 us a call,    9.31 us a row,  0.23e12 multiply-adds/s
+      4 rows:     28.0 us a call,    6.99 us a row,  0.30e12 multiply-adds/s
+      6 rows:     27.5 us a call,    4.58 us a row,  0.46e12 multiply-adds/s
+      8 rows:     19.8 us a call,    2.47 us a row,  0.85e12 multiply-adds/s
+     12 rows:     23.1 us a call,    1.93 us a row,  1.09e12 multiply-adds/s
+     16 rows:     19.9 us a call,    1.24 us a row,  1.69e12 multiply-adds/s
+     17 rows:     47.3 us a call,    2.78 us a row,  0.75e12 multiply-adds/s
+     24 rows:     49.1 us a call,    2.05 us a row,  1.02e12 multiply-adds/s
+     32 rows:     45.3 us a call,    1.42 us a row,  1.48e12 multiply-adds/s
+     48 rows:     81.4 us a call,    1.70 us a row,  1.24e12 multiply-adds/s
+     64 rows:     72.5 us a call,    1.13 us a row,  1.85e12 multiply-adds/s
+    128 rows:    129.5 us a call,    1.01 us a row,  2.07e12 multiply-adds/s
+    256 rows:    247.6 us a call,    0.97 us a row,  2.17e12 multiply-adds/s
+   1024 rows:    829.3 us a call,    0.81 us a row,  2.59e12 multiply-adds/s
+2048 x 512, 4-bit g64
+      1 rows:      8.9 us a call,    8.92 us a row,  0.12e12 multiply-adds/s
+      2 rows:     11.0 us a call,    5.48 us a row,  0.19e12 multiply-adds/s
+      3 rows:     12.6 us a call,    4.21 us a row,  0.25e12 multiply-adds/s
+      4 rows:     15.2 us a call,    3.80 us a row,  0.28e12 multiply-adds/s
+      6 rows:     18.8 us a call,    3.14 us a row,  0.33e12 multiply-adds/s
+      8 rows:     23.4 us a call,    2.92 us a row,  0.36e12 multiply-adds/s
+     12 rows:     30.2 us a call,    2.52 us a row,  0.42e12 multiply-adds/s
+     16 rows:     30.9 us a call,    1.93 us a row,  0.54e12 multiply-adds/s
+     17 rows:     31.1 us a call,    1.83 us a row,  0.57e12 multiply-adds/s
+     24 rows:     32.7 us a call,    1.36 us a row,  0.77e12 multiply-adds/s
+     32 rows:     30.2 us a call,    0.95 us a row,  1.11e12 multiply-adds/s
+     48 rows:     46.4 us a call,    0.97 us a row,  1.08e12 multiply-adds/s
+     64 rows:     42.6 us a call,    0.67 us a row,  1.58e12 multiply-adds/s
+    128 rows:     77.1 us a call,    0.60 us a row,  1.74e12 multiply-adds/s
+    256 rows:    113.7 us a call,    0.44 us a row,  2.36e12 multiply-adds/s
+   1024 rows:    445.5 us a call,    0.44 us a row,  2.41e12 multiply-adds/s
+batched: [B, M, K] input, B x M = 4096 rows in one call
+1024 x 2048, 4-bit g64
+   4096 x    1 rows:    3.29 ms,   0.80 us a row,  2.61e12 multiply-adds/s
+   2048 x    2 rows:    3.29 ms,   0.80 us a row,  2.61e12 multiply-adds/s
+   1365 x    3 rows:    3.28 ms,   0.80 us a row,  2.62e12 multiply-adds/s
+   1024 x    4 rows:    3.25 ms,   0.79 us a row,  2.65e12 multiply-adds/s
+    682 x    6 rows:    3.27 ms,   0.80 us a row,  2.62e12 multiply-adds/s
+    512 x    8 rows:    3.33 ms,   0.81 us a row,  2.58e12 multiply-adds/s
+    341 x   12 rows:    3.33 ms,   0.81 us a row,  2.58e12 multiply-adds/s
+    256 x   16 rows:    3.31 ms,   0.81 us a row,  2.59e12 multiply-adds/s
+    240 x   17 rows:    3.32 ms,   0.81 us a row,  2.58e12 multiply-adds/s
+    128 x   32 rows:    3.32 ms,   0.81 us a row,  2.59e12 multiply-adds/s
+     64 x   64 rows:    3.28 ms,   0.80 us a row,  2.62e12 multiply-adds/s
+     16 x  256 rows:    3.32 ms,   0.81 us a row,  2.59e12 multiply-adds/s
+      1 x 4096 rows:    3.32 ms,   0.81 us a row,  2.59e12 multiply-adds/s
+2048 x 512, 4-bit g64
+   4096 x    1 rows:    1.76 ms,   0.43 us a row,  2.44e12 multiply-adds/s
+   2048 x    2 rows:    1.77 ms,   0.43 us a row,  2.43e12 multiply-adds/s
+   1365 x    3 rows:    1.76 ms,   0.43 us a row,  2.44e12 multiply-adds/s
+   1024 x    4 rows:    1.77 ms,   0.43 us a row,  2.43e12 multiply-adds/s
+    682 x    6 rows:    1.76 ms,   0.43 us a row,  2.44e12 multiply-adds/s
+    512 x    8 rows:    1.74 ms,   0.43 us a row,  2.46e12 multiply-adds/s
+    341 x   12 rows:    1.75 ms,   0.43 us a row,  2.45e12 multiply-adds/s
+    256 x   16 rows:    1.77 ms,   0.43 us a row,  2.43e12 multiply-adds/s
+    240 x   17 rows:    1.77 ms,   0.43 us a row,  2.41e12 multiply-adds/s
+    128 x   32 rows:    1.80 ms,   0.44 us a row,  2.39e12 multiply-adds/s
+     64 x   64 rows:    1.77 ms,   0.43 us a row,  2.43e12 multiply-adds/s
+     16 x  256 rows:    1.75 ms,   0.43 us a row,  2.45e12 multiply-adds/s
+      1 x 4096 rows:    1.77 ms,   0.43 us a row,  2.42e12 multiply-adds/s

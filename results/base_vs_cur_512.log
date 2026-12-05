@@ -1,0 +1,30 @@
+# 2026-12-05 02:33 to 02:38: committed code (git worktree at 89858a0: every stage through E) vs the working tree (adds stage X),
+# alternating processes, bench_mtp.py --ctx 512 --blocks 2 --loop pipelined --runs 4. 1-minute load at each start: 4.8, 3.7, 3.2, 4.1.
+== base_1
+  ar run: ttft_s 51.578 decode_tps 52.4 warm False
+  ar run: ttft_s 1.008 decode_tps 54.6 warm True
+  ar run: ttft_s 1.003 decode_tps 54.2 warm True
+  ar run: ttft_s 1.003 decode_tps 54.4 warm True
+  median ar {'prefill_tps': 510.28, 'decode_tps': 54.4}
+  median pmtp2 {'prefill_tps': 515.55, 'decode_tps': 72.32, 'accept_rate': 0.91, 'tokens_per_round': 1.91}
+== cur_1
+  ar run: ttft_s 44.323 decode_tps 55.9 warm False
+  ar run: ttft_s 1.01 decode_tps 56.4 warm True
+  ar run: ttft_s 0.997 decode_tps 56.3 warm True
+  ar run: ttft_s 0.999 decode_tps 56.3 warm True
+  median ar {'prefill_tps': 512.61, 'decode_tps': 56.29}
+  median pmtp2 {'prefill_tps': 518.15, 'decode_tps': 76.84, 'accept_rate': 0.91, 'tokens_per_round': 1.91}
+== base_2
+  ar run: ttft_s 39.932 decode_tps 53.9 warm False
+  ar run: ttft_s 1.008 decode_tps 54.0 warm True
+  ar run: ttft_s 0.993 decode_tps 53.9 warm True
+  ar run: ttft_s 0.995 decode_tps 53.8 warm True
+  median ar {'prefill_tps': 514.66, 'decode_tps': 53.91}
+  median pmtp2 {'prefill_tps': 519.39, 'decode_tps': 71.78, 'accept_rate': 0.91, 'tokens_per_round': 1.91}
+== cur_2
+  ar run: ttft_s 36.292 decode_tps 56.1 warm False
+  ar run: ttft_s 1.011 decode_tps 56.2 warm True
+  ar run: ttft_s 0.995 decode_tps 55.9 warm True
+  ar run: ttft_s 0.996 decode_tps 56.2 warm True
+  median ar {'prefill_tps': 514.28, 'decode_tps': 56.17}
+  median pmtp2 {'prefill_tps': 517.9, 'decode_tps': 76.66, 'accept_rate': 0.91, 'tokens_per_round': 1.91}

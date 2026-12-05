@@ -1,0 +1,111 @@
+{
+  "patch": {
+    "F": 0,
+    "R": true,
+    "C": true,
+    "A": false,
+    "B": true,
+    "G": true,
+    "I": false,
+    "M": true,
+    "P": true,
+    "E": true,
+    "X": false,
+    "S": false,
+    "D": false,
+    "Y": false,
+    "Q": false,
+    "H": true,
+    "K": true,
+    "T": true,
+    "U": false
+  },
+  "configs": {
+    "FC": {
+      "prefill 300": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "prefill 2048": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "decode": {
+        "arrays": 150,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "chunk 2": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "chunk 3": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "chunk 5": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "chunk 8": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "chunk 16": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "chunk 17": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "chunk 40": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "chunk 100": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      },
+      "chunk 300": {
+        "arrays": 103,
+        "differ_vs_unpatched": 0,
+        "max_abs_vs_unpatched": 0.0,
+        "differ_vs_FC": 0,
+        "max_abs_vs_FC": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'Y': True, 'Q': True}
+noise  mean KL 0.00567  max KL 0.1585  top-1 0.988  cache states: mean abs diff / mean abs 5.59e-02
+Q      mean KL 0.00000  max KL 0.0000  top-1 1.000  cache states: bitwise equal
+Y      mean KL 0.00485  max KL 0.1619  top-1 0.988  cache states: mean abs diff / mean abs 5.61e-02
+Y+Q    mean KL 0.00485  max KL 0.1619  top-1 0.988  cache states: mean abs diff / mean abs 5.61e-02

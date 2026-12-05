@@ -1,0 +1,16 @@
+# 2026-12-05 11:03:53 load averages: 2.23 2.93 3.70
+12352 x 2048, 4-bit g64, 2048 tokens
+  stock                    18.38 ms  x1.000   2.82e12 madd/s  bitwise  err vs f32 2.13e-03
+  tile 64x64x32            16.44 ms  x1.118   3.15e12 madd/s  bitwise  err vs f32 2.13e-03
+  direct 2x4               15.96 ms  x1.151   3.25e12 madd/s  differs  err vs f32 1.41e-03
+  dequant+matmul           13.48 ms  x1.364   3.84e12 madd/s  bitwise  err vs f32 2.13e-03  q_ok
+  cached bf16              13.20 ms  x1.392   3.93e12 madd/s  bitwise  err vs f32 2.13e-03
+  cached f16               11.82 ms  x1.555   4.38e12 madd/s  differs  err vs f32 1.43e-03
+2048 x 4096, 4-bit g64, 2048 tokens
+  stock                     6.31 ms  x1.000   2.72e12 madd/s  bitwise  err vs f32 2.14e-03
+  tile 64x64x32             5.70 ms  x1.108   3.02e12 madd/s  bitwise  err vs f32 2.14e-03
+  direct 2x4                5.58 ms  x1.132   3.08e12 madd/s  differs  err vs f32 1.41e-03
+  dequant+matmul            4.72 ms  x1.337   3.64e12 madd/s  bitwise  err vs f32 2.14e-03  q_ok
+  cached bf16               4.60 ms  x1.371   3.73e12 madd/s  bitwise  err vs f32 2.14e-03
+  cached f16                4.19 ms  x1.508   4.10e12 madd/s  differs  err vs f32 1.43e-03
+exit 0

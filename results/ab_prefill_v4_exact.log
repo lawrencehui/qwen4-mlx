@@ -1,0 +1,19 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'Y': True, 'Q': True, 'H': True, 'K': True, 'T': True, 'U': True}
+ctx 300 rep 1: YQ 455  YQK 437  YQT 438  YQTU 431  YQHTKU 413
+ctx 300 rep 2: YQ 457  YQK 437  YQT 439  YQTU 431  YQHTKU 411
+ctx 300 rep 3: YQ 454  YQK 440  YQT 439  YQTU 431  YQHTKU 413
+ctx 300 rep 4: YQ 453  YQK 437  YQT 436  YQTU 430  YQHTKU 410
+ctx   300 YQ         454 ms     660 tok/s  x1.000  cache states vs YQ: bitwise equal
+ctx   300 YQK        437 ms     687 tok/s  x1.040  cache states vs YQ: bitwise equal
+ctx   300 YQT        439 ms     684 tok/s  x1.035  cache states vs YQ: bitwise equal
+ctx   300 YQTU       431 ms     697 tok/s  x1.055  cache states vs YQ: bitwise equal
+ctx   300 YQHTKU     412 ms     728 tok/s  x1.103  cache states vs YQ: bitwise equal
+ctx 2048 rep 1: YQ 2383  YQK 2274  YQT 2203  YQTU 2226  YQHTKU 2113
+ctx 2048 rep 2: YQ 2386  YQK 2276  YQT 2218  YQTU 2223  YQHTKU 2111
+ctx 2048 rep 3: YQ 2383  YQK 2274  YQT 2205  YQTU 2224  YQHTKU 2113
+ctx 2048 rep 4: YQ 2380  YQK 2275  YQT 2202  YQTU 2226  YQHTKU 2109
+ctx  2048 YQ        2383 ms     859 tok/s  x1.000  cache states vs YQ: bitwise equal
+ctx  2048 YQK       2274 ms     900 tok/s  x1.048  cache states vs YQ: bitwise equal
+ctx  2048 YQT       2204 ms     929 tok/s  x1.081  cache states vs YQ: bitwise equal
+ctx  2048 YQTU      2225 ms     921 tok/s  x1.071  cache states vs YQ: bitwise equal
+ctx  2048 YQHTKU    2112 ms     970 tok/s  x1.128  cache states vs YQ: bitwise equal

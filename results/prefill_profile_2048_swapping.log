@@ -1,0 +1,20 @@
+# 2026-12-05 02:39:31 load { 3.15 4.77 5.03 }
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False}
+rep 1: none 40169  gdn 29837  attn 38037  mix 36036  moe 10887  inject 41756  ple 29767  experts 41063  shared 68696  moe+gdn 10303  all 284
+rep 2: none 44197  gdn 43993  attn 37765  mix 39657  moe 7641  inject 36168  ple 27828  experts 37082  shared 65585  moe+gdn 12289  all 297
+rep 3: none 43749  gdn 41169  attn 49007  mix 45273  moe 11069  inject 52088  ple 38779  experts 54894  shared 90712  moe+gdn 13495  all 368
+rep 4: none 47417  gdn 50353  attn 55189  mix 61487  moe 15532  inject 49065  ple 36004  experts 50842  shared 76276  moe+gdn 11172  all 317
+
+full forward of 2048 tokens: 43973 ms (47 tok/s, 21471 us per token)
+  without gdn          42581 ms   saves   1392 ms ( 3.2% of the forward)
+  without attn         43522 ms   saves    451 ms ( 1.0% of the forward)
+  without mix          42465 ms   saves   1508 ms ( 3.4% of the forward)
+  without moe          10978 ms   saves  32995 ms (75.0% of the forward)
+  without inject       45410 ms   saves  -1438 ms (-3.3% of the forward)
+  without ple          32886 ms   saves  11087 ms (25.2% of the forward)
+  without experts      45953 ms   saves  -1980 ms (-4.5% of the forward)
+  without shared       72486 ms   saves -28513 ms (-64.8% of the forward)
+  without moe+gdn      11731 ms   saves  32242 ms (73.3% of the forward)
+  without all            307 ms   saves  43666 ms (99.3% of the forward)
+single knockouts (gdn, attn, mix, moe, inject, ple) add up to 45996 ms; knocking all out at once saves 43666 ms and leaves 307 ms
+exit 0

@@ -1,0 +1,60 @@
+{
+  "512": {
+    "alt_chunk": 256,
+    "first_diff": {
+      "stock chunks": [
+        13,
+        11,
+        50,
+        11,
+        11,
+        11
+      ],
+      "Q": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "Y+Q": [
+        11,
+        11,
+        39,
+        100,
+        63,
+        62
+      ]
+    }
+  },
+  "4096": {
+    "alt_chunk": 1024,
+    "first_diff": {
+      "stock chunks": [
+        null,
+        null,
+        null,
+        17,
+        null,
+        75
+      ],
+      "Q": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "Y+Q": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  }
+}

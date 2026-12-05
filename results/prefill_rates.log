@@ -1,0 +1,50 @@
+# 2026-12-05 09:43:47
+ 9:43  up 20 days, 58 mins, 1 user, load averages: 7.59 4.16 3.99
+dense 12352 x 2048, 8-bit g64, 512 tokens
+  quantized_matmul, bf16 x                5.2 ms    2.47e12 multiply-adds/s
+  matmul, bfloat16                        5.8 ms    2.23e12 multiply-adds/s
+  matmul, float16                         4.6 ms    2.80e12 multiply-adds/s
+  matmul, float32                         4.3 ms    2.98e12 multiply-adds/s
+  dequantize the weight (one pass)        0.7 ms   18.16e12 multiply-adds/s
+dense 2048 x 4096, 8-bit g64, 512 tokens
+  quantized_matmul, bf16 x                1.6 ms    2.64e12 multiply-adds/s
+  matmul, bfloat16                        1.4 ms    3.14e12 multiply-adds/s
+  matmul, float16                         1.3 ms    3.20e12 multiply-adds/s
+  matmul, float32                         1.4 ms    2.99e12 multiply-adds/s
+  dequantize the weight (one pass)        0.3 ms   12.37e12 multiply-adds/s
+experts 256 x 1024 x 2048, 4-bit g64, 512 tokens x 8
+  gather_qmm sorted, bf16 x               5.7 ms    1.50e12 multiply-adds/s
+  gather_mm sorted, bfloat16              4.4 ms    1.97e12 multiply-adds/s
+  gather_mm sorted, float16               4.8 ms    1.78e12 multiply-adds/s
+  gather_mm sorted, float32               7.6 ms    1.14e12 multiply-adds/s
+  dequantize all experts (one pass)       8.2 ms    1.04e12 multiply-adds/s
+experts 256 x 2048 x 512, 4-bit g64, 512 tokens x 8
+  gather_qmm sorted, bf16 x               4.6 ms    0.93e12 multiply-adds/s
+  gather_mm sorted, bfloat16              3.1 ms    1.39e12 multiply-adds/s
+  gather_mm sorted, float16               3.0 ms    1.44e12 multiply-adds/s
+  gather_mm sorted, float32               4.9 ms    0.88e12 multiply-adds/s
+  dequantize all experts (one pass)      44.5 ms    0.10e12 multiply-adds/s
+dense 12352 x 2048, 8-bit g64, 2048 tokens
+  quantized_matmul, bf16 x               20.7 ms    2.51e12 multiply-adds/s
+  matmul, bfloat16                       15.1 ms    3.44e12 multiply-adds/s
+  matmul, float16                        13.3 ms    3.89e12 multiply-adds/s
+  matmul, float32                        17.3 ms    2.99e12 multiply-adds/s
+  dequantize the weight (one pass)        4.9 ms   10.68e12 multiply-adds/s
+dense 2048 x 4096, 8-bit g64, 2048 tokens
+  quantized_matmul, bf16 x                7.2 ms    2.40e12 multiply-adds/s
+  matmul, bfloat16                        4.9 ms    3.48e12 multiply-adds/s
+  matmul, float16                         4.3 ms    3.98e12 multiply-adds/s
+  matmul, float32                         5.4 ms    3.17e12 multiply-adds/s
+  dequantize the weight (one pass)        1.4 ms   11.90e12 multiply-adds/s
+experts 256 x 1024 x 2048, 4-bit g64, 2048 tokens x 8
+  gather_qmm sorted, bf16 x              16.5 ms    2.08e12 multiply-adds/s
+  gather_mm sorted, bfloat16             11.4 ms    3.02e12 multiply-adds/s
+  gather_mm sorted, float16              11.0 ms    3.13e12 multiply-adds/s
+  gather_mm sorted, float32              14.5 ms    2.36e12 multiply-adds/s
+  dequantize all experts (one pass)       8.0 ms    4.27e12 multiply-adds/s
+experts 256 x 2048 x 512, 4-bit g64, 2048 tokens x 8
+  gather_qmm sorted, bf16 x              14.1 ms    1.22e12 multiply-adds/s
+  gather_mm sorted, bfloat16              8.4 ms    2.04e12 multiply-adds/s
+  gather_mm sorted, float16              10.2 ms    1.68e12 multiply-adds/s
+  gather_mm sorted, float32              13.5 ms    1.28e12 multiply-adds/s
+  dequantize all experts (one pass)      46.5 ms    0.37e12 multiply-adds/s

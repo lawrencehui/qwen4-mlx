@@ -1,0 +1,75 @@
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'Y': True, 'Q': True, 'H': False}
+rep 1: plain 2425 ms, synchronous 3160 ms
+rep 2: plain 2377 ms, synchronous 3489 ms
+rep 3: plain 2381 ms, synchronous 3161 ms
+
+2048 tokens, stages Y and Q on, H off, wired limit on: plain forward 2381 ms (860 tok/s), synchronous 3161 ms, wrapped top-level calls add up to 3157 ms
+path                                           calls  total ms  self ms  ms/call % of sync
+attn                                              10     259.3     91.3    25.93      8.2%
+attn/qlin[2048x4096]                              10      47.5     47.5     4.75      1.5%
+attn/qmm[9856x2048]                               10     110.4    110.4    11.04      3.5%
+attn/rmsnorm                                      30       9.8      9.8     0.33      0.3%
+gdn                                               30     957.9     53.1    31.93     30.3%
+gdn/conv1d                                        30      18.1     18.1     0.60      0.6%
+gdn/normgated                                     30      38.8     38.8     1.29      1.2%
+gdn/normqk                                        30      16.1     16.1     0.54      0.5%
+gdn/qlin[2048x4096]                               30     141.6    141.6     4.72      4.5%
+gdn/qmm[12352x2048]                               30     407.1    407.1    13.57     12.9%
+gdn/recur                                         30     285.7    285.7     9.52      9.0%
+inject                                            80      54.0     54.0     0.68      1.7%
+mix                                               81     427.2    118.8     5.27     13.5%
+mix/qlin[256x8192]                                 1       1.8      0.0     1.80      0.1%
+mix/qlin[256x8192]/qlin[256x8192]                  1       1.8      1.8     1.78      0.1%
+mix/qlin[260x8192]                                80     143.7    143.7     1.80      4.5%
+mix/qlin[8192x256]                                81     115.5    115.5     1.43      3.7%
+mix/rmsnorm                                       81      47.5     47.5     0.59      1.5%
+moe                                               40    1009.3     90.0    25.23     31.9%
+moe/experts                                       40     747.4    747.4    18.69     23.6%
+moe/qlin[1x2048]                                  40      16.8      0.6     0.42      0.5%
+moe/qlin[1x2048]/qlin[1x2048]                     40      16.1     16.1     0.40      0.5%
+moe/route                                         40      52.8     28.1     1.32      1.7%
+moe/route/lin[256x2048]                           40      24.7     24.7     0.62      0.8%
+moe/shared                                        40     103.0     13.7     2.58      3.3%
+moe/shared/qlin[2048x512]                         40      33.2     33.2     0.83      1.0%
+moe/shared/qmm[1024x2048]                         40      56.3     56.3     1.41      1.8%
+ple                                                1      37.9      3.4    37.86      1.2%
+ple/conv1d                                         1      13.6     13.6    13.59      0.4%
+ple/embed                                          1       7.1      7.1     7.11      0.2%
+ple/qlin[2048x2048]                                1       2.5      2.5     2.49      0.1%
+ple/qlin[8192x2048]                                1       9.1      9.1     9.09      0.3%
+ple/rmsnorm                                        3       1.9      1.9     0.62      0.1%
+qlin[248320x2048]                                  1     411.2      0.0   411.21     13.0%
+qlin[248320x2048]/qlin[248320x2048]                1     411.2    411.2   411.18     13.0%
+
+self time by kind of call, largest first:
+  experts                         747.4 ms   23.6%
+  qlin[248320x2048]/qlin          411.2 ms   13.0%
+  qmm[12352x2048]                 407.1 ms   12.9%
+  recur                           285.7 ms    9.0%
+  qlin[2048x4096]                 189.2 ms    6.0%
+  qlin[260x8192]                  143.7 ms    4.5%
+  mix                             118.8 ms    3.8%
+  qlin[8192x256]                  115.5 ms    3.7%
+  qmm[9856x2048]                  110.4 ms    3.5%
+  attn                             91.3 ms    2.9%
+  moe                              90.0 ms    2.8%
+  rmsnorm                          59.1 ms    1.9%
+  qmm[1024x2048]                   56.3 ms    1.8%
+  inject                           54.0 ms    1.7%
+  gdn                              53.1 ms    1.7%
+  normgated                        38.8 ms    1.2%
+  qlin[2048x512]                   33.2 ms    1.0%
+  conv1d                           31.7 ms    1.0%
+  route                            28.1 ms    0.9%
+  lin[256x2048]                    24.7 ms    0.8%
+  normqk                           16.1 ms    0.5%
+  qlin[1x2048]/qlin                16.1 ms    0.5%
+  shared                           13.7 ms    0.4%
+  qlin[8192x2048]                   9.1 ms    0.3%
+  embed                             7.1 ms    0.2%
+  ple                               3.4 ms    0.1%
+  qlin[2048x2048]                   2.5 ms    0.1%
+  qlin[256x8192]/qlin               1.8 ms    0.1%
+  qlin[1x2048]                      0.6 ms    0.0%
+  qlin[248320x2048]                 0.0 ms    0.0%
+  qlin[256x8192]                    0.0 ms    0.0%

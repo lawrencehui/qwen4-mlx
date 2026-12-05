@@ -1,0 +1,110 @@
+ple                12822.7 MB  398 tensors
+      language_model.model.layers.N.ple.conv1d.weight [8192, 4, 1] BF16
+      language_model.model.layers.N.ple.key_proj.biases [8192, 32] BF16
+      language_model.model.layers.N.ple.key_proj.scales [8192, 32] BF16
+      language_model.model.layers.N.ple.key_proj.weight [8192, 512] U32
+      language_model.model.layers.N.ple.norm_conv.weight [8192] BF16
+      language_model.model.layers.N.ple.norm_key.weight [8192] BF16
+      language_model.model.layers.N.ple.norm_query.weight [8192] BF16
+      language_model.model.layers.N.ple.ple_embedding.layer_multipliers [3] I64
+      language_model.model.layers.N.ple.ple_embedding.ngram_embedding.shards.N.biases [1250028, 4] BF16
+      language_model.model.layers.N.ple.ple_embedding.ngram_embedding.shards.N.scales [1250028, 4] BF16
+      language_model.model.layers.N.ple.ple_embedding.ngram_embedding.shards.N.weight [1250028, 16] U32
+      language_model.model.layers.N.ple.ple_embedding.ngram_embedding.weight_scale [1] BF16
+      language_model.model.layers.N.ple.ple_embedding.ngram_heads_offsets [16] I64
+      language_model.model.layers.N.ple.ple_embedding.ngram_heads_vocab_sizes [16] I64
+gdn                 1075.7 MB  570 tensors
+      language_model.model.layers.N.linear_attn.A_log [32] BF16
+      language_model.model.layers.N.linear_attn.conv1d.weight [8192, 4, 1] BF16
+      language_model.model.layers.N.linear_attn.dt_bias [32] BF16
+      language_model.model.layers.N.linear_attn.in_proj_a.biases [32, 32] BF16
+      language_model.model.layers.N.linear_attn.in_proj_a.scales [32, 32] BF16
+      language_model.model.layers.N.linear_attn.in_proj_a.weight [32, 512] U32
+      language_model.model.layers.N.linear_attn.in_proj_b.biases [32, 32] BF16
+      language_model.model.layers.N.linear_attn.in_proj_b.scales [32, 32] BF16
+      language_model.model.layers.N.linear_attn.in_proj_b.weight [32, 512] U32
+      language_model.model.layers.N.linear_attn.in_proj_qkv.biases [8192, 32] BF16
+      language_model.model.layers.N.linear_attn.in_proj_qkv.scales [8192, 32] BF16
+      language_model.model.layers.N.linear_attn.in_proj_qkv.weight [8192, 512] U32
+      language_model.model.layers.N.linear_attn.in_proj_z.biases [4096, 32] BF16
+      language_model.model.layers.N.linear_attn.in_proj_z.scales [4096, 32] BF16
+vision_tower         893.1 MB  333 tensors
+      vision_tower.blocks.N.attn.proj.bias [1152] BF16
+      vision_tower.blocks.N.attn.proj.weight [1152, 1152] BF16
+      vision_tower.blocks.N.attn.qkv.bias [3456] BF16
+      vision_tower.blocks.N.attn.qkv.weight [3456, 1152] BF16
+      vision_tower.blocks.N.mlp.linear_fc1.bias [4304] BF16
+      vision_tower.blocks.N.mlp.linear_fc1.weight [4304, 1152] BF16
+      vision_tower.blocks.N.mlp.linear_fc2.bias [1152] BF16
+      vision_tower.blocks.N.mlp.linear_fc2.weight [1152, 4304] BF16
+      vision_tower.blocks.N.norm1.bias [1152] BF16
+      vision_tower.blocks.N.norm1.weight [1152] BF16
+      vision_tower.blocks.N.norm2.bias [1152] BF16
+      vision_tower.blocks.N.norm2.weight [1152] BF16
+      vision_tower.merger.linear_fc1.bias [4608] BF16
+      vision_tower.merger.linear_fc1.weight [4608, 4608] BF16
+experts(8/256)       566.2 MB  360 tensors
+      language_model.model.layers.N.mlp.switch_mlp.down_proj.biases [256, 2048, 8] BF16
+      language_model.model.layers.N.mlp.switch_mlp.down_proj.scales [256, 2048, 8] BF16
+      language_model.model.layers.N.mlp.switch_mlp.down_proj.weight [256, 2048, 64] U32
+      language_model.model.layers.N.mlp.switch_mlp.gate_proj.biases [256, 512, 32] BF16
+      language_model.model.layers.N.mlp.switch_mlp.gate_proj.scales [256, 512, 32] BF16
+      language_model.model.layers.N.mlp.switch_mlp.gate_proj.weight [256, 512, 256] U32
+      language_model.model.layers.N.mlp.switch_mlp.up_proj.biases [256, 512, 32] BF16
+      language_model.model.layers.N.mlp.switch_mlp.up_proj.scales [256, 512, 32] BF16
+      language_model.model.layers.N.mlp.switch_mlp.up_proj.weight [256, 512, 256] U32
+embed                540.3 MB  3 tensors
+      language_model.model.embed_tokens.biases [248320, 32] BF16
+      language_model.model.embed_tokens.scales [248320, 32] BF16
+      language_model.model.embed_tokens.weight [248320, 512] U32
+lm_head              413.2 MB  3 tensors
+      language_model.lm_head.biases [248320, 32] BF16
+      language_model.lm_head.scales [248320, 32] BF16
+      language_model.lm_head.weight [248320, 384] U32
+mixers               365.1 MB  807 tensors
+      language_model.model.hyper_connection_mixer.hc_norm.weight [8192] BF16
+      language_model.model.hyper_connection_mixer.input_mix_weight_down.biases [256, 128] BF16
+      language_model.model.hyper_connection_mixer.input_mix_weight_down.scales [256, 128] BF16
+      language_model.model.hyper_connection_mixer.input_mix_weight_down.weight [256, 2048] U32
+      language_model.model.hyper_connection_mixer.input_mix_weight_up.biases [8192, 4] BF16
+      language_model.model.hyper_connection_mixer.input_mix_weight_up.scales [8192, 4] BF16
+      language_model.model.hyper_connection_mixer.input_mix_weight_up.weight [8192, 64] U32
+      language_model.model.layers.N.attn_hyper_connection.block_inject_weight.biases [4, 128] BF16
+      language_model.model.layers.N.attn_hyper_connection.block_inject_weight.scales [4, 128] BF16
+      language_model.model.layers.N.attn_hyper_connection.block_inject_weight.weight [4, 2048] U32
+      language_model.model.layers.N.attn_hyper_connection.hc_norm.weight [8192] BF16
+      language_model.model.layers.N.attn_hyper_connection.input_mix_weight_down.biases [256, 128] BF16
+      language_model.model.layers.N.attn_hyper_connection.input_mix_weight_down.scales [256, 128] BF16
+      language_model.model.layers.N.attn_hyper_connection.input_mix_weight_down.weight [256, 2048] U32
+attention            303.6 MB  190 tensors
+      language_model.model.layers.N.self_attn.indexer.index_qk_proj.biases [640, 32] BF16
+      language_model.model.layers.N.self_attn.indexer.index_qk_proj.scales [640, 32] BF16
+      language_model.model.layers.N.self_attn.indexer.index_qk_proj.weight [640, 512] U32
+      language_model.model.layers.N.self_attn.indexer.k_layernorm.weight [128] BF16
+      language_model.model.layers.N.self_attn.indexer.q_layernorm.weight [128] BF16
+      language_model.model.layers.N.self_attn.k_norm.weight [256] BF16
+      language_model.model.layers.N.self_attn.k_proj.biases [512, 32] BF16
+      language_model.model.layers.N.self_attn.k_proj.scales [512, 32] BF16
+      language_model.model.layers.N.self_attn.k_proj.weight [512, 512] U32
+      language_model.model.layers.N.self_attn.o_proj.biases [2048, 64] BF16
+      language_model.model.layers.N.self_attn.o_proj.scales [2048, 64] BF16
+      language_model.model.layers.N.self_attn.o_proj.weight [2048, 1024] U32
+      language_model.model.layers.N.self_attn.q_norm.weight [256] BF16
+      language_model.model.layers.N.self_attn.q_proj.biases [8192, 32] BF16
+shared               129.8 MB  360 tensors
+      language_model.model.layers.N.mlp.shared_expert.down_proj.biases [2048, 4] BF16
+      language_model.model.layers.N.mlp.shared_expert.down_proj.scales [2048, 4] BF16
+      language_model.model.layers.N.mlp.shared_expert.down_proj.weight [2048, 128] U32
+      language_model.model.layers.N.mlp.shared_expert.gate_proj.biases [512, 16] BF16
+      language_model.model.layers.N.mlp.shared_expert.gate_proj.scales [512, 16] BF16
+      language_model.model.layers.N.mlp.shared_expert.gate_proj.weight [512, 512] U32
+      language_model.model.layers.N.mlp.shared_expert.up_proj.biases [512, 16] BF16
+      language_model.model.layers.N.mlp.shared_expert.up_proj.scales [512, 16] BF16
+      language_model.model.layers.N.mlp.shared_expert.up_proj.weight [512, 512] U32
+router                41.9 MB  40 tensors
+      language_model.model.layers.N.mlp.gate.weight [256, 2048] BF16
+shared_gate            0.1 MB  120 tensors
+      language_model.model.layers.N.mlp.shared_expert_gate.biases [1, 32] BF16
+      language_model.model.layers.N.mlp.shared_expert_gate.scales [1, 32] BF16
+      language_model.model.layers.N.mlp.shared_expert_gate.weight [1, 512] U32
+total read per token (excl. embed and ple tables, of which a step reads a few rows, and the vision tower): 2895.625472 MB

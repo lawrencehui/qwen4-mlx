@@ -1,0 +1,6 @@
+# 2026-12-05 03:16:12 load { 3.29 3.93 4.43 }
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': True, 'D': True}
+idle before decode: [11, 0, 0, 0, 8]
+decode 54.3 tok/s; utilization samples n=41 median 95 min 94 max 96
+[94, 94, 94, 94, 94, 94, 94, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96]
+exit 0
