@@ -41,5 +41,8 @@ def load(model_dir):
     model, _ = load_model(pathlib.Path(model_dir))
     tok_dir = pathlib.Path(model_dir)
     if not (tok_dir / "tiktoken.model").exists():  # e.g. mlx-community 4bit-text ships tokenizer.json only: same vocab
-        tok_dir = next((pathlib.Path.home() / ".cache/huggingface/hub/models--mlx-community--Qwen4-35B-A3B-oQ4e-mtp/snapshots").iterdir())
+        from huggingface_hub import hf_hub_download  # the two small tokenizer files of the oQ4e checkpoint only
+        repo = "mlx-community/Qwen4-35B-A3B-oQ4e-mtp"
+        tok_dir = pathlib.Path(hf_hub_download(repo, "tiktoken.model")).parent
+        hf_hub_download(repo, "tokenizer_config.json")
     return model, Tok(tok_dir)

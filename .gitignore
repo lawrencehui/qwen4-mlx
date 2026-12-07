@@ -4,3 +4,6 @@ vendor/
 __pycache__/
 results/*.dot
 .DS_Store
+build/
+*.egg-info/
+dist/
