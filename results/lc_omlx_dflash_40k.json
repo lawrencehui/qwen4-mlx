@@ -1,0 +1,43 @@
+{
+  "kind": "openai",
+  "url": "http://127.0.0.1:18090",
+  "model": "qwen4-oq4e",
+  "gen": 512,
+  "load_at_start": 1.04150390625,
+  "ctx": {
+    "0": {
+      "prefill_tps": 672.0514848951456,
+      "decode_tps": 50.55953270617014,
+      "ttft_s": 72.10161883290857,
+      "runs": [
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 72.10161883290857,
+          "prefill_tps": 672.0514848951456,
+          "decode_tps": 50.52126855238353,
+          "engine_timings": {},
+          "head": "The patch should:\n- Be a valid unified diff that git apply can process\n- Include"
+        },
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 72.08139766589738,
+          "prefill_tps": 672.2400171067319,
+          "decode_tps": 50.55953270617014,
+          "engine_timings": {},
+          "head": "Please ensure the patch is a valid unified diff that can be applied cleanly. The"
+        },
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 72.34722175006755,
+          "prefill_tps": 669.7700178093537,
+          "decode_tps": 55.43011789848611,
+          "engine_timings": {},
+          "head": "Answer:\n<patch>\n--- a/src/_pytest/terminal.py\n+++ b/src/_pytest/terminal.py\n@@ -"
+        }
+      ]
+    }
+  }
+}

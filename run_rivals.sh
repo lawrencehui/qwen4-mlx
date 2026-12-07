@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Rival engines on the same Mac, prompts and settings as run_publish.sh, one engine on the GPU at a time.
-#   ./run_rivals.sh ARM [ARM ...]     arms: llamabench llama llama_mtp1 llama_mtp2 ollama sinter sinter_mtp stock_4bittext
+#   ./run_rivals.sh ARM [ARM ...]     arms: llamabench llama llama_mtp1 llama_mtp2 ollama sinter sinter_mtp stock_4bittext omlx omlx_nomtp omlx_dflash
 # Each HTTP arm starts its server bound to 127.0.0.1, waits for it, runs bench_http.py (512 and 4096 tokens,
 # greedy, 128 generated, 5 runs + 1 warm-up, fresh nonce per prompt), then stops the server.
 # Before every arm waits (up to 15 minutes) for a 1-minute load under 3 and no rustc; each log starts with the load.
@@ -11,6 +11,24 @@ GGUF=~/.cache/gguf-qwen4/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
 OLLAMA=~/.cache/rivals/ollama-0.40.21/ollama
 SINTER=~/.cache/rivals/sinter/target/release/sinter
 T4=$(ls -d ~/.cache/huggingface/hub/models--mlx-community--Qwen4-35B-A3B-4bit-text/snapshots/*/ 2>/dev/null | head -1)
+
+# oMLX: $OMLX_R/models/qwen4-oq4e is a link to the oQ4e-mtp snapshot 1818a05; settings live in $OMLX_R/home.
+# omlx = its defaults for Qwen4 (Lightning MTP on); omlx_nomtp = MTP off; omlx_dflash = DFlash with the
+# RadixArk/Qwen4-35B-A3B-Dflash2 drafter (162f0a5). trust_remote_code is needed for the checkpoint's tokenizer code.
+OMLX_R=~/.cache/rivals/omlx-0.8.6rc1
+DFLASH=~/.cache/huggingface/hub/models--RadixArk--Qwen4-35B-A3B-Dflash2/snapshots/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8
+omlx_cfg() {
+  $PY - "$OMLX_R/home/model_settings.json" "$1" "$DFLASH" <<'EOF'
+import json, pathlib, sys
+f, arm, dflash = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+d = json.loads(f.read_text()) if f.exists() else {"version": 3, "models": {}}
+m = d["models"].setdefault("qwen4-oq4e", {})
+m.update(trust_remote_code=True, mtp_enabled=arm == "omlx", dflash_enabled=arm == "omlx_dflash",
+         dflash_draft_model=dflash if arm == "omlx_dflash" else None)
+f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(d, indent=2))
+print(f"omlx_cfg {arm}: mtp_enabled={m['mtp_enabled']} dflash_enabled={m['dflash_enabled']}")
+EOF
+}
 
 quiet() { local load=$(sysctl -n vm.loadavg | awk '{print $2}'); ! pgrep -x rustc >/dev/null && (( $(echo "$load < 3" | bc) )); }
 settle() { for i in {1..45}; do if quiet; then break; fi; sleep 20; done; }
@@ -55,6 +73,10 @@ for arm in "$@"; do case $arm in
     n=${arm#litert}; settle
     { head_line; .venv-litert/bin/litert-lm benchmark ~/.cache/litert-qwen4/qwen4-35b-a3b.litertlm --backend gpu -p $n -d 128 --runs 3 --prompt "[run 731845992] $(cat prompt_public.txt)"; echo "exit $?"; } > results/pub2_litert_$n.log 2>&1
     echo "pub2_litert_$n: $(head -1 results/pub2_litert_$n.log)" >> results/rivals_conditions.log ;;
+  omlx|omlx_nomtp|omlx_dflash)  # oMLX 0.8.6rc1 (release wheel), pinned oQ4e-mtp snapshot; see omlx_cfg
+    omlx_cfg $arm
+    HEALTH=v1/models http_arm rival_$arm openai http://127.0.0.1:18090 qwen4-oq4e -- env OMLX_BASE_PATH=$OMLX_R/home HF_HUB_OFFLINE=1 \
+      $OMLX_R/.venv/bin/omlx serve --model-dir $OMLX_R/models --no-hf-cache --host 127.0.0.1 --port 18090 --no-cache ;;
   *) echo "unknown arm $arm" ;;
 esac; done
 echo "done: $(date '+%H:%M:%S')" >> results/rivals_conditions.log

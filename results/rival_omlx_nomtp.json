@@ -1,0 +1,113 @@
+{
+  "kind": "openai",
+  "url": "http://127.0.0.1:18090",
+  "model": "qwen4-oq4e",
+  "gen": 128,
+  "load_at_start": 4.08984375,
+  "ctx": {
+    "512": {
+      "prefill_tps": 544.6905570585467,
+      "decode_tps": 62.467365018695595,
+      "ttft_s": 0.9399832498747855,
+      "runs": [
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9310097498819232,
+          "prefill_tps": 549.9405350641443,
+          "decode_tps": 57.96998911733483,
+          "engine_timings": {},
+          "head": " gate/up/silu/down, the router's own chain).\n\nStage F is exact: the fused weight"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9730752089526504,
+          "prefill_tps": 526.1669347748369,
+          "decode_tps": 62.894592376690156,
+          "engine_timings": {},
+          "head": " gate/weight, rope, the q/k norm+rope pair).\n\nStage F is exact: the fused weight"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9399832498747855,
+          "prefill_tps": 544.6905570585467,
+          "decode_tps": 62.30757959414834,
+          "engine_timings": {},
+          "head": " combine, the router's own chain).\n\nStage F is exact: the fused weight is the co"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9216367921326309,
+          "prefill_tps": 555.5333775415501,
+          "decode_tps": 62.467365018695595,
+          "engine_timings": {},
+          "head": " gate/up/silu/down, attention softmax, rope).\n\nStage F is exact: the fused weigh"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9503956669941545,
+          "prefill_tps": 538.722994833634,
+          "decode_tps": 62.73331653449529,
+          "engine_timings": {},
+          "head": " gate/weight, the router's own chain).\n\nStage F is exact: the fused weight is th"
+        }
+      ]
+    },
+    "4096": {
+      "prefill_tps": 657.6308519559805,
+      "decode_tps": 58.211268569675475,
+      "ttft_s": 6.228418249869719,
+      "runs": [
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 6.387602332979441,
+          "prefill_tps": 641.2421729593578,
+          "decode_tps": 55.25841365844807,
+          "engine_timings": {},
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 6.394353415817022,
+          "prefill_tps": 640.5651570443646,
+          "decode_tps": 56.84344118856667,
+          "engine_timings": {},
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 6.228418249869719,
+          "prefill_tps": 657.6308519559805,
+          "decode_tps": 58.211268569675475,
+          "engine_timings": {},
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 5.99170224997215,
+          "prefill_tps": 683.6120736839082,
+          "decode_tps": 59.94370245924686,
+          "engine_timings": {},
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 6.0160103749949485,
+          "prefill_tps": 680.8498896585495,
+          "decode_tps": 59.85528687005914,
+          "engine_timings": {},
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        }
+      ]
+    }
+  }
+}

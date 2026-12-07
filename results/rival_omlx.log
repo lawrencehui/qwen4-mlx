@@ -1,0 +1,18 @@
+# 22:34:28 load averages: 2.75 3.20 2.67; rustc: 0
+# server: env OMLX_BASE_PATH=/Users/work/.cache/rivals/omlx-0.8.6rc1/home HF_HUB_OFFLINE=1 /Users/work/.cache/rivals/omlx-0.8.6rc1/.venv/bin/omlx serve --model-dir /Users/work/.cache/rivals/omlx-0.8.6rc1/models --no-hf-cache --host 127.0.0.1 --port 18090 --no-cache
+rival_omlx (1-minute load 3.1)
+  ctx 512 run 0 (warm-up): prompt 512 prefill 21 decode 49.7 (128 tokens)
+  ctx 512 run 1: prompt 512 prefill 539 decode 62.6 (128 tokens)
+  ctx 512 run 2: prompt 512 prefill 539 decode 47.9 (128 tokens)
+  ctx 512 run 3: prompt 512 prefill 550 decode 75.6 (128 tokens)
+  ctx 512 run 4: prompt 512 prefill 549 decode 71.3 (128 tokens)
+  ctx 512 run 5: prompt 512 prefill 550 decode 74.1 (128 tokens)
+ctx   512 rival_omlx: prefill    549 tok/s  decode  71.3 tok/s
+  ctx 4096 run 0 (warm-up): prompt 4096 prefill 569 decode 46.6 (128 tokens)
+  ctx 4096 run 1: prompt 4096 prefill 679 decode 77.3 (128 tokens)
+  ctx 4096 run 2: prompt 4096 prefill 671 decode 76.1 (128 tokens)
+  ctx 4096 run 3: prompt 4096 prefill 651 decode 76.4 (128 tokens)
+  ctx 4096 run 4: prompt 4096 prefill 662 decode 77.2 (128 tokens)
+  ctx 4096 run 5: prompt 4096 prefill 651 decode 77.8 (128 tokens)
+ctx  4096 rival_omlx: prefill    662 tok/s  decode  77.2 tok/s
+exit 0

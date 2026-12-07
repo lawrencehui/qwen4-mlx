@@ -19,3 +19,8 @@ done: 11:49:59
 # queue start 2026-12-07 11:50:11
 lc_llama: # 11:50:11 load averages: 2.09 1.81 2.66; rustc: 0 ctx     0 lc_llama_27k: prefill    583 tok/s  decode  40.1 tok/s ctx     0 lc_llama_40k: prefill    573 tok/s  decode  38.8 tok/s 
 done: 12:01:34
+# queue start 2026-12-07 22:55:33
+lc_omlx: # 22:55:33 load averages: 2.95 3.50 3.78; rustc: 0 ctx     0 lc_omlx_27k: prefill    648 tok/s  decode  70.8 tok/s ctx     0 lc_omlx_40k: prefill    646 tok/s  decode  60.6 tok/s 
+lc_omlx_nomtp: # 23:05:35 load averages: 1.22 1.75 2.67; rustc: 0 ctx     0 lc_omlx_nomtp_27k: prefill    681 tok/s  decode  52.5 tok/s ctx     0 lc_omlx_nomtp_40k: prefill    672 tok/s  decode  52.9 tok/s 
+lc_omlx_dflash: # 23:15:30 load averages: 1.66 2.10 2.48; rustc: 0 ctx     0 lc_omlx_dflash_27k: prefill    681 tok/s  decode  67.6 tok/s ctx     0 lc_omlx_dflash_40k: prefill    672 tok/s  decode  50.6 tok/s 
+done: 23:25:18

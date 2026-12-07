@@ -1,0 +1,150 @@
+2026-12-07 22:34:29,824 - omlx.settings - INFO - Saved settings to /Users/work/.cache/rivals/omlx-0.8.6rc1/home/settings.json
+INFO:     Uvicorn running on http://127.0.0.1:18090 (Press CTRL+C to quit)
+2026-12-07 22:34:37,110 - omlx.scheduler - INFO - ChunkedKVCache patch: methods already present upstream, skipped: size
+2026-12-07 22:34:39,056 - omlx.server - INFO - CORS origins: ['*']
+2026-12-07 22:34:39,056 - omlx.model_settings - INFO - Loaded settings for 1 models
+2026-12-07 22:34:39,075 - omlx.model_discovery - INFO - qwen4_moe detected as mlx-vlm native text model
+2026-12-07 22:34:39,082 - omlx.model_discovery - INFO - Discovered model: qwen4-oq4e (type: vlm, engine: vlm, size: 34.44GB, text-only: 33.56GB)
+2026-12-07 22:34:39,082 - omlx.engine_pool - INFO - Discovered 1 models
+2026-12-07 22:34:39,082 - omlx.server_metrics - INFO - Loaded all-time stats from /Users/work/.cache/rivals/omlx-0.8.6rc1/home/stats.json
+2026-12-07 22:34:39,087 - omlx.server - INFO - Server initialized with 1 models
+2026-12-07 22:34:39,087 - omlx.server - INFO - Default model: qwen4-oq4e
+2026-12-07 22:34:39,087 - omlx.server - INFO - Memory guard tier: balanced (guard on)
+2026-12-07 22:34:39,087 - omlx.server - INFO - Default max tokens: 32768
+2026-12-07 22:34:39,087 - omlx.server - INFO - HF Downloader initialized
+2026-12-07 22:34:39,091 - omlx.server - INFO - ModelScope SDK not installed, MS downloader disabled
+2026-12-07 22:34:39,097 - omlx.server - INFO - oQ Quantizer initialized
+2026-12-07 22:34:39,179 - omlx.server - INFO - HF Uploader initialized
+INFO:     Started server process [49232]
+INFO:     Waiting for application startup.
+2026-12-07 22:34:39,244 - omlx.process_memory_enforcer - WARNING - Metal cap (51.8GB, Apple max_recommended_working_set_size) is below the oMLX static ceiling (58.9GB); leaving Apple's default Metal cap active because iogpu.wired_limit_mb is unset. Raise it with: sudo sysctl iogpu.wired_limit_mb=60293
+2026-12-07 22:34:39,245 - omlx.process_memory_enforcer - INFO - Process memory enforcer started (tier=balanced, ceiling=43.1GB, interval=1.0s)
+INFO:     Application startup complete.
+2026-12-07 22:34:44,318 - omlx.engine_pool - INFO - Loading model: qwen4-oq4e
+2026-12-07 22:34:44,323 - omlx.utils.model_loading - INFO - M5 sorted gather_qmm reroute installed (issue #2267)
+2026-12-07 22:34:44,396 - omlx.patches.mlx_vlm_qwen4_exp_compat - INFO - Qwen4-Exp mlx-vlm compatibility patch applied
+2026-12-07 22:34:44,396 - omlx.utils.model_loading - INFO - Qwen4-Exp mlx-vlm compatibility patch applied for /Users/work/.cache/rivals/omlx-0.8.6rc1/models/qwen4-oq4e
+2026-12-07 22:34:44,422 - omlx.patches.mlx_lm_mtp.qwen35_model - INFO - Qwen3.5/3.6 MTP model patch applied (PR 990)
+2026-12-07 22:34:44,427 - omlx.patches.mlx_lm_mtp.nemotron_h_chain - INFO - nemotron_h MTP chain patch applied (depth-k drafting, sequential fused verify, replay-free rollback)
+2026-12-07 22:34:44,427 - omlx.patches.m1_verify_qmv - INFO - M1 verify qmv enabled (4-bit rows 2..4, 5-bit rows 2..3, 6/8-bit rows 3..4)
+2026-12-07 22:34:44,427 - omlx.patches.qwen35_verify_qmm - INFO - MTP verify qmm patch applied (rows 2..6 split-K, 7..8 sg8, 9..24 mma; M1: qmv 2..4 (6/8-bit 3..4), mma 5..16)
+2026-12-07 22:34:44,429 - omlx.patches.mlx_vlm_qwen4_exp_compat - INFO - Qwen4-Exp PLE mode for /Users/work/.cache/rivals/omlx-0.8.6rc1/models/qwen4-oq4e: resident
+2026-12-07 22:34:44,429 - omlx.patches.mlx_vlm_qwen4_exp_compat - INFO - Qwen4-Exp Lightning MTP enabled for /Users/work/.cache/rivals/omlx-0.8.6rc1/models/qwen4-oq4e (checkpoint layout: mtp.)
+2026-12-07 22:34:44,450 - omlx.engine.vlm - INFO - qwen4_moe pre-quantization sanitize active for qwen4-oq4e
+2026-12-07 22:34:44,623 - mlx_vlm.models.qwen4_exp.qwen4_exp - INFO - Skipped Qwen4-Exp exact hybrid projections while Lightning MTP target verification is enabled
+2026-12-07 22:34:44,624 - mlx_vlm.models.qwen4_exp.qwen4_exp - INFO - Enabled Qwen4-Exp hyper-connection optimizations: 0 exact hybrid projection pairs, 84 compiled decode paths
+[transformers] You are using a model of type `qwen4_moe` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+2026-12-07 22:34:57,686 - omlx.patches.qwen35_moe_gate_up - INFO - MoE gate+up fusion applied: 41 layers
+2026-12-07 22:34:57,696 - omlx.engine.vlm - INFO - Vision feature cache enabled (SSD: disabled)
+2026-12-07 22:34:58,430 - omlx.scheduler - INFO - Loaded 1 additional EOS token(s) from generation_config.json: {248044}
+2026-12-07 22:34:58,438 - omlx.scheduler - INFO - Decode KV cache materialization interval set to 256 tokens
+2026-12-07 22:34:58,438 - omlx.memory_monitor - INFO - MemoryMonitor initialized (estimator-only, eviction disabled)
+2026-12-07 22:34:58,466 - omlx.memory_monitor - INFO - Model info set: 40 layers (10 KVCache), 2 KV heads, 16 Q heads, 256 head_dim. Estimated memory per 64-token block: 1.42 MB, KV override 22.73 KB/tok
+2026-12-07 22:34:58,466 - omlx.scheduler - INFO - oMLX cache disabled (mlx-lm BatchGenerator manages KV internally)
+2026-12-07 22:34:58,468 - omlx.engine_core - INFO - Engine started
+2026-12-07 22:34:58,476 - omlx.patches.sdpa256_attention - INFO - sdpa256 attention patch applied (head_dim=256 prefill, kv_len>=8192, always force bounded for qualifying calls (#2025))
+2026-12-07 22:34:58,923 - omlx.patches.qwen35_fa256_attention - INFO - Qwen FA-256 dispatch budget auto-calibrated: 5.10e+09 work/s -> 51041604 (target 10ms/dispatch)
+2026-12-07 22:34:58,924 - omlx.patches.qwen35_fa256_attention - INFO - M1 chunked SDPA work scale 1.00
+2026-12-07 22:34:59,125 - omlx.patches.qwen35_fa256_attention - INFO - Qwen3.5/3.6 FA-256 steel attention patch applied (min_kv_len=2048, q_block=32, k_block=16, dispatch_budget=51041604, M1 chunked MLX SDPA up to ~128k keys)
+2026-12-07 22:34:59,125 - omlx.patches.qwen35_gdn_prework - INFO - mlx-vlm Qwen3.5 GDN q/k normalization follows mlx-lm normalize_qk
+2026-12-07 22:34:59,125 - omlx.patches.qwen35_gdn_verify_fused - INFO - GDN verify replay commit patch applied
+2026-12-07 22:34:59,125 - omlx.patches.qwen35_gdn_prework - INFO - Qwen fused GDN prework patch applied
+2026-12-07 22:34:59,476 - omlx.patches.qwen35_verify_sdpa_split - INFO - Qwen3.5/3.6 verify-width causal vector attention patch applied
+2026-12-07 22:34:59,479 - omlx.patches.qwen35_gdn_chunked - INFO - Qwen3.5/3.6 GDN prefill kernel patch applied (Metal, impl=pipelined, min_t=64)
+2026-12-07 22:34:59,480 - omlx.patches.qwen35_q4_mlp - INFO - Qwen quantized MLP prefill patch applied (variant=8, min_tokens=2048, q8_min_tokens=16384)
+2026-12-07 22:34:59,488 - omlx.patches.qwen35_moe_router - INFO - Qwen MoE fused router top-k patch applied
+2026-12-07 22:34:59,493 - omlx.patches.qwen35_moe_routed_decode - INFO - Qwen MoE fused routed-expert decode patch applied
+2026-12-07 22:34:59,498 - omlx.patches.qwen35_moe_weighted_sum - INFO - Qwen3.5/3.6 MoE weighted-sum patch applied (min_tokens=1024)
+2026-12-07 22:34:59,498 - omlx.patches.qwen35_ragged_decode - INFO - qwen3_5 ragged decode threadgroup fallback patch applied
+2026-12-07 22:34:59,500 - omlx.patches.qwen35_padded_row_attention - INFO - qwen3_5 padded-row attention patch applied
+2026-12-07 22:34:59,500 - omlx.patches.qwen35_deferred_realign - INFO - qwen3_5 deferred ragged-rollback realignment patch applied
+2026-12-07 22:34:59,501 - omlx.engine.vlm - INFO - VLMBatchedEngine loaded: /Users/work/.cache/rivals/omlx-0.8.6rc1/models/qwen4-oq4e
+2026-12-07 22:34:59,503 - omlx.engine_pool - INFO - Loaded model: qwen4-oq4e (actual: 33.22GB, local estimate: 34.44GB, full model: 34.44GB, total: 34.44GB)
+2026-12-07 22:35:05,670 - omlx.scheduler - INFO - Enabled boundary cache snapshots for stateful non-sliceable cache layers
+2026-12-07 22:35:05,671 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 512 tokens across 10 caches
+2026-12-07 22:35:05,671 - omlx.scheduler - INFO - Prefill lm_head skip enabled: chunk logits are discarded, vocabulary projection deferred to first decode step.
+2026-12-07 22:35:06,183 - omlx.patches.qwen35_gdn_prework - INFO - Qwen4 fused GDN prefill prework and norm-gate engaged
+2026-12-07 22:35:08,169 - omlx.patches.qwen35_gdn_prework - INFO - Qwen4 fused B1/T1 GDN decode prework and norm-gate engaged
+2026-12-07 22:35:08,177 - omlx.patches.qwen35_moe_routed_decode - INFO - Qwen MoE fused routed-expert decode engaged
+2026-12-07 22:35:08,617 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=0 (model has mtp_forward, batch=1, primed=512)
+2026-12-07 22:35:08,623 - omlx.patches.qwen35_gdn_prework - INFO - [gdn-prework] Qwen4 fused verify engaged (S=4)
+2026-12-07 22:35:08,627 - omlx.patches.qwen35_moe_routed_decode - INFO - Qwen MoE fused verify-window experts engaged
+2026-12-07 22:35:08,631 - omlx.patches.qwen35_verify_sdpa_split - INFO - [verify-split] hd-256 causal vector attention engaged (q_len=4)
+2026-12-07 22:35:08,935 - omlx.patches.qwen35_verify_sdpa_split - INFO - [verify-split] hd-256 causal vector attention engaged (q_len=3)
+2026-12-07 22:35:08,973 - omlx.patches.qwen35_verify_sdpa_split - INFO - [verify-split] hd-256 causal vector attention engaged (q_len=2)
+2026-12-07 22:35:10,765 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[0] finish=length tokens=128 cycles=79 tok/cycle=1.62 accept=47/69 (68.1%) depth[d1=44/62,d2=2/5,d3=1/2] d0=17 emits[init=2,draft=47,bonus=57,verify=22] timing[backbone=1638.9ms mtp=443.8ms sample=4.2ms cache=30.7ms]
+2026-12-07 22:35:10,794 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.1ms/1
+2026-12-07 22:35:10,795 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 11.26s (50.1 tok/s), prompt: 512
+2026-12-07 22:35:10,818 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 512 tokens across 10 caches
+2026-12-07 22:35:11,782 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=1 (model has mtp_forward, batch=1, primed=512)
+2026-12-07 22:35:13,763 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[1] finish=length tokens=128 cycles=76 tok/cycle=1.68 accept=50/91 (54.9%) depth[d1=45/73,d2=5/18,d3=0/0] d0=3 emits[init=2,draft=50,bonus=35,verify=41] timing[backbone=1782.4ms mtp=112.5ms sample=4.9ms cache=42.5ms]
+2026-12-07 22:35:13,791 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.1ms/2
+2026-12-07 22:35:13,792 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 2.97s (63.1 tok/s), prompt: 512
+2026-12-07 22:35:13,811 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 512 tokens across 10 caches
+2026-12-07 22:35:14,777 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=2 (model has mtp_forward, batch=1, primed=512)
+2026-12-07 22:35:16,688 - omlx.patches.qwen35_verify_sdpa_split - INFO - [verify-split] hd-256 causal vector attention engaged (q_len=8)
+2026-12-07 22:35:17,383 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[2] finish=length tokens=128 cycles=66 tok/cycle=1.94 accept=53/73 (72.6%) depth[d1=48/62,d2=4/7,d3=1/4] d0=3 copy=7/7 in 1 emits[init=2,draft=60,bonus=46,verify=20] timing[backbone=2092.4ms mtp=444.4ms sample=3.9ms cache=30.8ms]
+2026-12-07 22:35:17,408 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.2ms/3
+2026-12-07 22:35:17,409 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 3.60s (48.2 tok/s), prompt: 512
+2026-12-07 22:35:17,425 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 512 tokens across 10 caches
+2026-12-07 22:35:18,372 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=3 (model has mtp_forward, batch=1, primed=512)
+2026-12-07 22:35:20,001 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[3] finish=length tokens=128 cycles=73 tok/cycle=1.75 accept=53/77 (68.8%) depth[d1=52/70,d2=1/7,d3=0/0] d0=3 emits[init=2,draft=53,bonus=49,verify=24] timing[backbone=1486.8ms mtp=70.9ms sample=3.5ms cache=32.7ms]
+2026-12-07 22:35:20,031 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.2ms/4
+2026-12-07 22:35:20,032 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 2.61s (76.2 tok/s), prompt: 512
+2026-12-07 22:35:20,049 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 512 tokens across 10 caches
+2026-12-07 22:35:20,999 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=4 (model has mtp_forward, batch=1, primed=512)
+2026-12-07 22:35:22,730 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[4] finish=length tokens=128 cycles=78 tok/cycle=1.64 accept=48/77 (62.3%) depth[d1=48/75,d2=0/2,d3=0/0] d0=3 emits[init=2,draft=48,bonus=49,verify=29] timing[backbone=1579.9ms mtp=73.7ms sample=3.9ms cache=37.1ms]
+2026-12-07 22:35:22,757 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.3ms/5
+2026-12-07 22:35:22,758 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 2.71s (71.9 tok/s), prompt: 512
+2026-12-07 22:35:22,774 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 512 tokens across 10 caches
+2026-12-07 22:35:23,721 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=5 (model has mtp_forward, batch=1, primed=512)
+2026-12-07 22:35:25,387 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[5] finish=length tokens=128 cycles=76 tok/cycle=1.68 accept=50/75 (66.7%) depth[d1=50/73,d2=0/2,d3=0/0] d0=3 emits[init=2,draft=50,bonus=51,verify=25] timing[backbone=1527.8ms mtp=68.0ms sample=3.4ms cache=33.7ms]
+2026-12-07 22:35:25,415 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.3ms/6
+2026-12-07 22:35:25,416 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 2.64s (74.6 tok/s), prompt: 512
+2026-12-07 22:35:25,436 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 4096 tokens across 10 caches
+2026-12-07 22:35:32,926 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=6 (model has mtp_forward, batch=1, primed=4096)
+2026-12-07 22:35:35,339 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[6] finish=length tokens=128 cycles=65 tok/cycle=1.97 accept=61/66 (92.4%) depth[d1=59/62,d2=2/3,d3=0/1] d0=3 emits[init=2,draft=61,bonus=60,verify=5] timing[backbone=2060.1ms mtp=286.7ms sample=3.4ms cache=27.7ms]
+2026-12-07 22:35:35,349 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.4ms/7
+2026-12-07 22:35:35,350 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 9.92s (47.0 tok/s), prompt: 4096
+2026-12-07 22:35:35,370 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 4096 tokens across 10 caches
+2026-12-07 22:35:41,417 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=7 (model has mtp_forward, batch=1, primed=4096)
+2026-12-07 22:35:43,020 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[7] finish=length tokens=128 cycles=65 tok/cycle=1.97 accept=61/70 (87.1%) depth[d1=58/62,d2=3/7,d3=0/1] d0=3 emits[init=2,draft=61,bonus=56,verify=9] timing[backbone=1445.8ms mtp=90.1ms sample=3.6ms cache=28.4ms]
+2026-12-07 22:35:43,037 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.4ms/8
+2026-12-07 22:35:43,038 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 7.67s (77.8 tok/s), prompt: 4096
+2026-12-07 22:35:43,059 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 4096 tokens across 10 caches
+2026-12-07 22:35:49,180 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=8 (model has mtp_forward, batch=1, primed=4096)
+2026-12-07 22:35:50,814 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[8] finish=length tokens=128 cycles=66 tok/cycle=1.94 accept=60/73 (82.2%) depth[d1=56/63,d2=4/7,d3=0/3] d0=3 emits[init=2,draft=60,bonus=53,verify=13] timing[backbone=1466.1ms mtp=99.5ms sample=3.9ms cache=30.4ms]
+2026-12-07 22:35:50,824 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.5ms/9
+2026-12-07 22:35:50,825 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 7.77s (76.7 tok/s), prompt: 4096
+2026-12-07 22:35:50,845 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 4096 tokens across 10 caches
+2026-12-07 22:35:57,159 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=9 (model has mtp_forward, batch=1, primed=4096)
+2026-12-07 22:35:58,787 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[9] finish=length tokens=128 cycles=65 tok/cycle=1.97 accept=61/70 (87.1%) depth[d1=58/62,d2=3/7,d3=0/1] d0=3 emits[init=2,draft=61,bonus=56,verify=9] timing[backbone=1458.4ms mtp=99.6ms sample=4.2ms cache=30.1ms]
+2026-12-07 22:35:58,797 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.5ms/10
+2026-12-07 22:35:58,798 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 7.95s (76.9 tok/s), prompt: 4096
+2026-12-07 22:35:58,819 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 4096 tokens across 10 caches
+2026-12-07 22:36:05,026 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=10 (model has mtp_forward, batch=1, primed=4096)
+2026-12-07 22:36:06,635 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[10] finish=length tokens=128 cycles=66 tok/cycle=1.94 accept=60/69 (87.0%) depth[d1=57/63,d2=3/6,d3=0/0] d0=3 emits[init=2,draft=60,bonus=57,verify=9] timing[backbone=1447.5ms mtp=94.7ms sample=4.0ms cache=28.4ms]
+2026-12-07 22:36:06,645 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.5ms/11
+2026-12-07 22:36:06,645 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 7.83s (77.8 tok/s), prompt: 4096
+2026-12-07 22:36:06,665 - omlx.scheduler - INFO - Reserved QSA indexer capacity for 4096 tokens across 10 caches
+2026-12-07 22:36:12,975 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP path activated for uid=11 (model has mtp_forward, batch=1, primed=4096)
+2026-12-07 22:36:14,566 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - MTP[11] finish=length tokens=128 cycles=65 tok/cycle=1.97 accept=61/70 (87.1%) depth[d1=58/62,d2=3/7,d3=0/1] d0=3 emits[init=2,draft=61,bonus=56,verify=9] timing[backbone=1437.5ms mtp=88.2ms sample=3.4ms cache=28.3ms]
+2026-12-07 22:36:14,582 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.6ms/12
+2026-12-07 22:36:14,583 - omlx.server - INFO - Completion: model=qwen4-oq4e, 128 tokens in 7.92s (78.4 tok/s), prompt: 4096
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-12-07 22:36:15,007 - omlx.process_memory_enforcer - INFO - Process memory enforcer stopped
+2026-12-07 22:36:15,007 - omlx.server - INFO - Process memory enforcer stopped
+2026-12-07 22:36:15,007 - omlx.admin.hf_downloader - INFO - HF Downloader shut down
+2026-12-07 22:36:15,007 - omlx.server - INFO - HF Downloader stopped
+2026-12-07 22:36:15,007 - omlx.engine_pool - INFO - Unloading model: qwen4-oq4e (immediate abort)
+2026-12-07 22:36:15,007 - omlx.engine_core - INFO - Engine stopped
+2026-12-07 22:36:15,008 - omlx.scheduler - INFO - Scheduler shutdown initiated...
+2026-12-07 22:36:15,008 - omlx.scheduler - INFO - Scheduler shutdown completed
+2026-12-07 22:36:15,172 - omlx.scheduler - INFO - Deep reset completed - all caches cleared
+2026-12-07 22:36:15,432 - omlx.engine.vlm - INFO - VLMBatchedEngine stopped
+2026-12-07 22:36:16,333 - omlx.engine_pool - INFO - Unloaded model: qwen4-oq4e, freed=32.99GB (expected>=32.44GB), active_memory: 198.64KB (settled)
+2026-12-07 22:36:16,552 - omlx.engine_pool - INFO - Engine pool shutdown complete
+2026-12-07 22:36:16,552 - omlx.server - INFO - Engine pool shutdown
+INFO:     Application shutdown complete.
+INFO:     Finished server process [49232]

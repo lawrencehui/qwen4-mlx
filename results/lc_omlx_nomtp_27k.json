@@ -1,0 +1,43 @@
+{
+  "kind": "openai",
+  "url": "http://127.0.0.1:18090",
+  "model": "qwen4-oq4e",
+  "gen": 512,
+  "load_at_start": 1.3212890625,
+  "ctx": {
+    "0": {
+      "prefill_tps": 681.2012456833224,
+      "decode_tps": 52.46219869520964,
+      "ttft_s": 46.38570495904423,
+      "runs": [
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 46.39443820901215,
+          "prefill_tps": 681.0730169346477,
+          "decode_tps": 52.43681341843041,
+          "engine_timings": {},
+          "head": "Please ensure the patch is complete and can be applied cleanly. Do not include a"
+        },
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 46.37617449997924,
+          "prefill_tps": 681.3412348190587,
+          "decode_tps": 52.47089123334606,
+          "engine_timings": {},
+          "head": "Please ensure the patch is correctly formatted and can be applied without confli"
+        },
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 46.38570495904423,
+          "prefill_tps": 681.2012456833224,
+          "decode_tps": 52.46219869520964,
+          "engine_timings": {},
+          "head": "Answer:\n<patch>\n--- a/src/_pytest/pathlib.py\n+++ b/src/_pytest/pathlib.py\n@@ -53"
+        }
+      ]
+    }
+  }
+}

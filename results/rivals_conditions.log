@@ -17,3 +17,7 @@ pub2_litert_512: # 09:08:45 load averages: 2.58 2.48 2.25; rustc: 0
 pub2_litert_4096: # 09:11:51 load averages: 2.89 3.06 2.57; rustc: 0
 rival_ollama: # 09:12:39 load averages: 2.54 2.90 2.53; rustc: 0 ctx   512 rival_ollama: prefill    531 tok/s  decode  45.6 tok/s ctx  4096 rival_ollama: prefill    487 tok/s  decode  47.5 tok/s 
 done: 09:14:34
+rival_omlx: # 22:34:28 load averages: 2.75 3.20 2.67; rustc: 0 ctx   512 rival_omlx: prefill    549 tok/s  decode  71.3 tok/s ctx  4096 rival_omlx: prefill    662 tok/s  decode  77.2 tok/s 
+rival_omlx_nomtp: # 22:42:22 load averages: 2.62 4.74 3.90; rustc: 0 ctx   512 rival_omlx_nomtp: prefill    545 tok/s  decode  62.5 tok/s ctx  4096 rival_omlx_nomtp: prefill    658 tok/s  decode  58.2 tok/s 
+rival_omlx_dflash: # 22:53:36 load averages: 2.93 3.68 3.88; rustc: 0 ctx   512 rival_omlx_dflash: prefill    572 tok/s  decode  57.4 tok/s ctx  4096 rival_omlx_dflash: prefill    709 tok/s  decode  85.1 tok/s 
+done: 22:55:33

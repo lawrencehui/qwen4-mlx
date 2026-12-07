@@ -5,6 +5,62 @@ numbers of the day they were measured; the README has the current ones. Read the
 sections call stages R, B and F exact on the strength of tests that later proved too small. Paths are relative to
 the repository root.
 
+## oMLX 0.8.6rc1 against us (measured 2026-12-07 22:34 to 23:25)
+
+oMLX 0.8.6rc1, the release wheel (`omlx-0.8.6rc1-cp312`, GitHub release asset; not the app), served on 127.0.0.1 with
+`--no-cache` (no SSD prefix cache) on the same oQ4e-mtp snapshot (1818a05, linked into its model folder). Same client
+(`bench_http.py`), prompts, nonces, greedy, generated lengths and run counts as the other rivals; one engine on the
+GPU. `run_rivals.sh omlx omlx_nomtp omlx_dflash` and `run_longctx.sh omlx omlx_nomtp omlx_dflash` reproduce it.
+Arms: `omlx` = its own default for Qwen4 (Lightning MTP on, adaptive depth); `omlx_nomtp` = MTP off; `omlx_dflash`
+= DFlash with `RadixArk/Qwen4-35B-A3B-Dflash2` (162f0a5, block 4). Our rows are from `RIVALS_2026-12-07.md`
+(measured 2026-12-06/07, another session), not interleaved with these.
+
+Short context (512 / 4096-token prompt, 128 generated, median of 5 after a warm-up):
+
+| engine | decode 512 | decode 4096 | prefill 512 | prefill 4096 | request 512 | request 4096 |
+|---|---|---|---|---|---|---|
+| oMLX DFlash2 | 57.4 | **85.1** | 572 | 709 | 3.1 s | 7.3 s |
+| oMLX Lightning MTP (default) | **71.3** | 77.2 | 549 | 662 | 2.7 s | 7.8 s |
+| ours fast + MTP block 2 | 67.6 | 64.1 | **783** | 889 | **2.5 s** | **6.6 s** |
+| oMLX, MTP off | 62.5 | 58.2 | 545 | 658 | 3.0 s | 8.4 s |
+| ours fast | 55.0 | 50.3 | 769 | **936** | 3.0 s | 6.9 s |
+
+Long context (SWE-bench `pytest-dev__pytest-9359`, 31,598 and 48,456 tokens, 512 generated, median of 3):
+
+| engine | 32k decode / prefill | 32k request | 48k decode / prefill | 48k request |
+|---|---|---|---|---|
+| ours fast + MTP block 2 | 64.7 / 835 | **46 s** | 55.1 / 780 | 71 s |
+| ours fast | 47.3 / **896** | **46 s** | 45.4 / **882** | **66 s** |
+| oMLX Lightning MTP (default) | **70.8** / 648 | 56 s | **60.6** / 646 | 84 s |
+| oMLX DFlash2 | 67.6 / 681 | 54 s | 50.6 / 672 | 82 s |
+| oMLX, MTP off | 52.5 / 681 | 56 s | 52.9 / 672 | 82 s |
+
+"Request" = prompt tokens / prefill + (generated - 1) / decode, from the medians (as in `RIVALS_2026-12-07.md`).
+
+- **oMLX decodes faster than us in every matched arm.** Plain decode, no speculation: 62.5 / 58.2 against our fast
+  55.0 / 50.3 (+14%, +16%). With speculation at 4096: DFlash2 85.1 and Lightning MTP 77.2 against our MTP 64.1;
+  at 48k 60.6 against 55.1.
+- **We prefill 1.3 to 1.4x faster** (769 to 936 against 545 to 709), so we still finish a single request first at
+  every prompt length measured: 2.5 against 2.7 s at 512, 6.6 against 7.3 s at 4096, 66 against 82 s at 48k.
+  With longer answers oMLX catches up: at a 4096 prompt its DFlash2 overtakes our MTP after about 300 generated
+  tokens; at 48k its MTP overtakes our plain fast profile after about 3,600 (arithmetic from the medians above).
+- **Why its decode is faster** (its own per-request log, `rival_omlx_server.log`, plus our `verify_cost.py`): a
+  Lightning MTP round costs it 20.1 to 22.4 ms of target forward for 1.62 to 1.97 tokens; our 2-token verify is
+  24.9 ms and our 1-token step 20.6 ms. Its source has M1-only multi-row verify kernels (`m1_verify_qmv.py`: weights
+  unpacked once for all rows; `m1_verify_mma.py` for 5 to 16 rows) and an expert-ordered verify gather
+  (`moe_verify_gather.py`), plus an adaptive draft depth. Its plain-decode lead is not explained by these and was
+  not profiled.
+- Acceptance in its logs: Lightning MTP 55 to 73% at 512 and 82 to 92% at 4096; DFlash2 54 to 66% at 512 and 82 to
+  89% at 4096, 64 to 79% at 32k/48k. DFlash2 loses to plain decode at 512 (57.4 against 62.5).
+- Spread: one of three long runs per speculative arm decoded much faster (96.8 and 101.7 tok/s at 32k); medians are
+  used. Plain arms varied by under 1%.
+- Conditions: 1-minute load 2.6 to 2.95 at the start of the short arms (5-minute load up to 4.7) and 1.2 to 2.95 for
+  the long ones (`rivals_conditions.log`, `longctx_conditions.log`). Its memory guard was left at its default
+  (balanced). Setup beyond the wheel: `trust_remote_code` for the checkpoint's tokenizer code (read first: tiktoken
+  and transformers only), and `xgrammar` (which pulled torch), imported by that tokenizer file.
+- Not compared: output quality; oMLX's speculative output is not checked against stock tokens (ours: exact profile
+  only). Splash 1.7.7 was not run.
+
 ## Earlier comparison (measured 2026-12-05)
 
 ![Decode speed](decode.svg)
@@ -117,7 +173,8 @@ real weights at load and switch themselves off, loudly, if they do not match; th
   On another GPU the self-tests decide which stages run; the M5's matrix kernels change mlx's routes.
 - One kind of prompt (source code) in every speed and audit number.
 - LiteRT-LM runs another weights file and quantization (29.4 against 35.2 GB) through its own benchmark tool;
-  output quality of the two builds is not compared. oMLX was not run (its build failed here).
+  output quality of the two builds is not compared. oMLX 0.8.6rc1 was run on 2026-12-07 (section at the top),
+  in a later session than our rows; Splash was not run.
 - No task-level eval of the fast profile; its quality evidence is KL and top-1 agreement on 256 teacher-forced
   steps and greedy runs on 6 prompts.
 - Two open gaps: exact versions of M and E (the 10% decode gap between profiles) and a faster exact expert
