@@ -12,6 +12,9 @@ import pathlib
 __version__ = "0.1.0"
 
 DEFAULT_MODEL = "mlx-community/Qwen4-35B-A3B-oQ4e-mtp"
+# The revision every number in the README was measured on. mlx-community pushed b2ba2a3 ("Update MTP weights")
+# on 2026-12-07; it is not measured yet, so the default stays pinned.
+DEFAULT_REVISION = "1818a053e7a73515b84be7661dd628c4db7e375f"
 STAGES = dict(F=True, R=True, C=True, A=True, B=True, G=True, I=True, M=True, P=True, E=True, X=True,
               Y=True, Q=True, H=True, T=True, K=True, Z=True)
 
@@ -26,13 +29,18 @@ def chat_template():
     return data_path("chat_template.jinja").read_text()
 
 
-def resolve(model):
-    """A local directory as is; a Hugging Face repo id is downloaded (or found in the cache)."""
+def resolve(model, revision=None):
+    """A local directory as is; a Hugging Face repo id is downloaded (or found in the cache). The default model is
+    pinned to DEFAULT_REVISION; "repo@rev" picks another revision ("repo@main" for the latest)."""
     p = pathlib.Path(model).expanduser()
     if p.is_dir():
         return p
+    if "@" in model:
+        model, revision = model.split("@", 1)
+    if revision is None and model == DEFAULT_MODEL:
+        revision = DEFAULT_REVISION
     from huggingface_hub import snapshot_download
-    return pathlib.Path(snapshot_download(model))
+    return pathlib.Path(snapshot_download(model, revision=revision))
 
 
 def patch(model, profile="fast", wired=True):

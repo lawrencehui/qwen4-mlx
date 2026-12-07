@@ -38,7 +38,9 @@ def cmd_info(a):
               "this Mac has less than 48 GB.")
     try:
         from huggingface_hub import try_to_load_from_cache
-        hit = try_to_load_from_cache(a.model, "config.json")
+        from . import DEFAULT_REVISION
+        hit = try_to_load_from_cache(a.model, "config.json",
+                                     revision=DEFAULT_REVISION if a.model == DEFAULT_MODEL else None)
         print(f"\n{a.model}: {'downloaded' if isinstance(hit, str) else 'not downloaded (about 28 GB on first use)'}")
     except Exception as e:  # noqa: BLE001
         print(f"\ncould not check the Hugging Face cache: {e}")
