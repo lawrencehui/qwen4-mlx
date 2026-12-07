@@ -156,7 +156,7 @@ Ratios are against stock mlx-lm on the same checkpoint (`mlx-community/Qwen4-35B
 4-bit checkpoint (`mlx-community/Qwen4-35B-A3B-4bit-text`) the fast profile decodes faster still, 61.2 / 52.5
 tok/s, but has no MTP head.
 
-### Where it wins, and where it does not
+### Where it wins, and where it does not (M1 Max)
 
 - **Wins: long prompts.** Prefill of 880 to 900 tok/s at 32k to 48k against 474 to 640 for the others; at that
   depth prefill decides the wait. Even the exact profile beats every other engine per request.
@@ -168,7 +168,59 @@ tok/s, but has no MTP head.
 - **Caveat: MTP numbers are an upper end.** These prompts are code, where 83 to 91% of drafts are accepted; chat
   and prose accept fewer, for every engine.
 
+### M5 Pro: preliminary short-prompt results
+
+Apple M5 Pro (Mac17,9), 48 GB, macOS 27.2, GPU `applegpu_g17s`, maximum working set 37.4 GB;
+Python 3.12.15, mlx 0.32.5, mlx-lm `0.1.dev1007+g7b35ab571`, qwen4-mlx 0.1.0
+(commit `1de21efdad5f4ca3e895d4fa81f867dc577f3104`). Measured 2026-12-07 on AC power with
+`qwen4-mlx bench`, using `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`: 128 generated tokens,
+greedy decoding, median of three measured runs after one discarded warm-up per prompt and engine.
+`--long` was omitted because this Mac has less than 64 GB of memory.
+[Full benchmark JSON](https://gist.github.com/lawrencehui/9cae40b56a822b63f35b2b07652d5cef).
+
+Pre-run load:
+
+```text
+15:50  up 40 days, 22:03, 1 user, load averages: 5.78 4.75 4.12
+```
+
+The benchmark's summary, verbatim (`vs stock` lists prefill / decode ratios):
+
+```text
+Apple M5 Pro, 48 GB, mlx 0.32.5; median of warm runs, greedy
+prompt        engine      prefill tok/s  decode tok/s  request s  vs stock
+512           stock                1472          55.9        2.6
+512           exact                1651          66.9        2.2  x1.12 / x1.20  identical tokens 3/3
+512           fast                 1365          68.8        2.2  x0.93 / x1.23
+512           fast+mtp             1446          81.0        1.9  x0.98 / x1.45  accept 70%
+4096          stock                1981          51.6        4.5
+4096          exact                2087          55.7        4.2  x1.05 / x1.08  identical tokens 3/3
+4096          fast                 1639          63.7        4.5  x0.83 / x1.23
+4096          fast+mtp             1584          47.5        5.3  x0.80 / x0.92  accept 91%
+```
+
+Both exact-profile rows report `identical tokens 3/3`: generated token sequences matched stock in all
+measured runs. This is a token-equality check on these prompts, not a full bitwise logits/cache audit on
+this chip. The fast profile improved decode but reduced prefill throughput relative to stock. MTP helped
+the shorter prompt and hurt the longer one despite high draft acceptance; acceptance alone does not
+account for drafting and verification costs. This run does not establish the cause of that slowdown.
+
+Treat the timings as preliminary: background GPU activity was elevated before the run, and the machine
+was not verified idle. Stock was measured first; exact and fast then alternated, with MTP after each pair.
+Background load and run order may affect the ratios. These results do not establish a controlled M1 Max
+versus M5 Pro comparison or long-context performance on the M5 Pro.
+
+The runtime selected a projection fallback and disabled two prefill stages after checking exactness:
+
+```text
+qwen4_kernels: stage F is not bitwise the unfused projections (shared gate|up, member 0, 16 rows, float32 input); the fused weights now run member by member for 2 rows or more
+qwen4_kernels: prefill stage Q left OFF: not bitwise equal to mx.quantized_matmul: weight 256 x 8192, 8-bit, 2049 rows
+qwen4_kernels: prefill stage Z left OFF: not bitwise equal to mx.gather_qmm at 1280 tokens
+```
+
 ## Two profiles: fast and exact
+
+The speed ratios below are from the M1 Max measurements above.
 
 | | fast (default) | exact |
 |---|---|---|
@@ -221,9 +273,10 @@ Measured gains per stage, the profiling behind them, and what was tried and drop
 ## Limitations
 
 - **One model.** The kernels are written for Qwen4-35B-A3B's architecture.
-- **One machine measured.** Every number is from an M1 Max. At load, the fused projections and the prefill
-  stages check themselves against mlx's own ops on the real weights and switch off if they disagree; the decode
-  kernels do not. Run `qwen4-mlx bench` on a new chip before trusting it.
+- **Limited hardware coverage.** The full performance comparisons are from an M1 Max; the M5 Pro has a
+  preliminary short-prompt run with matching exact-profile tokens. At load, the fused projections and the
+  prefill stages check themselves against mlx's own ops on the real weights and switch off if they disagree;
+  the decode kernels do not. Run `qwen4-mlx bench` on a new chip before trusting it.
 - **One request at a time.** Batched or concurrent decoding is not supported; the server queues requests.
 - **Speed, not quality, was compared across engines.** The fast profile's quality evidence is KL divergence and
   top-1 agreement against stock, not a task benchmark.
