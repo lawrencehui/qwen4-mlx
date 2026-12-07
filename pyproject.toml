@@ -17,9 +17,6 @@ classifiers = [
     "Operating System :: MacOS",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-
-[project.urls]
-Repository = "https://github.com/lawrencehui/qwen4-mlx"
 dependencies = [
     # The kernels are checked against these mlx versions; a newer mlx may change the kernels they wrap.
     "mlx>=0.32.5,<0.33",
@@ -30,6 +27,9 @@ dependencies = [
     "huggingface-hub>=0.30",
     "numpy",
 ]
+
+[project.urls]
+Repository = "https://github.com/lawrencehui/qwen4-mlx"
 
 [project.scripts]
 qwen4-mlx = "qwen4_mlx.cli:main"
