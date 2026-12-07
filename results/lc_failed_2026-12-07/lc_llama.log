@@ -1,0 +1,48 @@
+# 10:09:42 load averages: 2.82 3.43 3.04; rustc: 0
+# server: llama-server -m /Users/work/.cache/gguf-qwen4/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --host 127.0.0.1 --port 18080 -c 65536 -ngl 99 -np 1
+lc_llama_27k (1-minute load 2.8)
+Traceback (most recent call last):
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 122, in <module>
+    main()
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 106, in main
+    t0, first, last, ntok, ptok, timings, gen_text = fn(a.url, a.model, prompt, a.gen)
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 51, in run_openai
+    for t, ev in stream(req):
+                 ^^^^^^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 39, in stream
+    yield time.perf_counter(), json.loads(line)
+                               ^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+exit 1
+lc_llama_40k (1-minute load 28.7)
+Traceback (most recent call last):
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 122, in <module>
+    main()
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 106, in main
+    t0, first, last, ntok, ptok, timings, gen_text = fn(a.url, a.model, prompt, a.gen)
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 51, in run_openai
+    for t, ev in stream(req):
+                 ^^^^^^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 39, in stream
+    yield time.perf_counter(), json.loads(line)
+                               ^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+exit 1

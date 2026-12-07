@@ -1,0 +1,213 @@
+{
+  "kind": "openai",
+  "url": "http://127.0.0.1:18080",
+  "model": null,
+  "gen": 128,
+  "load_at_start": 3.01220703125,
+  "ctx": {
+    "512": {
+      "prefill_tps": 685.5308144045636,
+      "decode_tps": 45.893419762172805,
+      "ttft_s": 0.746866500005126,
+      "runs": [
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.7443389999680221,
+          "prefill_tps": 687.8586235868285,
+          "decode_tps": 45.75354971787462,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 733.96,
+            "prompt_per_token_ms": 1.433515625,
+            "prompt_per_second": 697.5856994931604,
+            "predicted_n": 128,
+            "predicted_ms": 2775.761,
+            "predicted_per_token_ms": 21.856385826771653,
+            "predicted_per_second": 45.753218666880905
+          },
+          "head": " combine, rope, the router's logits->weights chain).\n\nStage F is exact: the fuse"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.7466537081636488,
+          "prefill_tps": 685.7261865868638,
+          "decode_tps": 45.893419762172805,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 736.867,
+            "prompt_per_token_ms": 1.439193359375,
+            "prompt_per_second": 694.8336674053799,
+            "predicted_n": 128,
+            "predicted_ms": 2767.233,
+            "predicted_per_token_ms": 21.789236220472443,
+            "predicted_per_second": 45.89421996629846
+          },
+          "head": ", the router itself).\n\nStage F is exact: the fused weight is the concatenation o"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.74989691702649,
+          "prefill_tps": 682.7605079778101,
+          "decode_tps": 46.016747040785475,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 738.465,
+            "prompt_per_token_ms": 1.442314453125,
+            "prompt_per_second": 693.3300833485677,
+            "predicted_n": 128,
+            "predicted_ms": 2759.869,
+            "predicted_per_token_ms": 21.731251968503937,
+            "predicted_per_second": 46.016676878504015
+          },
+          "head": " combine, rope, attention softmax, ...).\n\nStage F is exact: the fused weight is "
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.7529965001158416,
+          "prefill_tps": 679.9500395038137,
+          "decode_tps": 45.99626993260402,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 744.459,
+            "prompt_per_token_ms": 1.454021484375,
+            "prompt_per_second": 687.7477470216628,
+            "predicted_n": 128,
+            "predicted_ms": 2761.056,
+            "predicted_per_token_ms": 21.74059842519685,
+            "predicted_per_second": 45.996893942027974
+          },
+          "head": " gate/up/silu/down, attention qk norm + rope + softmax + out).\n\nStage F is exact"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.746866500005126,
+          "prefill_tps": 685.5308144045636,
+          "decode_tps": 45.59302229915969,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 736.918,
+            "prompt_per_token_ms": 1.43929296875,
+            "prompt_per_second": 694.7855799424087,
+            "predicted_n": 128,
+            "predicted_ms": 2785.574,
+            "predicted_per_token_ms": 21.933653543307088,
+            "predicted_per_second": 45.59203955809467
+          },
+          "head": " combine, rope, the router's softmax) -- the fork's\n    \"compile the elementwise"
+        }
+      ]
+    },
+    "4096": {
+      "prefill_tps": 633.4006089555917,
+      "decode_tps": 44.76971621393416,
+      "ttft_s": 6.466681499965489,
+      "runs": [
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 6.466681499965489,
+          "prefill_tps": 633.4006089555917,
+          "decode_tps": 44.96351140108769,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 6446.785,
+            "prompt_per_token_ms": 1.573922119140625,
+            "prompt_per_second": 635.355452368894,
+            "predicted_n": 128,
+            "predicted_ms": 2824.45,
+            "predicted_per_token_ms": 22.239763779527557,
+            "predicted_per_second": 44.964506364070886
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 6.475770625052974,
+          "prefill_tps": 632.511593933501,
+          "decode_tps": 44.76971621393416,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 6446.176,
+            "prompt_per_token_ms": 1.5737734375,
+            "prompt_per_second": 635.4154773310564,
+            "predicted_n": 128,
+            "predicted_ms": 2836.738,
+            "predicted_per_token_ms": 22.33651968503937,
+            "predicted_per_second": 44.76973199498862
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 6.4975710841827095,
+          "prefill_tps": 630.3894096627973,
+          "decode_tps": 44.026130096093674,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 6474.478,
+            "prompt_per_token_ms": 1.58068310546875,
+            "prompt_per_second": 632.6378744355916,
+            "predicted_n": 128,
+            "predicted_ms": 2884.686,
+            "predicted_per_token_ms": 22.714062992125985,
+            "predicted_per_second": 44.0255889202499
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] > 0:\n            sites.set"
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 6.453111083013937,
+          "prefill_tps": 634.7326037485404,
+          "decode_tps": 44.42973365559459,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 6432.851,
+            "prompt_per_token_ms": 1.570520263671875,
+            "prompt_per_second": 636.7316762039103,
+            "predicted_n": 128,
+            "predicted_ms": 2858.442,
+            "predicted_per_token_ms": 22.507417322834645,
+            "predicted_per_second": 44.42979777095355
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 6.444648291915655,
+          "prefill_tps": 635.5661029847254,
+          "decode_tps": 45.01550132510452,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 6427.675,
+            "prompt_per_token_ms": 1.569256591796875,
+            "prompt_per_second": 637.244415749085,
+            "predicted_n": 128,
+            "predicted_ms": 2821.275,
+            "predicted_per_token_ms": 22.21476377952756,
+            "predicted_per_second": 45.0151084172936
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        }
+      ]
+    }
+  }
+}

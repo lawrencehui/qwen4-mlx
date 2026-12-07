@@ -1,0 +1,73 @@
+{
+  "kind": "openai",
+  "url": "http://127.0.0.1:18080",
+  "model": null,
+  "gen": 512,
+  "load_at_start": 1.85107421875,
+  "ctx": {
+    "0": {
+      "prefill_tps": 582.9528959799314,
+      "decode_tps": 40.11830043925645,
+      "ttft_s": 54.20335024991073,
+      "runs": [
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 54.19217174989171,
+          "prefill_tps": 583.0731446938762,
+          "decode_tps": 40.04398961567846,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 31598,
+            "prompt_ms": 54109.797,
+            "prompt_per_token_ms": 1.7124437306158617,
+            "prompt_per_second": 583.9607936433397,
+            "predicted_n": 512,
+            "predicted_ms": 12761.153,
+            "predicted_per_token_ms": 24.97290215264188,
+            "predicted_per_second": 40.043403601539765
+          },
+          "head": "I will evaluate your patch by applying it to the repository and running the test"
+        },
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 54.20335024991073,
+          "prefill_tps": 582.9528959799314,
+          "decode_tps": 40.386071747837995,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 31598,
+            "prompt_ms": 54119.541,
+            "prompt_per_token_ms": 1.7127521045635798,
+            "prompt_per_second": 583.855653912512,
+            "predicted_n": 512,
+            "predicted_ms": 12653.053,
+            "predicted_per_token_ms": 24.76135616438356,
+            "predicted_per_second": 40.385510121549316
+          },
+          "head": "Please ensure the patch is correctly formatted and can be applied without errors"
+        },
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 54.221481000073254,
+          "prefill_tps": 582.7579663483797,
+          "decode_tps": 40.11830043925645,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 31598,
+            "prompt_ms": 54140.14,
+            "prompt_per_token_ms": 1.7134040129122097,
+            "prompt_per_second": 583.6335111065468,
+            "predicted_n": 512,
+            "predicted_ms": 12737.504,
+            "predicted_per_token_ms": 24.926622309197654,
+            "predicted_per_second": 40.11774991395488
+          },
+          "head": "Please ensure the patch is complete and can be applied cleanly. Do not include a"
+        }
+      ]
+    }
+  }
+}

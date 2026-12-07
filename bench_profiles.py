@@ -52,20 +52,21 @@ def main():
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--no-wired", action="store_true")
     ap.add_argument("--out", default="bench_profiles")
+    ap.add_argument("--text", default=str(HERE / "prompt_text.txt"), help="the prompt text (repeated to --ctx)")
     a = ap.parse_args()
     model, tok = qwen4_tok.load(a.model)
     if not a.no_wired:
         mx.set_wired_limit(mx.device_info()["max_recommended_working_set_size"])
-    text = (HERE / "prompt_text.txt").read_text()
+    text = pathlib.Path(a.text).read_text()
     random.seed(20261205)
     prompts = {}
     for n in a.ctx:
         prompts[n] = []
         for _ in range(a.runs + 1):
             ids = tok.encode(f"[run {random.randrange(10**9)}] " + text)
-            while len(ids) < n:
+            while n and len(ids) < n:  # --ctx 0: the whole prompt, neither repeated nor cut
                 ids = ids + ids
-            prompts[n].append(ids[:n])
+            prompts[n].append(ids[:n] if n else ids)
     res = {n: {"stock": [], "exact": [], "fast": []} for n in a.ctx}
     load = lambda: os.getloadavg()[0]  # noqa: E731
 

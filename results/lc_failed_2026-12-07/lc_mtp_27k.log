@@ -1,0 +1,17 @@
+# 10:02:00 load averages: 2.98 3.30 2.65; rustc: 0
+patched {'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'F_exact': True, 'F_member_by_member': 0, 'Y': True, 'Q': True, 'H': True, 'K': True, 'T': True, 'U': False, 'Z': True}; draft vocab full; active mem 34.5 GB
+ar {"ctx": 0, "gen_tokens": 512, "prefill_tps": 0.0, "decode_tps": 47.78692623497037, "ttft_s": 35.27647404209711, "peak_mem_gb": 37.820518096, "warm": false}
+Traceback (most recent call last):
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_mtp.py", line 162, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_mtp.py", line 133, in main
+    m = timed(gen(model, head, ids, a.gen, block=blk, stats=stats), n)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_mtp.py", line 33, in timed
+    for t in gen:
+             ^^^
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/qwen4_mtp.py", line 328, in generate_pipelined
+    mx.eval(first, cache_arrays(cache), drafter.state())
+RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).
+exit 1

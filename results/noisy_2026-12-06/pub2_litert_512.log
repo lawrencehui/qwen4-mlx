@@ -1,0 +1,800 @@
+# 10:10:46 load averages: 12.69 9.69 8.82; rustc: 0
+Benchmarking model: qwen4-35b-a3b.litertlm (/Users/work/.cache/litert-qwen4/qwen4-35b-a3b.litertlm)
+Backend                    : gpu
+Number of tokens in prefill: 512
+Number of tokens in decode : 128
+Prompt                     : [run 731845992] """MLX port of the alesha-pro/Strata `qwen4-opt` decode ideas, for mlx_lm's qwen4_exp (Qwen4-35B-A3B).
+
+The CUDA fork (README, 2026-12-04) does three things for batch-1 decode on an RTX 3090:
+  1. a fused 256x8 router (+ resident expert planner) in one kernel launch,
+  2. sm_86 kernel fusion and defaults (fused quantized GEMVs, in-place q8, fused GDN / bf16 GEMV paths),
+  3. a native MTP draft head packed with Q4_0 experts and a 40.5K English draft vocabulary.
+The planner is moot here (all experts are resident in unified memory). This module ports 1 and 2:
+
+  stage F (exact, since 2026-12-05 at every row count: a member that mlx would sum with another kernel than the
+    fused weight runs on its own bytes, _qmm_both): one quantized matmul where several read the same input
+    GatedDeltaNet  in_proj_qkv | in_proj_z | in_proj_b | in_proj_a          4 -> 1   (30 layers, 8-bit g64)
+    Attention      q_proj | k_proj | v_proj | indexer.index_qk_proj          4 -> 1   (10 layers, 8-bit g64)
+    shared expert  gate_proj | up_proj                                       2 -> 1   (40 layers, 8-bit g128)
+    experts        switch gate_proj | up_proj (gather_qmm)                   2 -> 1   (40 layers, 4-bit g64)
+  stage R (exact since 2026-12-05; ~ the fork's route kernel): one Metal kernel takes the router logits and
+    does top-8 of 256 (argpartition's order) + softmax over the 8 picked logits in mlx's softmax arithmetic.
+  stage C (compile): mx.compile of the elementwise chains around the matmuls
+    (GatedResidual mix, inject, RMSNorms, MoE combine), so MLX fuses them into fewer kernels.
+
+Later stages, all decode-only (batch 1, one token, or up to VMAX tokens in MTP verify mode, FLAGS["V"]):
+  stage A (exact)  Gated DeltaNet conv + recurrence in one kernel (gdn_kernel_a.py)
+  stage B (exact)  MoE combine + the MLP-side inject in one kernel
+  stage G (exact)  GatedResidual after its up matmul in one kernel
+  stage I (exact)  constant gather_qmm lhs indices
+  stage M (float)  the whole GatedResidual in two kernels on the packed 8-bit weights
+  stage P (exact)  the PLE's n-gram hash + 16 table lookups in two kernels; one PLE call for S verify tokens
+  stage E (float)  router logits from one wide kernel on the bf16 weight (no float32 casts, no matmul)
+  stage X (exact)  the experts' gate|up + SwiGLU and their down projection as two direct kernels that do mlx's
+                   qmv_fast sums in mlx's order (no gather_qmm, no [K, 2H] intermediate); also in verify mode
+  stage S (exact)  one decode token: the shared expert's gate|up + SwiGLU and the shared-gate logit in one kernel
+  stage D (exact)  one decode token: expert down + shared down + combine + inject in one kernel
+Prefill stages (qwen4_prefill.py), for a prompt chunk; everything above except F and C is decode-only:
+  stage Y (float)  the experts as two direct block-multiply kernels on the packed 4-bit weights, per expert tile
+  stage Q (exact)  every dense quantized matmul (Gated DeltaNet in/out, attention, shared expert, mixers) as
+                   dequantize + mlx's float matmul, where that is bitwise mx.quantized_matmul
+  stage H (exact)  stage P's n-gram kernels for a prompt chunk of any length
+  stage T (exact)  the Gated DeltaNet recurrence in another thread layout (qwen4_prefill.py), 2.6x the stock kernel
+  stage K (exact)  stage B's combine kernel and stage G's mixer-tail kernel on a prompt chunk
+  stage U (exact)  Gated DeltaNet glue around the recurrence in two kernels; no gain in the model, left off
+  stage Z (exact)  the experts of a long prompt chunk on mlx's own gather kernel with 32 x 64 tiles (from 40 rows
+                   per expert; stage Y, where on, takes the call first)
+"exact" = unpatched mlx-lm's bits on the real model: exact_audit.py compares logits and every cache state after
+prompts, decode steps and chunks of 2 to 513 tokens (README, "Bitwise against unpatched mlx-lm"). Until
+2026-12-05 it meant the tiny-model tests only, and stages R, B, D and F did not hold on the real model.
+"float" = float sums in another order than mlx's kernels, checked by tolerance on the tiny model and by KL on the
+real weights. set_profile("exact" | "fast") switches the float stages (and stage F's fuse-everything mode).
+Measured on real decode (README, "Stage X, and where the ceiling is"): X is a gain; S and D are exact but do not
+change the speed, so the benchmark scripts leave them off.
+
+patch(model, F=True, R=True, C=True, ...) -> dict of what was applied. The patch is one-way (reload the model to
+compare variants), but every stage except F and C has a FLAGS key that can be switched at run time
+(ab_decode.py, ab_prefill.py, exact_audit.py).
+"""
+import math
+
+import mlx.core as mx
+import mlx.nn as nn
+from mlx_lm.kernels.gated_delta import gated_delta_kernel
+from mlx_lm.layers import moe as MOE
+from mlx_lm.layers.recurrent import compute_g, gated_delta_update, normalize_qk
+from mlx_lm.models.qwen4_exp import layers as L
+
+import qwen4_prefill as PF
+
+# ------------------------------------------------------------------------------------------------ stage F helpers
+
+
+def _cat(mods, axis):
+    m0 = mods[0]
+    for m in mods:
+        assert isinstance(m, (nn.QuantizedLinear, MOE.QuantizedSwitchLinear)), type(m)
+        assert (m.group_size, m.bits, m.mode) == (m0.group_size, m0.bits, m0.mode), [
+            (x.group_size, x.bits, x.mode) for x in mods]
+        assert "bias" not in m, "biased projections not handled"
+    w = mx.concatenate([m.weight for m in mods], axis)
+    s = mx.concatenate([m.scales for m in mods], axis)
+    b = mx.concatenate([m.biases for m in mods], axis) if m0.get("biases") is not None else None
+    sizes = [m.weight.shape[axis] for m in mods]
+    offs = [sum(sizes[: i + 1]) for i in range(len(sizes) - 1)]
+    mx.eval(w, s, *([b] if b is not None else []))
+    # Dense weights: the small members stay as their own arrays too (0.1 GB over the model), for the row counts
+    # where mlx would sum them with another kernel than the fused weight (_qmm_both).
+    keep = {i: (m.weight, m.scales, m.get("biases")) for i, m in enumerate(mods)
+            if axis == 0 and m.weight.shape[0] <= KEEP_MAX_OUT}
+    for m in mods:  # the fused copy replaces them
+        m.weight = mx.zeros((0,), dtype=m.weight.dtype)
+        m.scales = mx.zeros((0,), dtype=m.scales.dtype)
+        if m.get("biases") is not None:
+            m.biases = mx.zeros((0,), dtype=m.biases.dtype)
+    out = {"w": w, "s": s, "b": b, "gs": m0.group_size, "bits": m0.bits, "mode": m0.mode, "offs": offs}
+    if axis == 0:
+        out.update(edges=[0] + offs + [sum(sizes)], keep=keep, bad={})
+    return out
+
+
+# Stage F and the bits of unpatched mlx-lm. A fused weight computes, per output, the sum the member projection
+# computes; which of mlx's kernels does it, and so in which order, depends on the row count M and on the number of
+# outputs N, and fusing changes N. Measured 2026-12-05 (probes/fuse_routes.py, exact_audit.py): for M = 1 and 2
+# the fused result is the members' on every weight; from 3 rows up the small members differ, and the large ones
+# at 17 to 64 rows. _qroute() mirrors mlx's choice (quantized.cpp: dispatch_qmm_t, use_qmv_mma,
+# get_qmv_batch_limit, qmm_splitk; github.com/ml-explore/mlx main, read 2026-12-05) for the GPUs without the
+# M5's matrix kernels, and _qmm_both() runs a member on its own bytes wherever its route is not the fused one's.
+# selftest_f() checks that against the members at load, with float32 inputs (where another order shows in most
+# elements) as well as bf16, and switches fusing off for every forward of 2 rows or more if anything differs.
+KEEP_MAX_OUT = 1024
+_ARCH = [None]
+
+
+def _arch():
+    if _ARCH[0] is None:
+        import re
+        m = re.search(r"g(\d+)([a-z])$", str(mx.device_info().get("architecture", "")))
+        _ARCH[0] = (int(m.group(1)), m.group(2)) if m else (0, "")
+    return _ARCH[0]
+
+
+def _qmv_limit(D, O):
+    """mlx's get_qmv_batch_limit: from this many rows a transposed quantized matmul is a matrix-matrix product."""
+    gen, size = _arch()
+    small, mid = D <= 2048 and O <= 2048, D <= 4096 and O <= 4096
+    if gen >= 17 and size != "d":
+        return 33 if small else 25 if mid else 13
+    if gen >= 15 and size != "d":
+        return 13 if small else 15 if mid else 13
+    if size == "d":
+        return 32 if small else 18 if mid else 12
+    if gen >= 13:
+        return 14 if small else 10 if mid else (7 if (gen == 13 and size == "s") else 6)
+    return 18 if small else 12 if mid else 10
+
+
+def _qroute(M, N, K, bits, gs):
+    """A key for how mlx sums one output of an affine transposed quantized matmul of M rows, N outputs, K inputs:
+    two shapes with equal keys give the same bits per output."""
+    gen, size = _arch()
+    if M <= 16 and M >= (4 if (size == "d" or gen >= 15) else 3) and K % 128 == 0 and bits in (2, 3, 4, 5, 6, 8):
+        if size == "d" and gen >= 15:
+            mma = N >= 4096 and K >= 4096 and N % 16 == 0
+        else:
+            mma = N >= 512 and K >= 512 and N * K >= (1 << (20 if gen >= 15 else 21)) and N % 16 == 0
+        if mma:
+            return ("mma",)  # affine_qmv_mma: the block multiply on a few rows
+    if M >= _qmv_limit(K, N):
+        split = max(1, 512 // (-(-N // 32) * -(-M // 32)))  # qmm_splitk: partitions of the sum over K
+        ka = max(gs, 32)
+        split = min(split, K // ka)
+        while split > 1 and K % (split * ka):
+            split -= 1
+        return ("qmm", split)
+    return ("qmv",)  # one row at a time
+
+
+def _bad_members(M, f):
+    """The members of a fused dense weight that mlx would sum in another order than the fused weight, at M rows."""
+    if FLAGS.get("F_FUSE_ALL"):  # measurement only (ab_prefill.py arm letter f): always fused, not mlx-lm's bits
+        return ()
+    bad = f["bad"].get(M)
+    if bad is None:
+        e = f["edges"]
+        K = f["w"].shape[1] * 32 // f["bits"]
+        safe = FLAGS.get("F_SAFE", 0)
+        if safe and M >= (1 if safe > 1 else 2):
+            bad = tuple(range(len(e) - 1))
+        else:
+            ref = _qroute(M, e[-1], K, f["bits"], f["gs"])
+            bad = tuple(i for i in range(len(e) - 1) if _qroute(M, e[i + 1] - e[i], K, f["bits"], f["gs"]) != ref)
+        f["bad"][M] = bad
+    return bad
+
+
+def _fused(x, f):
+    if FLAGS.get("Q") and f["mode"] == "affine" and PF.q_ok(x, f["w"], f["s"], f["b"], f["gs"], f["bits"]):
+        return PF.q_mm(x, f["w"], f["s"], f["b"], f["gs"], f["bits"])  # a prompt chunk: dequantize + float matmul
+    return mx.quantized_matmul(x, f["w"], f["s"], f["b"], transpose=True, group_size=f["gs"], bits=f["bits"],
+                               mode=f["mode"])
+
+
+def _member(x, f, i):
+    """Member i of a fused weight as unpatched mlx-lm runs it: the stock op on the member's own bytes."""
+    lo, hi = f["edges"][i], f["edges"][i + 1]
+    w, s, b = f["keep"].get(i) or (f["w"][lo:hi], f["s"][lo:hi], None if f["b"] is None else f["b"][lo:hi])
+    return mx.quantized_matmul(x, w, s, b, transpose=True, group_size=f["gs"], bits=f["bits"], mode=f["mode"])
+
+
+def _qmm_both(x, f):
+    """-> (the fused output or None, the members' outputs, the members that were run on their own). Every member
+    output has the bits unpatched mlx-lm gives that projection; the fused output has them outside the members
+    listed as run on their own."""
+    if "edges" not in f or f["mode"] != "affine":
+        return _fused(x, f), None, ()
+    bad = _bad_members(x.size // x.shape[-1], f)
+    n = len(f["edges"]) - 1
+    if len(bad) == n or any(i not in f["keep"] for i in bad):
+        return None, [_member(x, f, i) for i in range(n)], tuple(range(n))
+    whole = _fused(x, f)
+    parts = mx.split(whole, f["offs"], axis=-1)
+    for i in bad:
+        parts[i] = _member(x, f, i)
+    return whole, parts, bad
+
+
+def _qmm_parts(x, f):
+    """The member projections of a fused weight for x, as a list."""
+    whole, parts, _ = _qmm_both(x, f)
+    return parts if parts is not None else mx.split(whole, f["offs"], axis=-1)
+
+
+def _qmm(x, f):
+    """All member projections of a fused weight side by side (a copy where a member ran on its own)."""
+    whole, parts, bad = _qmm_both(x, f)
+    return whole if not bad else mx.concatenate(parts, axis=-1)
+
+
+class QuantizedLinear(nn.QuantizedLinear):
+    """nn.QuantizedLinear whose call sends a prompt chunk through stage Q (bitwise the same). _q_sites() gives this
+    class to the model's own quantized linears; it keeps the name so that checks on the type name still hold."""
+
+    def __call__(self, x):
+        if FLAGS.get("Q") and PF.q_ok(x, self.weight, self.scales, self.get("biases"), self.group_size, self.bits):
+            return PF.q_mm(x, self.weight, self.scales, self.biases, self.group_size, self.bits)
+        return nn.QuantizedLinear.__call__(self, x)
+
+
+def _q_sites(model):
+    """Stage Q's reach: give every plain affine quantized linear of the model (no bias; the ones stage F fused
+    away are empty) the class above, and return one (w, scales, biases, group_size, bits) per distinct dense
+    weight shape a prompt chunk can meet, those linears and the fused projections, for the self-test."""
+    sites = {}
+
+    def add(w, s, b, gs, bits):
+        if b is not None and w.ndim == 2 and w.size:
+            sites.setdefault((w.shape[0], w.shape[1] * 32 // bits, gs, bits), (w, s, b, gs, bits))
+
+    for _, m in model.named_modules():
+        if (type(m) in (nn.QuantizedLinear, QuantizedLinear) and "bias" not in m and m.mode == "affine"
+                and m.weight.size):
+            m.__class__ = QuantizedLinear
+            add(m.weight, m.scales, m.get("biases"), m.group_size, m.bits)
+        for k in ("_fused_in", "_fused_qkvi", "_fused_gu"):
+            f = getattr(m, k, None)
+            if isinstance(f, dict) and f.get("mode") == "affine":
+                add(f["w"], f["s"], f["b"], f["gs"], f["bits"])
+    return list(sites.values())
+
+
+# ------------------------------------------------------------------------------------------------ GatedDeltaNet
+
+
+def _gdn_chunk_ok(self, x, mask, cache):
+    """A prompt chunk that stage U's two kernels can take."""
+    B, S, _ = x.shape
+    return (FLAGS.get("U") and B == 1 and S >= PF.T_MIN_TOKENS and mask is None and not self.training
+            and x.dtype == mx.bfloat16 and (cache is None or getattr(cache, "lengths", None) is None)
+            and PF.u_static(self) and mx.default_device() == mx.gpu
+            and not {0, 1} & set(_bad_members(S, self._fused_in))  # qkv and z are read from the fused output
+            and (cache is None or cache[0] is None or cache[0].dtype == mx.bfloat16)
+            and (cache is None or cache[1] is None or cache[1].dtype == mx.float32))
+
+
+def _gdn_chunk(self, x, cache):
+    """GatedDeltaNet on a prompt chunk: in-proj, stage U's prep kernel, the recurrence, stage U's norm kernel,
+    out-proj. Bitwise the stock ops (selftest_u at load)."""
+    S = x.shape[1]
+    proj, parts, _ = _qmm_both(x, self._fused_in)
+    cst = cache[0] if (cache is not None and cache[0] is not None) else mx.zeros(
+        (1, self.conv_kernel_size - 1, self.conv_dim), dtype=x.dtype)
+    q, k, v, beta, g = PF.u_prep(self, proj, cst, parts[2], parts[3])
+    if cache is not None:  # the last 3 rows of [conv state; projections]: S >= 17 here
+        cache[0] = mx.contiguous(proj[:, S - (self.conv_kernel_size - 1):, : self.conv_dim])
+    state = cache[1] if (cache is not None and cache[1] is not None) else mx.zeros(
+        (1, self.n_v, self.dv, self.dk), dtype=mx.float32)
+    if FLAGS.get("T") and PF.t_ok(q, k, v, g, beta, state, None):
+        y, state = PF.t_recur(q, k, v, g, beta, state)
+    else:
+        y, state = gated_delta_kernel(q, k, v, g, beta, state, None)
+    if cache is not None:
+        cache[1] = state
+        cache.advance(S)
+    return self.out_proj(PF.u_norm(self, y, proj))
+
+
+def _gdn_call(self, x, mask=None, cache=None):
+    B, S, _ = x.shape
+    if _gdn_chunk_ok(self, x, mask, cache):
+        return _gdn_chunk(self, x, cache)
+    if hasattr(self, "_fused_in"):
+        mixed_qkv, z, b, a = _qmm_parts(x, self._fused_in)
+    else:
+        mixed_qkv, z, b, a = self.in_proj_qkv(x), self.in_proj_z(x), self.in_proj_b(x), self.in_proj_a(x)
+    z = z.reshape(B, S, self.n_v, self.dv)
+    conv_state = (cache[0] if (cache is not None and cache[0] is not None)
+                  else mx.zeros((B, self.conv_kernel_size - 1, self.conv_dim), dtype=x.dtype))
+    if mask is not None:
+        mixed_qkv = mx.where(mask[..., None], mixed_qkv, 0)
+    conv_input = mx.concatenate([conv_state, mixed_qkv], axis=1)
+    if cache is not None:
+        cache[0] = L._keep_last(conv_input, n=self.conv_kernel_size - 1, lengths=cache.lengths)
+    conv_out = nn.silu(self.conv1d(conv_input))
+    q, k, v = mx.split(conv_out, [self.key_dim, 2 * self.key_dim], axis=-1)
+    q = q.reshape(B, S, self.n_k, self.dk)
+    k = k.reshape(B, S, self.n_k, self.dk)
+    v = v.reshape(B, S, self.n_v, self.dv)
+    q, k = normalize_qk(q, k, inv_scale=self.dk ** -0.5, eps=1e-6)
+    state = cache[1] if cache is not None else None
+    out, state = _recur(q, k, v, a, b, self.A_log, self.dt_bias, state, mask, not self.training)
+    if cache is not None:
+        cache[1] = state
+        cache.advance(S)
+    return self.out_proj(self.norm(out, gate=z).reshape(B, S, -1))
+
+
+def _recur(q, k, v, a, b, A_log, dt_bias, state, mask, use_kernel):
+    """mlx_lm's gated_delta_update; a prompt chunk runs the recurrence in stage T's thread layout (same bits)."""
+    if (FLAGS.get("T") and use_kernel and mask is None and k.shape[-1] == 128 and k.shape[1] >= PF.T_MIN_TOKENS
+            and mx.default_device() == mx.gpu):
+        beta, g = mx.sigmoid(b), compute_g(A_log, a, dt_bias)
+        st = state if state is not None else mx.zeros((q.shape[0], *v.shape[2:], q.shape[-1]), dtype=mx.float32)
+        if PF.t_ok(q, k, v, g, beta, st, mask):
+            return PF.t_recur(q, k, v, g, beta, st)
+    return gated_delta_update(q, k, v, a=a, b=b, A_log=A_log, dt_bias=dt_bias, state=state, mask=mask,
+                              use_kernel=use_kernel)
+
+
+# ------------------------------------------------------------------------------------------------ Attention
+
+
+class _Stash(nn.Module):
+    """Stands in for indexer.index_qk_proj: returns the slice the fused matmul already computed."""
+
+    def __init__(self):
+        super().__init__()
+        self._val = None
+
+    def __call__(self, x):
+        v, self._val = self._val, None
+        assert v is not None, "fused attention path did not stash the indexer projection"
+        return v
+
+
+_orig_attn_call = L.Attention.__call__
+
+
+def _attn_call(self, x, mask=None, cache=None):
+    if not hasattr(self, "_fused_qkvi"):
+        return _orig_attn_call(self, x, mask, cache)
+    q_all, k_all, v_all, qk_idx = _qmm_parts(x, self._fused_qkvi)
+    self.indexer.index_qk_proj._val = qk_idx
+    self._pre = (q_all, k_all, v_all)
+    return _orig_attn_call(self, x, mask, cache)
+
+
+class _Pre(nn.Module):
+    """Stands in for q_proj / k_proj / v_proj: returns the slice from the fused matmul."""
+
+    def __init__(self, owner_slot):
+        super().__init__()
+        self.slot = owner_slot
+        self._owner = None
+
+    def __call__(self, x):
+        return self._owner()._pre[self.slot]
+
+
+# ------------------------------------------------------------------------------------------------ MoE
+
+_ROUTE_SRC = r"""
+  // One threadgroup per token; E threads, thread t owns expert t. Top-K by rank: expert t is picked when fewer than
+  // K experts beat it (larger logit, or equal logit and lower index: argpartition's stable order on -logits).
+  const uint tid = thread_position_in_threadgroup.x;
+  const uint row = threadgroup_position_in_grid.x;
+  const float v = static_cast<float>(logits[row * E + tid]);
+  threadgroup float vals[E];
+  vals[tid] = v;
+  threadgroup_barrier(mem_flags::mem_threadgroup);
+  int rank = 0;
+  for (int j = 0; j < E; ++j) {
+    const float u = vals[j];
+    rank += (u > v || (u == v && j < (int)tid)) ? 1 : 0;
+  }
+  threadgroup float sel[K];
+  threadgroup uint selid[K];
+  if (rank < K) { sel[rank] = v; selid[rank] = tid; }
+  threadgroup_barrier(mem_flags::mem_threadgroup);
+  if (tid == 0) {
+    // mlx's softmax_single_row (kernels/softmax.h), on its bits: fast::exp of x - max, each lane sums its 4
+    // values from 0, the lanes are added (K <= 8: two lanes hold values, so that sum has one order), and every
+    // value is multiplied by the reciprocal of the sum. Until 2026-12-05 this summed the K values in one chain
+    // and divided: 47% of the weights differed from stock in the last bit (1.6 M rows of random logits).
+    float m = sel[0];
+    for (int j = 1; j < K; ++j) m = metal::max(m, sel[j]);
+    float e[K];
+    float part[2] = {0.0f, 0.0f};
+    for (int j = 0; j < K; ++j) {
+      e[j] = metal::fast::exp(sel[j] - m);
+      part[j / 4] = part[j / 4] + e[j];
+    }
+    const float inv = 1 / (part[0] + part[1]);
+    for (int j = 0; j < K; ++j) { inds[row * K + j] = selid[j]; w[row * K + j] = e[j] * inv; }
+  }
+"""
+_route_kernels = {}
+
+
+def moe_route(logits, K):
+    """logits [..., E] float32 -> (inds [..., K] uint32, w [..., K] float32), w = softmax over the K picked logits.
+    The picks come out by rank (descending logit, ties by lower index), which is the order of
+    mx.argpartition(-logits, K - 1)[..., :K] on this mlx, and the weights are mx.softmax's bits."""
+    E = logits.shape[-1]
+    key = (E, K)
+    if key not in _route_kernels:
+        assert E <= 1024 and K <= 8, "the softmax mirrors mlx's for up to 8 picks (two lanes of 4)"
+        _route_kernels[key] = mx.fast.metal_kernel(
+            name=f"qwen4_route_{E}x{K}", input_names=["logits"], output_names=["inds", "w"], source=_ROUTE_SRC,
+            header=f"constant constexpr int E = {E};\nconstant constexpr int K = {K};\n")
+    lead = logits.shape[:-1]
+    n = 1
+    for d in lead:
+        n *= d
+    inds, w = _route_kernels[key](inputs=[logits.reshape(n, E)], grid=(n * E, 1, 1), threadgroup=(E, 1, 1),
+                                  output_shapes=[(n, K), (n, K)], output_dtypes=[mx.uint32, mx.float32])
+    return inds.reshape(*lead, K), w.reshape(*lead, K)
+
+
+# Stage E: the router logits from one wide kernel. Stock casts x and the 256 x 2048 router weight to float32 every
+# step (two AsType kernels, one of them writes 2 MB) and then runs the matmul: 3 kernels before the route kernel.
+# Here one simdgroup (32 threads) per expert reads x and the weight as stored and sums in float32.
+# The sum order is not mlx's matmul order, so logits differ in the last float32 bits: checked by tolerance and KL.
+# Measured 2026-12-04 on real decode (512-token context): +3.6%. Two other designs lost and are not kept:
+# one kernel that also does the top-K (one thread per expert, a 2048-long loop each) was 10% slower than stock,
+# and adding the shared expert's gate logit to that kernel cost another 9%. A kernel in the dependency chain
+# costs its slowest thread, so many threads with short loops win over few threads with long ones.
+_LOGITS_SRC = r"""
+  const uint lane = thread_position_in_threadgroup.x;
+  const uint e = thread_position_in_grid.y;
+  const uint row = thread_position_in_grid.z;
+  const uint xo = row * D + lane * LW;
+  const uint wo = e * D + lane * LW;
+  float a0 = 0.0f, a1 = 0.0f, a2 = 0.0f, a3 = 0.0f;
+  for (int i = 0; i < LW; i += 4) {
+    a0 += static_cast<float>(x[xo + i]) * static_cast<float>(wr[wo + i]);
+    a1 += static_cast<float>(x[xo + i + 1]) * static_cast<float>(wr[wo + i + 1]);
+    a2 += static_cast<float>(x[xo + i + 2]) * static_cast<float>(wr[wo + i + 2]);
+    a3 += static_cast<float>(x[xo + i + 3]) * static_cast<float>(wr[wo + i + 3]);
+  }
+  const float s = simd_sum((a0 + a1) + (a2 + a3));
+  if (lane == 0) logits[row * E + e] = s;
+"""
+_logits_kernels = {}
+
+
+def _logits_ok(self, x):
+    ok = getattr(self, "_e_ok", None)
+    if ok is None:
+        gt = self.gate
+        ok = self._e_ok = bool(type(gt) is nn.Linear and "bias" not in gt and gt.weight.dtype == mx.bfloat16
+                               and gt.weight.shape[1] % 128 == 0)
+    S = x.shape[1] if x.ndim == 3 else 0
+    return (ok and x.ndim == 3 and x.shape[0] == 1 and x.dtype == mx.bfloat16
+            and (S == 1 or bool(FLAGS.get("V") and S <= VMAX)))
+
+
+def router_logits(self, x):
+    """x [1, S, D] bf16 -> router logits [1, S, E] float32."""
+    E, D = self.gate.weight.shape
+    S = x.shape[1]
+    if (E, D) not in _logits_kernels:
+        _logits_kernels[(E, D)] = mx.fast.metal_kernel(
+            name=f"qwen4_router_logits_{E}_{D}", input_names=["x", "wr"], output_names=["logits"],
+            source=_LOGITS_SRC,
+            header=f"constant constexpr int E = {E};\nconstant constexpr int D = {D};\nconstant constexpr int LW = {D // 32};\n")
+    return _logits_kernels[(E, D)](inputs=[x, self.gate.weight], grid=(32, E, S), threadgroup=(32, 1, 1),
+                                   output_shapes=[(1, S, E)], output_dtypes=[mx.float32])[0]
+
+
+def _route(self, x):
+    """(expert indices, routing weights)."""
+    if FLAGS.get("E") and _logits_ok(self, x):
+        logits = router_logits(self, x)
+    else:
+        logits = self.gate(x.astype(mx.float32))
+    if FLAGS["R"]:
+        return moe_route(logits, self.top_k)
+    idx = mx.stop_gradient(mx.argpartition(-logits, self.top_k - 1, axis=-1)[..., : self.top_k])
+    return idx, mx.softmax(mx.take_along_axis(logits, idx, axis=-1), axis=-1)
+
+
+def _shared(se, x):
+    if hasattr(se, "_fused_gu"):
+        g, u = _qmm_parts(x, se._fused_gu)
+        return se.down_proj(nn.silu(g) * u)
+    return se(x)
+
+
+_orig_switch_call = MOE.SwitchGLU.__call__
+
+
+def _switch_call(self, x, indices):
+    if not hasattr(self, "_fused_gu"):
+        return _orig_switch_call(self, x, indices)
+    if FLAGS.get("X") and _x_ok(self, x, indices):
+        return _x_call(self, x, indices)
+    if FLAGS.get("Y") and PF.y_ok(self, x, indices):
+        return PF.y_call(self, x, indices)  # a prompt chunk: the experts as two direct block-multiply kernels
+    if FLAGS.get("Z") and PF.z_ok(self, x, indices):
+        return PF.z_call(self, x, indices)  # a prompt chunk: mlx's own gather kernel on bigger tiles (same bits)
+    x = mx.expand_dims(x, (-2, -3))
+    indices = mx.stop_gradient(indices)
+    do_sort = indices.size >= 64
+    idx, inv_order = indices, None
+    if do_sort:
+        x, idx, inv_order = MOE._gather_sort(x, indices)
+    f = self._fused_gu
+    lhs1 = lhs2 = None
+    if not do_sort and FLAGS.get("I") and idx.size == idx.shape[-1]:
+        # The lhs indices gather_qmm would build with Arange every step, as cached constants: x [.., 1, 1, D]
+        # reads row 0 for every expert; the down projection's input [.., K, 1, H] reads row k for expert k.
+        lhs1, lhs2 = _lhs_consts(idx.shape)
+    gu = mx.gather_qmm(x, f["w"], f["s"], f["b"], lhs_indices=lhs1, rhs_indices=idx, transpose=True,
+                       group_size=f["gs"], bits=f["bits"], mode=f["mode"], sorted_indices=do_sort)
+    x_gate, x_up = mx.split(gu, f["offs"], axis=-1)
+    act = self.activation(x_up, x_gate)
+    if lhs2 is not None:
+        d = self.down_proj
+        x = mx.gather_qmm(act, d["weight"], d["scales"], d.get("biases"), lhs_indices=lhs2, rhs_indices=idx,
+                          transpose=True, group_size=d.group_size, bits=d.bits, mode=d.mode, sorted_indices=False)
+    else:
+        x = self.down_proj(act, idx, sorted_indices=do_sort)
+    if do_sort:
+        x = MOE._scatter_unsort(x, inv_order, indices.shape)
+    return x.squeeze(-2)
+
+
+# ------------------------------------------------------------------------------------------------ stage X
+# The experts' two matmuls as direct kernels, decode only (one token, or up to VMAX tokens in verify mode):
+#   XGU   gate|up of every (token, expert) pair + SwiGLU, on the fused 4-bit weights  (gather_qmm + compiled swiglu)
+#   XDN   the down projection of every pair                                            (gather_qmm)
+# Both do mlx's qmv_fast sums in mlx's order (16 values per lane per 512-value block, scale * accum + sum * bias per
+# row and block, simd_sum over 32 lanes), so the result is bitwise mlx's. What changes is everything around the
+# sums: no gather indexing, no [K, 2H] intermediate written and read back, one kernel less per layer.
+_X_HDR = """
+constant constexpr int K = {K};      // experts per token
+constant constexpr int D = {D};      // input size of the gate|up matmul = output size of the down matmul
+constant constexpr int H = {H};      // expert hidden size
+constant constexpr int GSU = {GSU};  // quantization group size, gate|up
+constant constexpr int GSD = {GSD};  // quantization group size, down
+constant constexpr int RH = {RH};    // hidden units per simdgroup in XGU (it reads 2 * RH weight rows)
+constant constexpr int RD = {RD};    // output rows per simdgroup in XDN
+"""
+_X_LOADX = r"""
+    float xt[16];
+    float sum = 0.0f;
+    for (int i = 0; i < 16; i += 4) {
+      const float x0 = static_cast<float>(x[xo + i]), x1 = static_cast<float>(x[xo + i + 1]),
+                  x2 = static_cast<float>(x[xo + i + 2]), x3 = static_cast<float>(x[xo + i + 3]);
+      sum += x0 + x1 + x2 + x3;
+      xt[i] = x0; xt[i + 1] = x1 / 16.0f; xt[i + 2] = x2 / 256.0f; xt[i + 3] = x3 / 4096.0f;
+    }
+"""
+_X_QDOT = r"""
+      float accum = 0.0f;
+      for (int i = 0; i < 4; i++) {
+        accum += (xt[4 * i] * (ws[i] & 0x000f) + xt[4 * i + 1] * (ws[i] & 0x00f0) +
+                  xt[4 * i + 2] * (ws[i] & 0x0f00) + xt[4 * i + 3] * (ws[i] & 0xf000));
+      }
+"""
+_XGU_SRC = r"""
+  const uint lane = thread_position_in_threadgroup.x;
+  const uint rg = thread_position_in_grid.y;
+  const uint k = thread_position_in_grid.z;   // (token, expert) pair
+  const uint e = idx[k];
+  const uint xrow = (k / K) * D;
+  const uint row0 = e * (2 * H) + rg * RH;    // gate rows row0.., up rows H further
+  float res[2 * RH];
+  for (int r = 0; r < 2 * RH; ++r) res[r] = 0.0f;
+  for (int b = 0; b < D / 512; ++b) {
+    const uint xo = xrow + b * 512 + lane * 16;
+""" + _X_LOADX + r"""
+    const uint g = (b * 512 + lane * 16) / GSU;
+    for (int r = 0; r < 2 * RH; ++r) {
+      const uint row = row0 + (r < RH ? r : H + r - RH);
+      const device uint16_t* ws = (const device uint16_t*)(w + row * (D / 8) + b * 64 + lane * 2);
+""" + _X_QDOT + r"""
+      res[r] += static_cast<float>(sc[row * (D / GSU) + g]) * accum + sum * static_cast<float>(bi[row * (D / GSU) + g]);
+    }
+  }
+  for (int r = 0; r < 2 * RH; ++r) res[r] = simd_sum(res[r]);
+  if (lane == 0) {
+    for (int r = 0; r < RH; ++r) {   // nn.silu(gate) * up, every bf16 op rounded once as mlx's are
+      const bfloat16_t gb = static_cast<bfloat16_t>(res[r]);
+      const bfloat16_t ub = static_cast<bfloat16_t>(res[RH + r]);
+      const float sg = static_cast<float>(SigmoidOp{}(gb));
+      const float si = static_cast<float>(static_cast<bfloat16_t>(static_cast<float>(gb) * sg));
+      out[k * H + rg * RH + r] = static_cast<bfloat16_t>(si * static_cast<float>(ub));
+    }
+  }
+"""
+_XDN_SRC = r"""
+  const uint lane = thread_position_in_threadgroup.x;
+  const uint rg = thread_position_in_grid.y;
+  const uint k = thread_position_in_grid.z;
+  const uint e = idx[k];
+  const uint row0 = e * D + rg * RD;
+  float res[RD];
+  for (int r = 0; r < RD; ++r) res[r] = 0.0f;
+  for (int b = 0; b < H / 512; ++b) {
+    const uint xo = k * H + b * 512 + lane * 16;
+""" + _X_LOADX + r"""
+    const uint g = (b * 512 + lane * 16) / GSD;
+    for (int r = 0; r < RD; ++r) {
+      const uint row = row0 + r;
+      const device uint16_t* ws = (const device uint16_t*)(w + row * (H / 8) + b * 64 + lane * 2);
+""" + _X_QDOT + r"""
+      res[r] += static_cast<float>(sc[row * (H / GSD) + g]) * accum + sum * static_cast<float>(bi[row * (H / GSD) + g]);
+    }
+  }
+  for (int r = 0; r < RD; ++r) {
+    const float s = simd_sum(res[r]);
+    if (lane == 0) out[k * D + rg * RD + r] = static_cast<bfloat16_t>(s);
+  }
+"""
+X_RH, X_RD = 2, 4  # rows per simdgroup (XGU reads 2 * X_RH weight rows); mlx's qmv_fast uses 4
+_x_kernels = {}
+
+
+def _x_static(sw):
+    ok = getattr(sw, "_x_ok", None)
+    if ok is None:
+        f, d = getattr(sw, "_fused_gu", None), sw.down_proj
+        if f is None:
+            return False  # not fused (yet): do not cache, patch() may still fuse this module
+        ok = False
+        if isinstance(d, MOE.QuantizedSwitchLinear) and "bias" not in d:
+            D, H = f["w"].shape[2] * 8, d.weight.shape[2] * 8
+            ok = bool(f["bits"] == 4 and d.bits == 4 and f["mode"] == "affine" and d.mode == "affine"
+                      and f["b"] is not None and f["s"].dtype == mx.bfloat16 and d.scales.dtype == mx.bfloat16
+                      and f["w"].shape[1] == 2 * H and d.weight.shape[1] == D and D % 512 == 0 and H % 512 == 0
+                      and f["gs"] % 16 == 0 and d.group_size % 16 == 0)
+        sw._x_ok = ok
+    return ok
+
+
+def _x_ok(sw, x, indices):
+    S = x.shape[1] if x.ndim == 3 else 0
+    return (_x_static(sw) and x.ndim == 3 and x.shape[0] == 1 and x.dtype == mx.bfloat16 and indices.ndim == 3
+            and (S == 1 or bool(FLAGS.get("V") and S <= VMAX)))
+
+
+def _x_kernel(which, K, D, H, gsu, gsd):
+    key = (which, K, D, H, gsu, gsd, X_RH, X_RD)
+    if key not in _x_kernels:
+        hdr = _kernel_a_text()[0] + _X_HDR.format(K=K, D=D, H=H, GSU=gsu, GSD=gsd, RH=X_RH, RD=X_RD)
+        _x_kernels[key] = mx.fast.metal_kernel(
+            name=f"qwen4_expert_{which}_{K}_{D}_{H}_{gsu}_{gsd}_{X_RH}_{X_RD}", input_names=["x", "w", "sc", "bi", "idx"],
+            output_names=["out"], source=_XGU_SRC if which == "gu" else _XDN_SRC, header=hdr)
+    return _x_kernels[key]
+
+
+def _x_call(sw, x, indices):
+    """x [1, S, D] bf16, indices [1, S, K] -> the K experts' outputs [1, S, K, D], bitwise SwitchGLU's."""
+    f, d = sw._fused_gu, sw.down_proj
+    S, K = indices.shape[1], indices.shape[2]
+    D, H = x.shape[-1], d.weight.shape[2] * 8
+    idx = mx.stop_gradient(indices).reshape(-1).astype(mx.uint32)
+    return _x_dn(sw, _x_gu(sw, x, idx, S, K), idx, S, K)
+
+
+def _x_gu(sw, x, idx, S, K):
+    """SwiGLU(gate|up) of every (token, pick) pair: [S * K, H]. idx is the flat uint32 expert index."""
+    f, d = sw._fused_gu, sw.down_proj
+    D, H = x.shape[-1], d.weight.shape[2] * 8
+    (act,) = _x_kernel("gu", K, D, H, f["gs"], d.group_size)(
+        inputs=[x.reshape(-1), f["w"], f["s"], f["b"], idx], grid=(32, H // X_RH, S * K), threadgroup=(32, 1, 1),
+        output_shapes=[(S * K, H)], output_dtypes=[x.dtype])
+    return act
+
+
+def _x_dn(sw, act, idx, S, K):
+    f, d = sw._fused_gu, sw.down_proj
+    D, H = d.weight.shape[1], d.weight.shape[2] * 8
+    (ye,) = _x_kernel("dn", K, D, H, f["gs"], d.group_size)(
+        inputs=[act, d.weight, d.scales, d.biases, idx], grid=(32, D // X_RD, S * K), threadgroup=(32, 1, 1),
+        output_shapes=[(1, S, K, D)], output_dtypes=[act.dtype])
+    return ye
+
+
+# ------------------------------------------------------------------------------------------------ stages S, D
+# The rest of the MoE block, for one decode token (S = 1):
+#   stage S  SGU: the shared expert's gate|up + SwiGLU and the shared-gate logit in one kernel
+#            (stock: 2 quantized matmuls, the silu kernel and a multiply)
+#   stage D  XDC: the K experts' down projections, the shared expert's down projection, the routing-weighted sum,
+#            the gated shared term and the inject into the HC streams in one kernel
+#            (stage X + B: XDN, 1 quantized matmul, the combine kernel)
+# With both, the block after the router is XGU, SGU, XDC: 3 kernels where stage X + B has 8.
+# The 8-bit sums are mlx's qmv_fast order (8 values per lane per 256-value block, scale * accum + sum * bias per
+# row and block, simd_sum over 32 lanes). That is what mx.quantized_matmul runs for ONE input vector at these
+# shapes (probed 2026-12-05, mlx 0.32.5: 0 elements differ at S = 1; with 2 or more input vectors mlx picks
+# other kernels and the last bits differ). The combine is stage B's math. So both stages are bitwise at S = 1,
+# and verify mode (S > 1) keeps stage X + B.
+_S_HDR = """
+constant constexpr int HS = {HS};    // shared expert hidden size
+constant constexpr int GSS = {GSS};  // quantization group size, shared gate|up
+constant constexpr int GSO = {GSO};  // quantization group size, shared down
+constant constexpr int GSL = {GSL};  // quantization group size, shared-gate logit
+constant constexpr int RS = {RS};    // hidden units per simdgroup in SGU (it reads 2 * RS weight rows)
+constant constexpr int HC = {HC};    // hyper streams
+"""
+_SGU_SRC = r"""
+  const uint lane = thread_position_in_threadgroup.x;
+  const uint rg = thread_position_in_grid.y;
+  const uint r = thread_position_in_grid.z;   // token
+  const bool logit = rg == HS / RS;           // the last simdgroup: the shared-gate logit (one weight row)
+  const uint row0 = rg * RS;                  // gate rows row0.., up rows HS further
+  float res[2 * RS];
+  for (int q = 0; q < 2 * RS; ++q) res[q] = 0.0f;
+  for (int b = 0; b < D / 256; ++b) {
+    const uint off = b * 256 + lane * 8;
+    float xt[8];
+    float sum = 0.0f;
+    for (int i = 0; i < 8; ++i) { xt[i] = static_cast<float>(x[r * D + off + i]); sum += xt[i]; }
+    if (logit) {
+      const device uint8_t* ws = (const device uint8_t*)gw + off;
+      float accum = 0.0f;
+      for (int i = 0; i < 8; ++i) accum += xt[i] * ws[i];
+      res[0] += static_cast<float>(gsc[off / GSL]) * accum + sum * static_cast<float>(gbi[off / GSL]);
+    } else {
+      for (int q = 0; q < 2 * RS; ++q) {
+        const uint row = row0 + (q < RS ? q : HS + q - RS);
+        const device uint8_t* ws = (const device uint8_t*)w + row * D + off;
+        float accum = 0.0f;
+        for (int i = 0; i < 8; ++i) accum += xt[i] * ws[i];
+        res[q] += static_cast<float>(sc[row * (D / GSS) + off / GSS]) * accum + sum * static_cast<float>(bi[row * (D / GSS) + off / GSS]);
+      }
+    }
+  }
+  for (int q = 0; q < 2 * RS; ++q) res[q] = simd_sum(res[q]);
+  if (lane == 0) {
+    if (logit) {
+      glogit[r] = static_cast<bfloat16_t>(res[0]);
+    } else {
+      for (int q = 0; q < RS; ++q) {   // nn.silu(gate) * up, every bf16 op rounded once as mlx's are
+        const bfloat16_t gb = static_cast<bfloat16_t>(res[q]);
+        const bfloat16_t ub = static_cast<bfloat16_t>(res[RS + q]);
+        const float sg = static_cast<float>(SigmoidOp{}(gb));
+        const float si = static_cast<float>(static_cast<bfloat16_t>(static_cast<float>(gb) * sg));
+        act[r * HS + row0 + q] = static_cast<bfloat16_t>(si * static_cast<float>(ub));
+      }
+    }
+  }
+"""
+_XDC_SRC = r"""
+  // Threadgroup = K + 1 simdgroups of 32 lanes: simdgroup j < K is pick j's expert, simdgroup K the shared expert.
+  // Each computes RD rows of its down projection; simdgroup 0 then combines them and writes the HC streams.
+  const uint lane = thread_position_in_threadgroup.x;
+  const uint j = thread_position_in_threadgroup.y;
+  const uint rg = threadgroup_position_in_grid.y;
+  const uint r = thread_position_in_grid.z;   // token
+  threadgroup float part[(K + 1) * RD];
+  float res[RD];
+  for (int q = 0; q < RD; ++q) res[q] = 0.0f;
+  if (j < K) {
+    const uint k = r * K + j;
+    const uint row0 = idx[k] * D + rg * RD;
+    for (int b = 0; b < H / 512; ++b) {
+      const uint xo = k * H + b * 512 + lane * 16;
+""" + _X_LOADX + r"""
+      const uint g = (b * 512 + lane * 16) / GSD;
+      for (int q = 0; q < RD; ++q) {
+        const uint row = row0 + q;
+        const device uint16_t* ws = (const device uint16_t*)(w + row * (H / 8) + b * 64 + lane * 2);
+""" + _X_QDOT + r"""
+        res[q] += static_cast<float>(sc[row * (H / GSD) + g]) * accum + sum * static_cast<float>(bi[row * (H / GSD) + g]);
+      }
+    }
+  } else {
+    for (int b = 0; b < HS / 256; ++b) {
+      const uint off = b * 256 + lane * 8;
+      float xt[8];
+      float sum = 0.0f;
+      for (int i = 0; i < 8; ++i) { xt[i] = static_cast<float>(sx[r * HS + off + i]); sum += xt[i]; }
+      for (int q = 0; q < RD; ++q) {
+        const uint row = rg * R
+Max number of tokens       : 4096
+Cache                      : disk
+Speculative decoding       : auto
+Running warmup..
+Running iteration 1 of 3..
+Running iteration 2 of 3..
+Running iteration 3 of 3..
+----- Results -----
+Prefill speed:        451.94 tokens/s
+Decode speed:         50.76 tokens/s
+Init time:            2.1442 s
+Time to first token:  1.1526 s
+Init to first token:  12.7145 s
+exit 0

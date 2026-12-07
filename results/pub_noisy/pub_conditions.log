@@ -1,0 +1,7 @@
+start: # 18:16:35 load averages: 2.42 2.08 2.03; rustc: 0
+pub_profiles: # 18:16:35 load averages: 2.42 2.08 2.03; rustc: 0
+pub_mtp_512: # 18:20:57 load averages: 19.50 6.96 3.88; rustc: 0
+pub_mtp_4096: # 18:22:20 load averages: 11.84 8.04 4.62; rustc: 0
+pub_litert_512: # 18:25:21 load averages: 16.09 12.25 7.06; rustc: 0
+pub_litert_4096: # 18:25:46 load averages: 11.32 11.44 6.92; rustc: 0
+done: 18:26:35

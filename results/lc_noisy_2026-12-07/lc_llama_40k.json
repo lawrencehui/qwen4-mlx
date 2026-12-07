@@ -1,0 +1,73 @@
+{
+  "kind": "openai",
+  "url": "http://127.0.0.1:18080",
+  "model": null,
+  "gen": 512,
+  "load_at_start": 5.3125,
+  "ctx": {
+    "0": {
+      "prefill_tps": 530.3884696434584,
+      "decode_tps": 39.03548560625151,
+      "ttft_s": 91.35945212491788,
+      "runs": [
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 94.34455429087393,
+          "prefill_tps": 513.6067509588861,
+          "decode_tps": 39.03198835665061,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 48456,
+            "prompt_ms": 94204.377,
+            "prompt_per_token_ms": 1.9441220282317977,
+            "prompt_per_second": 514.3710042262686,
+            "predicted_n": 512,
+            "predicted_ms": 13091.89,
+            "predicted_per_token_ms": 25.620136986301368,
+            "predicted_per_second": 39.031797547947626
+          },
+          "head": "diff\ndiff --git a/src/_pytest/_code/code.py b/src/_pytest/_code/code.py\nindex 11"
+        },
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 91.08385462500155,
+          "prefill_tps": 531.9932956229911,
+          "decode_tps": 39.34146317113414,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 48456,
+            "prompt_ms": 90939.228,
+            "prompt_per_token_ms": 1.876738236750867,
+            "prompt_per_second": 532.8393594896143,
+            "predicted_n": 512,
+            "predicted_ms": 12988.907,
+            "predicted_per_token_ms": 25.41860469667319,
+            "predicted_per_second": 39.34126250961686
+          },
+          "head": "diff\ndiff --git a/src/_pytest/_code/code.py b/src/_pytest/_code/code.py\nindex 11"
+        },
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 91.35945212491788,
+          "prefill_tps": 530.3884696434584,
+          "decode_tps": 39.03548560625151,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 48456,
+            "prompt_ms": 90912.617,
+            "prompt_per_token_ms": 1.8761890581145781,
+            "prompt_per_second": 532.9953267102629,
+            "predicted_n": 512,
+            "predicted_ms": 13090.981,
+            "predicted_per_token_ms": 25.618358121330722,
+            "predicted_per_second": 39.03450780350227
+          },
+          "head": "Answer:\nThe issue is caused by Python 3.8+ changing how decorated functions are "
+        }
+      ]
+    }
+  }
+}

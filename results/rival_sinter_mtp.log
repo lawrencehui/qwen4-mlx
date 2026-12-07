@@ -1,0 +1,11 @@
+# 09:24:55 load averages: 2.29 3.12 3.68; rustc: 0
+# server: /Users/work/.cache/rivals/sinter/target/release/sinter serve --model /Users/work/.cache/huggingface/hub/models--mlx-community--Qwen4-35B-A3B-4bit-text/snapshots/a273992c21ffb7ce7fdfd67c360a6497d5bb364f/ --mtp mlx-community/Qwen4-35B-A3B-oQ4e-mtp --host 127.0.0.1 --port 18089 --max-batch 1 --no-disk-prefix-cache --idle-unload-secs 0
+rival_sinter_mtp (1-minute load 2.8)
+Traceback (most recent call last):
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 120, in <module>
+    main()
+  File "/Users/work/Dev/research/llm-research/experiments/qwen4-mlx/bench_http.py", line 105, in main
+    r = {"prompt_tokens_engine": ptok, "completion_tokens": ntok, "ttft_s": first - t0,
+                                                                            ~~~~~~^~~~
+TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
+exit 1

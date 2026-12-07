@@ -1,0 +1,233 @@
+{
+  "kind": "openai",
+  "url": "http://127.0.0.1:18080",
+  "model": null,
+  "gen": 128,
+  "load_at_start": 3.24169921875,
+  "ctx": {
+    "512": {
+      "prefill_tps": 623.2074160492389,
+      "decode_tps": 51.96046953483682,
+      "ttft_s": 0.8215563339181244,
+      "runs": [
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.8215563339181244,
+          "prefill_tps": 623.2074160492389,
+          "decode_tps": 52.15445644727017,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 813.578,
+            "prompt_per_token_ms": 1.58901953125,
+            "prompt_per_second": 629.3188852205935,
+            "predicted_n": 128,
+            "predicted_ms": 2435.379,
+            "predicted_per_token_ms": 19.176212598425195,
+            "predicted_per_second": 52.14794083384968,
+            "draft_n": 72,
+            "draft_n_accepted": 54
+          },
+          "head": " combine, rope, the router's logits->weights chain).\n\nStage F is exact: the fuse"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.8290498750284314,
+          "prefill_tps": 617.5744251604181,
+          "decode_tps": 50.56108202115236,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 820.683,
+            "prompt_per_token_ms": 1.602896484375,
+            "prompt_per_second": 623.8706053372617,
+            "predicted_n": 128,
+            "predicted_ms": 2511.974,
+            "predicted_per_token_ms": 19.779322834645672,
+            "predicted_per_second": 50.557848130593705,
+            "draft_n": 74,
+            "draft_n_accepted": 52
+          },
+          "head": ", the router itself).\n\nStage F is exact: the fused weight is the concatenation o"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.8283458328805864,
+          "prefill_tps": 618.0993247947074,
+          "decode_tps": 51.96046953483682,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 820.305,
+            "prompt_per_token_ms": 1.602158203125,
+            "prompt_per_second": 624.1580875406099,
+            "predicted_n": 128,
+            "predicted_ms": 2444.205,
+            "predicted_per_token_ms": 19.24570866141732,
+            "predicted_per_second": 51.95963513698729,
+            "draft_n": 73,
+            "draft_n_accepted": 54
+          },
+          "head": " combine, rope, attention softmax, ...).\n\nStage F is exact: the fused weight is "
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.8194251251406968,
+          "prefill_tps": 624.8282903359702,
+          "decode_tps": 51.398847978204586,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 811.382,
+            "prompt_per_token_ms": 1.58473046875,
+            "prompt_per_second": 631.0221326083152,
+            "predicted_n": 128,
+            "predicted_ms": 2471.021,
+            "predicted_per_token_ms": 19.456858267716537,
+            "predicted_per_second": 51.39575908096288,
+            "draft_n": 74,
+            "draft_n_accepted": 53
+          },
+          "head": " gate/up/silu/down, attention qk norm + rope + softmax + out).\n\nStage F is exact"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.82105354196392,
+          "prefill_tps": 623.5890521528243,
+          "decode_tps": 54.48333886750989,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 813.232,
+            "prompt_per_token_ms": 1.58834375,
+            "prompt_per_second": 629.5866370236292,
+            "predicted_n": 128,
+            "predicted_ms": 2331.041,
+            "predicted_per_token_ms": 18.354653543307087,
+            "predicted_per_second": 54.48209619650619,
+            "draft_n": 69,
+            "draft_n_accepted": 57
+          },
+          "head": " combine, rope, the router's softmax) -- the fork's\n    \"compile the elementwise"
+        }
+      ]
+    },
+    "4096": {
+      "prefill_tps": 562.8745998225849,
+      "decode_tps": 57.0336858636176,
+      "ttft_s": 7.276931667001918,
+      "runs": [
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 7.195979833835736,
+          "prefill_tps": 569.2067091045019,
+          "decode_tps": 56.952299719361456,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 7177.275,
+            "prompt_per_token_ms": 1.752264404296875,
+            "prompt_per_second": 570.690129610472,
+            "predicted_n": 128,
+            "predicted_ms": 2230.27,
+            "predicted_per_token_ms": 17.561181102362205,
+            "predicted_per_second": 56.94377810758339,
+            "draft_n": 64,
+            "draft_n_accepted": 62
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 7.3071871669963,
+          "prefill_tps": 560.5440104914825,
+          "decode_tps": 57.0336858636176,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 7288.741,
+            "prompt_per_token_ms": 1.779477783203125,
+            "prompt_per_second": 561.9626215281899,
+            "predicted_n": 128,
+            "predicted_ms": 2227.001,
+            "predicted_per_token_ms": 17.53544094488189,
+            "predicted_per_second": 57.02736550185652,
+            "draft_n": 65,
+            "draft_n_accepted": 62
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 7.276931667001918,
+          "prefill_tps": 562.8745998225849,
+          "decode_tps": 58.348976669627596,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 7257.874,
+            "prompt_per_token_ms": 1.77194189453125,
+            "prompt_per_second": 564.3525914062437,
+            "predicted_n": 128,
+            "predicted_ms": 2177.024,
+            "predicted_per_token_ms": 17.14192125984252,
+            "predicted_per_second": 58.33651810912512,
+            "draft_n": 63,
+            "draft_n_accepted": 63
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] > 0:\n            sites.set"
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 7.29979308298789,
+          "prefill_tps": 561.1117950104224,
+          "decode_tps": 56.35371911470209,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 7281.522,
+            "prompt_per_token_ms": 1.77771533203125,
+            "prompt_per_second": 562.5197589185337,
+            "predicted_n": 128,
+            "predicted_ms": 2253.985,
+            "predicted_per_token_ms": 17.747913385826774,
+            "predicted_per_second": 56.34465180557989,
+            "draft_n": 65,
+            "draft_n_accepted": 61
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 7.252562791109085,
+          "prefill_tps": 564.7658790381361,
+          "decode_tps": 57.90728980281704,
+          "engine_timings": {
+            "cache_n": 0,
+            "prompt_n": 4096,
+            "prompt_ms": 7233.68,
+            "prompt_per_token_ms": 1.76603515625,
+            "prompt_per_second": 566.2401433295363,
+            "predicted_n": 128,
+            "predicted_ms": 2193.702,
+            "predicted_per_token_ms": 17.27324409448819,
+            "predicted_per_second": 57.893004610471245,
+            "draft_n": 64,
+            "draft_n_accepted": 63
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        }
+      ]
+    }
+  }
+}

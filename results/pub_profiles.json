@@ -1,0 +1,315 @@
+{
+  "patch": {
+    "F": 200,
+    "R": true,
+    "C": true,
+    "A": true,
+    "B": true,
+    "G": true,
+    "I": true,
+    "M": true,
+    "P": true,
+    "E": true,
+    "X": true,
+    "S": false,
+    "D": false,
+    "F_exact": true,
+    "F_member_by_member": 0,
+    "Y": true,
+    "Q": true,
+    "H": true,
+    "K": true,
+    "T": true,
+    "U": false,
+    "Z": true
+  },
+  "wired": true,
+  "gen": 128,
+  "mlx": "0.32.5",
+  "ctx": {
+    "512": {
+      "stock": {
+        "prefill_tps": 565.090382700896,
+        "decode_tps": 38.68685050472323,
+        "ttft_s": 0.9060497500468045,
+        "peak_mem_gb": 34.75767589,
+        "runs": [
+          {
+            "prefill_tps": 543.3715568560123,
+            "decode_tps": 39.03842868792621,
+            "ttft_s": 0.9422649999614805,
+            "peak_mem_gb": 34.757641078
+          },
+          {
+            "prefill_tps": 533.2509616711403,
+            "decode_tps": 38.97197704713043,
+            "ttft_s": 0.960148291895166,
+            "peak_mem_gb": 34.75767589
+          },
+          {
+            "prefill_tps": 567.6898804596979,
+            "decode_tps": 38.68685050472323,
+            "ttft_s": 0.9019008751492947,
+            "peak_mem_gb": 34.75767589
+          },
+          {
+            "prefill_tps": 565.090382700896,
+            "decode_tps": 38.64621204364067,
+            "ttft_s": 0.9060497500468045,
+            "peak_mem_gb": 34.75767589
+          },
+          {
+            "prefill_tps": 566.0850646016291,
+            "decode_tps": 38.5978651740152,
+            "ttft_s": 0.9044577078893781,
+            "peak_mem_gb": 34.75767589
+          }
+        ]
+      },
+      "exact": {
+        "prefill_tps": 650.9681006408301,
+        "decode_tps": 48.66948438464667,
+        "ttft_s": 0.7865208748262376,
+        "peak_mem_gb": 35.098576844,
+        "identical_to_stock": 5,
+        "first_diffs": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "runs": [
+          {
+            "prefill_tps": 631.6733279520639,
+            "decode_tps": 48.753731921802874,
+            "ttft_s": 0.8105455420445651,
+            "peak_mem_gb": 35.098576844,
+            "first_diff_vs_stock": null
+          },
+          {
+            "prefill_tps": 651.1997889715675,
+            "decode_tps": 48.510848261225995,
+            "ttft_s": 0.7862410410307348,
+            "peak_mem_gb": 35.098576192,
+            "first_diff_vs_stock": null
+          },
+          {
+            "prefill_tps": 651.6261988798867,
+            "decode_tps": 48.564604457779616,
+            "ttft_s": 0.7857265421189368,
+            "peak_mem_gb": 35.098576844,
+            "first_diff_vs_stock": null
+          },
+          {
+            "prefill_tps": 625.5067482437436,
+            "decode_tps": 48.66948438464667,
+            "ttft_s": 0.8185363330412656,
+            "peak_mem_gb": 35.098576192,
+            "first_diff_vs_stock": null
+          },
+          {
+            "prefill_tps": 650.9681006408301,
+            "decode_tps": 48.8429634040397,
+            "ttft_s": 0.7865208748262376,
+            "peak_mem_gb": 35.098576844,
+            "first_diff_vs_stock": null
+          }
+        ]
+      },
+      "fast": {
+        "prefill_tps": 769.3863862473023,
+        "decode_tps": 55.03652949957938,
+        "ttft_s": 0.665465374942869,
+        "peak_mem_gb": 35.044585458,
+        "identical_to_stock": 0,
+        "first_diffs": [
+          33,
+          0,
+          0,
+          1,
+          30
+        ],
+        "runs": [
+          {
+            "prefill_tps": 753.622068402902,
+            "decode_tps": 54.94370792742347,
+            "ttft_s": 0.6793856250587851,
+            "peak_mem_gb": 35.044585458,
+            "first_diff_vs_stock": 33
+          },
+          {
+            "prefill_tps": 753.9734547625496,
+            "decode_tps": 55.16980037139824,
+            "ttft_s": 0.679069000063464,
+            "peak_mem_gb": 35.044601594,
+            "first_diff_vs_stock": 0
+          },
+          {
+            "prefill_tps": 769.3863862473023,
+            "decode_tps": 55.164509309011216,
+            "ttft_s": 0.665465374942869,
+            "peak_mem_gb": 35.044585458,
+            "first_diff_vs_stock": 0
+          },
+          {
+            "prefill_tps": 772.6175491341654,
+            "decode_tps": 54.9776885812669,
+            "ttft_s": 0.6626823330298066,
+            "peak_mem_gb": 35.04458521,
+            "first_diff_vs_stock": 1
+          },
+          {
+            "prefill_tps": 770.7895833996463,
+            "decode_tps": 55.03652949957938,
+            "ttft_s": 0.6642539170570672,
+            "peak_mem_gb": 35.044585458,
+            "first_diff_vs_stock": 30
+          }
+        ]
+      }
+    },
+    "4096": {
+      "stock": {
+        "prefill_tps": 658.7043914144718,
+        "decode_tps": 35.166546888826225,
+        "ttft_s": 6.218267334159464,
+        "peak_mem_gb": 35.973034834,
+        "runs": [
+          {
+            "prefill_tps": 658.8890978261352,
+            "decode_tps": 35.0195382745542,
+            "ttft_s": 6.216524166986346,
+            "peak_mem_gb": 35.973034834
+          },
+          {
+            "prefill_tps": 657.7113575627159,
+            "decode_tps": 35.217482514128044,
+            "ttft_s": 6.227655875030905,
+            "peak_mem_gb": 35.97304301
+          },
+          {
+            "prefill_tps": 658.7568180855741,
+            "decode_tps": 35.10056016899992,
+            "ttft_s": 6.217772457981482,
+            "peak_mem_gb": 35.973026626
+          },
+          {
+            "prefill_tps": 658.7043914144718,
+            "decode_tps": 35.166546888826225,
+            "ttft_s": 6.218267334159464,
+            "peak_mem_gb": 35.97301845
+          },
+          {
+            "prefill_tps": 658.2627412091173,
+            "decode_tps": 35.243486353444204,
+            "ttft_s": 6.222439375007525,
+            "peak_mem_gb": 35.973034834
+          }
+        ]
+      },
+      "exact": {
+        "prefill_tps": 837.7332780343534,
+        "decode_tps": 44.788102022592085,
+        "ttft_s": 4.889384374953806,
+        "peak_mem_gb": 36.439359296,
+        "identical_to_stock": 5,
+        "first_diffs": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "runs": [
+          {
+            "prefill_tps": 836.9710577654499,
+            "decode_tps": 45.26954225228463,
+            "ttft_s": 4.893837083131075,
+            "peak_mem_gb": 36.439359296,
+            "first_diff_vs_stock": null
+          },
+          {
+            "prefill_tps": 838.018079968365,
+            "decode_tps": 44.880753043042105,
+            "ttft_s": 4.887722708983347,
+            "peak_mem_gb": 36.439359296,
+            "first_diff_vs_stock": null
+          },
+          {
+            "prefill_tps": 838.1943573640098,
+            "decode_tps": 44.786388322727205,
+            "ttft_s": 4.886694791028276,
+            "peak_mem_gb": 36.439359296,
+            "first_diff_vs_stock": null
+          },
+          {
+            "prefill_tps": 837.7332780343534,
+            "decode_tps": 44.360407403511296,
+            "ttft_s": 4.889384374953806,
+            "peak_mem_gb": 36.439359296,
+            "first_diff_vs_stock": null
+          },
+          {
+            "prefill_tps": 837.7084919348131,
+            "decode_tps": 44.788102022592085,
+            "ttft_s": 4.889529041945934,
+            "peak_mem_gb": 36.439359296,
+            "first_diff_vs_stock": null
+          }
+        ]
+      },
+      "fast": {
+        "prefill_tps": 936.3649061505575,
+        "decode_tps": 50.33468020467057,
+        "ttft_s": 4.374363000039011,
+        "peak_mem_gb": 36.323331872,
+        "identical_to_stock": 0,
+        "first_diffs": [
+          15,
+          31,
+          64,
+          15,
+          31
+        ],
+        "runs": [
+          {
+            "prefill_tps": 936.6796586014243,
+            "decode_tps": 50.33468020467057,
+            "ttft_s": 4.372893082909286,
+            "peak_mem_gb": 36.323331872,
+            "first_diff_vs_stock": 15
+          },
+          {
+            "prefill_tps": 935.958685672521,
+            "decode_tps": 50.3735209660623,
+            "ttft_s": 4.376261540921405,
+            "peak_mem_gb": 36.323331872,
+            "first_diff_vs_stock": 31
+          },
+          {
+            "prefill_tps": 936.3766617040849,
+            "decode_tps": 50.22896944997858,
+            "ttft_s": 4.3743080829735845,
+            "peak_mem_gb": 36.323331872,
+            "first_diff_vs_stock": 64
+          },
+          {
+            "prefill_tps": 935.3669291319418,
+            "decode_tps": 50.43177660220017,
+            "ttft_s": 4.3790301671251655,
+            "peak_mem_gb": 36.323331872,
+            "first_diff_vs_stock": 15
+          },
+          {
+            "prefill_tps": 936.3649061505575,
+            "decode_tps": 50.017347709873825,
+            "ttft_s": 4.374363000039011,
+            "peak_mem_gb": 36.323331872,
+            "first_diff_vs_stock": 31
+          }
+        ]
+      }
+    }
+  }
+}

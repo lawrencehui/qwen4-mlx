@@ -1,0 +1,173 @@
+{
+  "kind": "ollama",
+  "url": "http://127.0.0.1:11500",
+  "model": "qwen4:35b-a3b",
+  "gen": 128,
+  "load_at_start": 2.6162109375,
+  "ctx": {
+    "512": {
+      "prefill_tps": 531.0036928704387,
+      "decode_tps": 45.57200128654641,
+      "ttft_s": 0.9642117500770837,
+      "runs": [
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9642117500770837,
+          "prefill_tps": 531.0036928704387,
+          "decode_tps": 42.646715014933555,
+          "engine_timings": {
+            "prompt_eval_count": 512,
+            "prompt_eval_duration": 904033917,
+            "eval_count": 128,
+            "eval_duration": 3033345500,
+            "load_duration": 2763750
+          },
+          "head": " gate/up/activation, rope, cache writes).\n\nStage F is exact: the fused weight is"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9676119580399245,
+          "prefill_tps": 529.1377351693234,
+          "decode_tps": 47.75964039703118,
+          "engine_timings": {
+            "prompt_eval_count": 512,
+            "prompt_eval_duration": 900529583,
+            "eval_count": 128,
+            "eval_duration": 2723651125,
+            "load_duration": 793542
+          },
+          "head": ", rope, cache writes).\n\nStage R is exact: the top-8 set and the renormalized wei"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9539504579734057,
+          "prefill_tps": 536.7155031171163,
+          "decode_tps": 45.57200128654641,
+          "engine_timings": {
+            "prompt_eval_count": 512,
+            "prompt_eval_duration": 896313750,
+            "eval_count": 128,
+            "eval_duration": 2842018167,
+            "load_duration": 601625
+          },
+          "head": " gate/up, rope, cache writes).\n\nStage R is the fork's route kernel; stage C is t"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9643946657888591,
+          "prefill_tps": 530.9029779641018,
+          "decode_tps": 42.80730292524897,
+          "engine_timings": {
+            "prompt_eval_count": 512,
+            "prompt_eval_duration": 896809875,
+            "eval_count": 128,
+            "eval_duration": 3032372375,
+            "load_duration": 420541
+          },
+          "head": " gate/up/silu, router softmax, rope, cache writes).\n\nStage R is exact: the top-8"
+        },
+        {
+          "prompt_tokens_engine": 512,
+          "completion_tokens": 128,
+          "ttft_s": 0.9562978749163449,
+          "prefill_tps": 535.3980317532221,
+          "decode_tps": 45.6975823713725,
+          "engine_timings": {
+            "prompt_eval_count": 512,
+            "prompt_eval_duration": 896733959,
+            "eval_count": 128,
+            "eval_duration": 2834455750,
+            "load_duration": 2649792
+          },
+          "head": " gate/up, rope, cache writes).\n\nStage R is exact: the top-8 set and the softmax "
+        }
+      ]
+    },
+    "4096": {
+      "prefill_tps": 486.9381361047665,
+      "decode_tps": 47.463013928808095,
+      "ttft_s": 8.411746167112142,
+      "runs": [
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 8.415858333930373,
+          "prefill_tps": 486.70020780721563,
+          "decode_tps": 46.998434507891986,
+          "engine_timings": {
+            "prompt_eval_count": 4096,
+            "prompt_eval_duration": 8336341125,
+            "eval_count": 128,
+            "eval_duration": 2777223708,
+            "load_duration": 841250
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        sites[(w.shape, s.shape, None if b is No"
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 8.42594866687432,
+          "prefill_tps": 486.11736932399896,
+          "decode_tps": 50.241978263050285,
+          "engine_timings": {
+            "prompt_eval_count": 4096,
+            "prompt_eval_duration": 8336757001,
+            "eval_count": 128,
+            "eval_duration": 2610692250,
+            "load_duration": 2547958
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        if w.shape[0] == 0:\n            return\n "
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 8.411746167112142,
+          "prefill_tps": 486.9381361047665,
+          "decode_tps": 46.81299424326898,
+          "engine_timings": {
+            "prompt_eval_count": 4096,
+            "prompt_eval_duration": 8339546375,
+            "eval_count": 128,
+            "eval_duration": 2777895375,
+            "load_duration": 2181917
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        sites[(w.shape, s.shape, None if b is No"
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 8.40894570806995,
+          "prefill_tps": 487.1003027251234,
+          "decode_tps": 49.140319289805596,
+          "engine_timings": {
+            "prompt_eval_count": 4096,
+            "prompt_eval_duration": 8341677375,
+            "eval_count": 128,
+            "eval_duration": 2647410417,
+            "load_duration": 662375
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        sites[(w.shape, s.shape, None if b is No"
+        },
+        {
+          "prompt_tokens_engine": 4096,
+          "completion_tokens": 128,
+          "ttft_s": 8.402136582881212,
+          "prefill_tps": 487.4950507642692,
+          "decode_tps": 47.463013928808095,
+          "engine_timings": {
+            "prompt_eval_count": 4096,
+            "prompt_eval_duration": 8333974666,
+            "eval_count": 128,
+            "eval_duration": 2738665542,
+            "load_duration": 1644417
+          },
+          "head": "    def add(w, s, b, gs, bits):\n        sites[(w.shape, s.shape, None if b is No"
+        }
+      ]
+    }
+  }
+}

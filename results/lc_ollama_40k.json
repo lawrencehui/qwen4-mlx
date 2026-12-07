@@ -1,0 +1,61 @@
+{
+  "kind": "ollama",
+  "url": "http://127.0.0.1:11500",
+  "model": "qwen4:35b-a3b",
+  "gen": 512,
+  "load_at_start": 2.0107421875,
+  "ctx": {
+    "0": {
+      "prefill_tps": 473.8989067859876,
+      "decode_tps": 43.917829809889035,
+      "ttft_s": 102.24965558294207,
+      "runs": [
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 102.1204814161174,
+          "prefill_tps": 474.4983506545859,
+          "decode_tps": 43.917829809889035,
+          "engine_timings": {
+            "prompt_eval_count": 48456,
+            "prompt_eval_duration": 101996766084,
+            "eval_count": 512,
+            "eval_duration": 11699729208,
+            "load_duration": 27513291
+          },
+          "head": "diff\ndiff --git a/src/_pytest/_code/code.py b/src/_pytest/_code/code.py\nindex 11"
+        },
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 102.24965558294207,
+          "prefill_tps": 473.8989067859876,
+          "decode_tps": 43.75978022893008,
+          "engine_timings": {
+            "prompt_eval_count": 48456,
+            "prompt_eval_duration": 102137529458,
+            "eval_count": 512,
+            "eval_duration": 11746819292,
+            "load_duration": 10614917
+          },
+          "head": "Answer:\n<patch>\n--- a/src/_pytest/terminal.py\n+++ b/src/_pytest/terminal.py\n@@ -"
+        },
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 102.28117650002241,
+          "prefill_tps": 473.7528610651969,
+          "decode_tps": 48.460394039947396,
+          "engine_timings": {
+            "prompt_eval_count": 48456,
+            "prompt_eval_duration": 102174443166,
+            "eval_count": 512,
+            "eval_duration": 10610358334,
+            "load_duration": 12512792
+          },
+          "head": "I will not be able to run the tests, so you need to be careful to get the patch "
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+0.00.123.569 I srv  llama_server: initializing ...
+0.00.123.577 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.124.123 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.125.825 I srv    load_model: loading model '/Users/work/.cache/gguf-qwen4/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
+0.02.006.926 I cmn          init: llama threadpool init, n_threads = 8
+0.02.072.877 I common_speculative_init_result: creating MTP draft context against the target model '/Users/work/.cache/gguf-qwen4/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
+0.02.096.490 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 65536, kv_unified = 'false'
+0.02.124.893 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.02.124.908 I srv  server_run_i: model loaded
+0.02.124.953 I srv  server_on_li: listening on http://127.0.0.1:18080
+0.07.631.804 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.07.631.843 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.14.728.288 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   4096, progress = 0.13, t =   6.04 s / 678.31 tokens per second
+0.18.532.097 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   6144, progress = 0.19, t =   9.83 s / 625.26 tokens per second
+0.22.366.690 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   8192, progress = 0.26, t =  13.65 s / 600.25 tokens per second
+0.26.225.253 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  10240, progress = 0.32, t =  17.50 s / 585.28 tokens per second
+0.30.114.933 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  12288, progress = 0.39, t =  21.38 s / 574.68 tokens per second
+0.34.033.907 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  14336, progress = 0.45, t =  25.29 s / 566.83 tokens per second
+0.37.966.794 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  16384, progress = 0.52, t =  29.22 s / 560.72 tokens per second
+0.38.878.568 W srv          stop: cancel task, id_task = 0
+0.41.939.260 I slot      release: id  0 | task 0 | stop processing: n_tokens = 18432, truncated = 0
+0.41.939.272 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.380 (> 0.100 thold), f_keep = 1.000
+0.41.939.326 I slot launch_slot_: id  0 | task 11 | processing task, is_child = 0
+0.49.062.217 I slot print_timing: id  0 | task 11 | prompt processing, n_tokens =   4096, progress = 0.08, t =   6.06 s / 675.93 tokens per second
+0.52.890.356 I slot print_timing: id  0 | task 11 | prompt processing, n_tokens =   6144, progress = 0.13, t =   9.87 s / 622.26 tokens per second
+0.56.721.779 I slot print_timing: id  0 | task 11 | prompt processing, n_tokens =   8192, progress = 0.17, t =  13.70 s / 598.03 tokens per second
+1.00.574.861 I slot print_timing: id  0 | task 11 | prompt processing, n_tokens =  10240, progress = 0.21, t =  17.54 s / 583.70 tokens per second
+1.04.457.054 I slot print_timing: id  0 | task 11 | prompt processing, n_tokens =  12288, progress = 0.25, t =  21.43 s / 573.51 tokens per second
+1.08.360.775 I slot print_timing: id  0 | task 11 | prompt processing, n_tokens =  14336, progress = 0.30, t =  25.32 s / 566.21 tokens per second
+1.12.285.845 I slot print_timing: id  0 | task 11 | prompt processing, n_tokens =  16384, progress = 0.34, t =  29.24 s / 560.41 tokens per second
+1.12.417.207 W srv          stop: cancel task, id_task = 11
+1.16.243.761 I srv    operator(): operator(): cleaning up before exit...

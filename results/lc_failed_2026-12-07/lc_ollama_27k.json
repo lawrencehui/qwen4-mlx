@@ -1,0 +1,61 @@
+{
+  "kind": "ollama",
+  "url": "http://127.0.0.1:11500",
+  "model": "qwen4:35b-a3b",
+  "gen": 512,
+  "load_at_start": 2.82568359375,
+  "ctx": {
+    "0": {
+      "prefill_tps": 478.72932166136206,
+      "decode_tps": 49.80534916972964,
+      "ttft_s": 66.00389524991624,
+      "runs": [
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 65.03271541697904,
+          "prefill_tps": 485.87852740576545,
+          "decode_tps": 49.80534916972964,
+          "engine_timings": {
+            "prompt_eval_count": 31598,
+            "prompt_eval_duration": 64891593042,
+            "eval_count": 512,
+            "eval_duration": 10372709958,
+            "load_duration": 9127334
+          },
+          "head": "diff --git a/src/_pytest/config/__init__.py b/src/_pytest/config/__init__.py\nind"
+        },
+        {
+          "prompt_tokens_engine": 31597,
+          "completion_tokens": 512,
+          "ttft_s": 66.3220097089652,
+          "prefill_tps": 476.41801173779595,
+          "decode_tps": 51.11225757313669,
+          "engine_timings": {
+            "prompt_eval_count": 31597,
+            "prompt_eval_duration": 66213330875,
+            "eval_count": 512,
+            "eval_duration": 10077509333,
+            "load_duration": 9920917
+          },
+          "head": "diff --git a/src/_pytest/config/__init__.py b/src/_pytest/config/__init__.py\nind"
+        },
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 66.00389524991624,
+          "prefill_tps": 478.72932166136206,
+          "decode_tps": 44.233921180594805,
+          "engine_timings": {
+            "prompt_eval_count": 31598,
+            "prompt_eval_duration": 65867945750,
+            "eval_count": 512,
+            "eval_duration": 11663014541,
+            "load_duration": 6298250
+          },
+          "head": "Answer:Based on the issue description, the problem occurs in Python 3.9+ where t"
+        }
+      ]
+    }
+  }
+}

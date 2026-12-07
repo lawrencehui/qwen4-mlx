@@ -39,4 +39,7 @@ class Tok:
 def load(model_dir):
     from mlx_lm.utils import load_model
     model, _ = load_model(pathlib.Path(model_dir))
-    return model, Tok(model_dir)
+    tok_dir = pathlib.Path(model_dir)
+    if not (tok_dir / "tiktoken.model").exists():  # e.g. mlx-community 4bit-text ships tokenizer.json only: same vocab
+        tok_dir = next((pathlib.Path.home() / ".cache/huggingface/hub/models--mlx-community--Qwen4-35B-A3B-oQ4e-mtp/snapshots").iterdir())
+    return model, Tok(tok_dir)

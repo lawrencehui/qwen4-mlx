@@ -1,0 +1,4190 @@
+# 10:35:09 load averages: 2.50 2.40 2.91; rustc: 0
+Benchmarking model: qwen4-35b-a3b.litertlm (/Users/work/.cache/litert-qwen4/qwen4-35b-a3b.litertlm)
+Backend                    : gpu
+Number of tokens in prefill: 0
+Number of tokens in decode : 512
+Prompt                     : [run 731845992] You will be provided with a partial code base and an issue statement explaining a problem to resolve.
+<issue>
+Error message prints extra code line when using assert in python3.9
+<!--
+Thanks for submitting an issue!
+
+Quick check-list while reporting bugs:
+-->
+
+- [x] a detailed description of the bug or problem you are having
+- [x] output of `pip list` from the virtual environment you are using
+- [x] pytest and operating system versions
+- [ ] minimal example if possible
+### Description
+I have a test like this:
+```
+from pytest import fixture
+
+
+def t(foo):
+    return foo
+
+
+@fixture
+def foo():
+    return 1
+
+
+def test_right_statement(foo):
+    assert foo == (3 + 2) * (6 + 9)
+
+    @t
+    def inner():
+        return 2
+
+    assert 2 == inner
+
+
+@t
+def outer():
+    return 2
+```
+The test "test_right_statement" fails at the first assertion,but print extra code (the "t" decorator) in error details, like this:
+
+```
+ ============================= test session starts =============================
+platform win32 -- Python 3.9.6, pytest-6.2.5, py-1.10.0, pluggy-0.13.1 -- 
+cachedir: .pytest_cache
+rootdir: 
+plugins: allure-pytest-2.9.45
+collecting ... collected 1 item
+
+test_statement.py::test_right_statement FAILED                           [100%]
+
+================================== FAILURES ===================================
+____________________________ test_right_statement _____________________________
+
+foo = 1
+
+    def test_right_statement(foo):
+>       assert foo == (3 + 2) * (6 + 9)
+    
+        @t
+E       assert 1 == 75
+E         +1
+E         -75
+
+test_statement.py:14: AssertionError
+=========================== short test summary info ===========================
+FAILED test_statement.py::test_right_statement - assert 1 == 75
+============================== 1 failed in 0.12s ==============================
+```
+And the same thing **did not** happen when using python3.7.10：
+```
+============================= test session starts =============================
+platform win32 -- Python 3.7.10, pytest-6.2.5, py-1.11.0, pluggy-1.0.0 -- 
+cachedir: .pytest_cache
+rootdir: 
+collecting ... collected 1 item
+
+test_statement.py::test_right_statement FAILED                           [100%]
+
+================================== FAILURES ===================================
+____________________________ test_right_statement _____________________________
+
+foo = 1
+
+    def test_right_statement(foo):
+>       assert foo == (3 + 2) * (6 + 9)
+E       assert 1 == 75
+E         +1
+E         -75
+
+test_statement.py:14: AssertionError
+=========================== short test summary info ===========================
+FAILED test_statement.py::test_right_statement - assert 1 == 75
+============================== 1 failed in 0.03s ==============================
+```
+Is there some problems when calculate the statement lineno?
+
+### pip list 
+```
+$ pip list
+Package            Version
+------------------ -------
+atomicwrites       1.4.0
+attrs              21.2.0
+colorama           0.4.4
+importlib-metadata 4.8.2
+iniconfig          1.1.1
+packaging          21.3
+pip                21.3.1
+pluggy             1.0.0
+py                 1.11.0
+pyparsing          3.0.6
+pytest             6.2.5
+setuptools         59.4.0
+toml               0.10.2
+typing_extensions  4.0.0
+zipp               3.6.0
+
+```
+### pytest and operating system versions
+pytest 6.2.5
+Windows 10 
+Seems to happen in python 3.9,not 3.7
+
+
+</issue>
+<code>
+[start of README.rst]
+1 .. image:: https://github.com/pytest-dev/pytest/raw/main/doc/en/img/pytest_logo_curves.svg
+2    :target: https://docs.pytest.org/en/stable/
+3    :align: center
+4    :height: 200
+5    :alt: pytest
+6 
+7 
+8 ------
+9 
+10 .. image:: https://img.shields.io/pypi/v/pytest.svg
+11     :target: https://pypi.org/project/pytest/
+12 
+13 .. image:: https://img.shields.io/conda/vn/conda-forge/pytest.svg
+14     :target: https://anaconda.org/conda-forge/pytest
+15 
+16 .. image:: https://img.shields.io/pypi/pyversions/pytest.svg
+17     :target: https://pypi.org/project/pytest/
+18 
+19 .. image:: https://codecov.io/gh/pytest-dev/pytest/branch/main/graph/badge.svg
+20     :target: https://codecov.io/gh/pytest-dev/pytest
+21     :alt: Code coverage Status
+22 
+23 .. image:: https://github.com/pytest-dev/pytest/workflows/main/badge.svg
+24     :target: https://github.com/pytest-dev/pytest/actions?query=workflow%3Amain
+25 
+26 .. image:: https://results.pre-commit.ci/badge/github/pytest-dev/pytest/main.svg
+27    :target: https://results.pre-commit.ci/latest/github/pytest-dev/pytest/main
+28    :alt: pre-commit.ci status
+29 
+30 .. image:: https://img.shields.io/badge/code%20style-black-000000.svg
+31     :target: https://github.com/psf/black
+32 
+33 .. image:: https://www.codetriage.com/pytest-dev/pytest/badges/users.svg
+34     :target: https://www.codetriage.com/pytest-dev/pytest
+35 
+36 .. image:: https://readthedocs.org/projects/pytest/badge/?version=latest
+37     :target: https://pytest.readthedocs.io/en/latest/?badge=latest
+38     :alt: Documentation Status
+39 
+40 .. image:: https://img.shields.io/badge/Discord-pytest--dev-blue
+41     :target: https://discord.com/invite/pytest-dev
+42     :alt: Discord
+43 
+44 .. image:: https://img.shields.io/badge/Libera%20chat-%23pytest-orange
+45     :target: https://web.libera.chat/#pytest
+46     :alt: Libera chat
+47 
+48 
+49 The ``pytest`` framework makes it easy to write small tests, yet
+50 scales to support complex functional testing for applications and libraries.
+51 
+52 An example of a simple test:
+53 
+54 .. code-block:: python
+55 
+56     # content of test_sample.py
+57     def inc(x):
+58         return x + 1
+59 
+60 
+61     def test_answer():
+62         assert inc(3) == 5
+63 
+64 
+65 To execute it::
+66 
+67     $ pytest
+68     ============================= test session starts =============================
+69     collected 1 items
+70 
+71     test_sample.py F
+72 
+73     ================================== FAILURES ===================================
+74     _________________________________ test_answer _________________________________
+75 
+76         def test_answer():
+77     >       assert inc(3) == 5
+78     E       assert 4 == 5
+79     E        +  where 4 = inc(3)
+80 
+81     test_sample.py:5: AssertionError
+82     ========================== 1 failed in 0.04 seconds ===========================
+83 
+84 
+85 Due to ``pytest``'s detailed assertion introspection, only plain ``assert`` statements are used. See `getting-started <https://docs.pytest.org/en/stable/getting-started.html#our-first-test-run>`_ for more examples.
+86 
+87 
+88 Features
+89 --------
+90 
+91 - Detailed info on failing `assert statements <https://docs.pytest.org/en/stable/assert.html>`_ (no need to remember ``self.assert*`` names)
+92 
+93 - `Auto-discovery
+94   <https://docs.pytest.org/en/stable/explanation/goodpractices.html#python-test-discovery>`_
+95   of test modules and functions
+96 
+97 - `Modular fixtures <https://docs.pytest.org/en/stable/explanation/fixtures.html>`_ for
+98   managing small or parametrized long-lived test resources
+99 
+100 - Can run `unittest <https://docs.pytest.org/en/stable/how-to/unittest.html>`_ (or trial),
+101   `nose <https://docs.pytest.org/en/stable/how-to/nose.html>`_ test suites out of the box
+102 
+103 - Python 3.6+ and PyPy3
+104 
+105 - Rich plugin architecture, with over 850+ `external plugins <https://docs.pytest.org/en/latest/reference/plugin_list.html>`_ and thriving community
+106 
+107 
+108 Documentation
+109 -------------
+110 
+111 For full documentation, including installation, tutorials and PDF documents, please see https://docs.pytest.org/en/stable/.
+112 
+113 
+114 Bugs/Requests
+115 -------------
+116 
+117 Please use the `GitHub issue tracker <https://github.com/pytest-dev/pytest/issues>`_ to submit bugs or request features.
+118 
+119 
+120 Changelog
+121 ---------
+122 
+123 Consult the `Changelog <https://docs.pytest.org/en/stable/changelog.html>`__ page for fixes and enhancements of each version.
+124 
+125 
+126 Support pytest
+127 --------------
+128 
+129 `Open Collective`_ is an online funding platform for open and transparent communities.
+130 It provides tools to raise money and share your finances in full transparency.
+131 
+132 It is the platform of choice for individuals and companies that want to make one-time or
+133 monthly donations directly to the project.
+134 
+135 See more details in the `pytest collective`_.
+136 
+137 .. _Open Collective: https://opencollective.com
+138 .. _pytest collective: https://opencollective.com/pytest
+139 
+140 
+141 pytest for enterprise
+142 ---------------------
+143 
+144 Available as part of the Tidelift Subscription.
+145 
+146 The maintainers of pytest and thousands of other packages are working with Tidelift to deliver commercial support and
+147 maintenance for the open source dependencies you use to build your applications.
+148 Save time, reduce risk, and improve code health, while paying the maintainers of the exact dependencies you use.
+149 
+150 `Learn more. <https://tidelift.com/subscription/pkg/pypi-pytest?utm_source=pypi-pytest&utm_medium=referral&utm_campaign=enterprise&utm_term=repo>`_
+151 
+152 Security
+153 ^^^^^^^^
+154 
+155 pytest has never been associated with a security vulnerability, but in any case, to report a
+156 security vulnerability please use the `Tidelift security contact <https://tidelift.com/security>`_.
+157 Tidelift will coordinate the fix and disclosure.
+158 
+159 
+160 License
+161 -------
+162 
+163 Copyright Holger Krekel and others, 2004-2021.
+164 
+165 Distributed under the terms of the `MIT`_ license, pytest is free and open source software.
+166 
+167 .. _`MIT`: https://github.com/pytest-dev/pytest/blob/main/LICENSE
+168 
+[end of README.rst]
+[start of src/_pytest/config/__init__.py]
+1 """Command line options, ini-file and conftest.py processing."""
+2 import argparse
+3 import collections.abc
+4 import contextlib
+5 import copy
+6 import enum
+7 import inspect
+8 import os
+9 import re
+10 import shlex
+11 import sys
+12 import types
+13 import warnings
+14 from functools import lru_cache
+15 from pathlib import Path
+16 from textwrap import dedent
+17 from types import TracebackType
+18 from typing import Any
+19 from typing import Callable
+20 from typing import cast
+21 from typing import Dict
+22 from typing import Generator
+23 from typing import IO
+24 from typing import Iterable
+25 from typing import Iterator
+26 from typing import List
+27 from typing import Optional
+28 from typing import Sequence
+29 from typing import Set
+30 from typing import TextIO
+31 from typing import Tuple
+32 from typing import Type
+33 from typing import TYPE_CHECKING
+34 from typing import Union
+35 
+36 import attr
+37 from pluggy import HookimplMarker
+38 from pluggy import HookspecMarker
+39 from pluggy import PluginManager
+40 
+41 import _pytest._code
+42 import _pytest.deprecated
+43 import _pytest.hookspec
+44 from .exceptions import PrintHelp as PrintHelp
+45 from .exceptions import UsageError as UsageError
+46 from .findpaths import determine_setup
+47 from _pytest._code import ExceptionInfo
+48 from _pytest._code import filter_traceback
+49 from _pytest._io import TerminalWriter
+50 from _pytest.compat import final
+51 from _pytest.compat import importlib_metadata
+52 from _pytest.outcomes import fail
+53 from _pytest.outcomes import Skipped
+54 from _pytest.pathlib import absolutepath
+55 from _pytest.pathlib import bestrelpath
+56 from _pytest.pathlib import import_path
+57 from _pytest.pathlib import ImportMode
+58 from _pytest.pathlib import resolve_package_path
+59 from _pytest.stash import Stash
+60 from _pytest.warning_types import PytestConfigWarning
+61 
+62 if TYPE_CHECKING:
+63 
+64     from _pytest._code.code import _TracebackStyle
+65     from _pytest.terminal import TerminalReporter
+66     from .argparsing import Argument
+67 
+68 
+69 _PluggyPlugin = object
+70 """A type to represent plugin objects.
+71 
+72 Plugins can be any namespace, so we can't narrow it down much, but we use an
+73 alias to make the intent clear.
+74 
+75 Ideally this type would be provided by pluggy itself.
+76 """
+77 
+78 
+79 hookimpl = HookimplMarker("pytest")
+80 hookspec = HookspecMarker("pytest")
+81 
+82 
+83 @final
+84 class ExitCode(enum.IntEnum):
+85     """Encodes the valid exit codes by pytest.
+86 
+87     Currently users and plugins may supply other exit codes as well.
+88 
+89     .. versionadded:: 5.0
+90     """
+91 
+92     #: Tests passed.
+93     OK = 0
+94     #: Tests failed.
+95     TESTS_FAILED = 1
+96     #: pytest was interrupted.
+97     INTERRUPTED = 2
+98     #: An internal error got in the way.
+99     INTERNAL_ERROR = 3
+100     #: pytest was misused.
+101     USAGE_ERROR = 4
+102     #: pytest couldn't find tests.
+103     NO_TESTS_COLLECTED = 5
+104 
+105 
+106 class ConftestImportFailure(Exception):
+107     def __init__(
+108         self,
+109         path: Path,
+110         excinfo: Tuple[Type[Exception], Exception, TracebackType],
+111     ) -> None:
+112         super().__init__(path, excinfo)
+113         self.path = path
+114         self.excinfo = excinfo
+115 
+116     def __str__(self) -> str:
+117         return "{}: {} (from {})".format(
+118             self.excinfo[0].__name__, self.excinfo[1], self.path
+119         )
+120 
+121 
+122 def filter_traceback_for_conftest_import_failure(
+123     entry: _pytest._code.TracebackEntry,
+124 ) -> bool:
+125     """Filter tracebacks entries which point to pytest internals or importlib.
+126 
+127     Make a special case for importlib because we use it to import test modules and conftest files
+128     in _pytest.pathlib.import_path.
+129     """
+130     return filter_traceback(entry) and "importlib" not in str(entry.path).split(os.sep)
+131 
+132 
+133 def main(
+134     args: Optional[Union[List[str], "os.PathLike[str]"]] = None,
+135     plugins: Optional[Sequence[Union[str, _PluggyPlugin]]] = None,
+136 ) -> Union[int, ExitCode]:
+137     """Perform an in-process test run.
+138 
+139     :param args: List of command line arguments.
+140     :param plugins: List of plugin objects to be auto-registered during initialization.
+141 
+142     :returns: An exit code.
+143     """
+144     try:
+145         try:
+146             config = _prepareconfig(args, plugins)
+147         except ConftestImportFailure as e:
+148             exc_info = ExceptionInfo.from_exc_info(e.excinfo)
+149             tw = TerminalWriter(sys.stderr)
+150             tw.line(f"ImportError while loading conftest '{e.path}'.", red=True)
+151             exc_info.traceback = exc_info.traceback.filter(
+152                 filter_traceback_for_conftest_import_failure
+153             )
+154             exc_repr = (
+155                 exc_info.getrepr(style="short", chain=False)
+156                 if exc_info.traceback
+157                 else exc_info.exconly()
+158             )
+159             formatted_tb = str(exc_repr)
+160             for line in formatted_tb.splitlines():
+161                 tw.line(line.rstrip(), red=True)
+162             return ExitCode.USAGE_ERROR
+163         else:
+164             try:
+165                 ret: Union[ExitCode, int] = config.hook.pytest_cmdline_main(
+166                     config=config
+167                 )
+168                 try:
+169                     return ExitCode(ret)
+170                 except ValueError:
+171                     return ret
+172             finally:
+173                 config._ensure_unconfigure()
+174     except UsageError as e:
+175         tw = TerminalWriter(sys.stderr)
+176         for msg in e.args:
+177             tw.line(f"ERROR: {msg}\n", red=True)
+178         return ExitCode.USAGE_ERROR
+179 
+180 
+181 def console_main() -> int:
+182     """The CLI entry point of pytest.
+183 
+184     This function is not meant for programmable use; use `main()` instead.
+185     """
+186     # https://docs.python.org/3/library/signal.html#note-on-sigpipe
+187     try:
+188         code = main()
+189         sys.stdout.flush()
+190         return code
+191     except BrokenPipeError:
+192         # Python flushes standard streams on exit; redirect remaining output
+193         # to devnull to avoid another BrokenPipeError at shutdown
+194         devnull = os.open(os.devnull, os.O_WRONLY)
+195         os.dup2(devnull, sys.stdout.fileno())
+196         return 1  # Python exits with error code 1 on EPIPE
+197 
+198 
+199 class cmdline:  # compatibility namespace
+200     main = staticmethod(main)
+201 
+202 
+203 def filename_arg(path: str, optname: str) -> str:
+204     """Argparse type validator for filename arguments.
+205 
+206     :path: Path of filename.
+207     :optname: Name of the option.
+208     """
+209     if os.path.isdir(path):
+210         raise UsageError(f"{optname} must be a filename, given: {path}")
+211     return path
+212 
+213 
+214 def directory_arg(path: str, optname: str) -> str:
+215     """Argparse type validator for directory arguments.
+216 
+217     :path: Path of directory.
+218     :optname: Name of the option.
+219     """
+220     if not os.path.isdir(path):
+221         raise UsageError(f"{optname} must be a directory, given: {path}")
+222     return path
+223 
+224 
+225 # Plugins that cannot be disabled via "-p no:X" currently.
+226 essential_plugins = (
+227     "mark",
+228     "main",
+229     "runner",
+230     "fixtures",
+231     "helpconfig",  # Provides -p.
+232 )
+233 
+234 default_plugins = essential_plugins + (
+235     "python",
+236     "terminal",
+237     "debugging",
+238     "unittest",
+239     "capture",
+240     "skipping",
+241     "legacypath",
+242     "tmpdir",
+243     "monkeypatch",
+244     "recwarn",
+245     "pastebin",
+246     "nose",
+247     "assertion",
+248     "junitxml",
+249     "doctest",
+250     "cacheprovider",
+251     "freeze_support",
+252     "setuponly",
+253     "setupplan",
+254     "stepwise",
+255     "warnings",
+256     "logging",
+257     "reports",
+258     "pythonpath",
+259     *(["unraisableexception", "threadexception"] if sys.version_info >= (3, 8) else []),
+260     "faulthandler",
+261 )
+262 
+263 builtin_plugins = set(default_plugins)
+264 builtin_plugins.add("pytester")
+265 builtin_plugins.add("pytester_assertions")
+266 
+267 
+268 def get_config(
+269     args: Optional[List[str]] = None,
+270     plugins: Optional[Sequence[Union[str, _PluggyPlugin]]] = None,
+271 ) -> "Config":
+272     # subsequent calls to main will create a fresh instance
+273     pluginmanager = PytestPluginManager()
+274     config = Config(
+275         pluginmanager,
+276         invocation_params=Config.InvocationParams(
+277             args=args or (),
+278             plugins=plugins,
+279             dir=Path.cwd(),
+280         ),
+281     )
+282 
+283     if args is not None:
+284         # Handle any "-p no:plugin" args.
+285         pluginmanager.consider_preparse(args, exclude_only=True)
+286 
+287     for spec in default_plugins:
+288         pluginmanager.import_plugin(spec)
+289 
+290     return config
+291 
+292 
+293 def get_plugin_manager() -> "PytestPluginManager":
+294     """Obtain a new instance of the
+295     :py:class:`pytest.PytestPluginManager`, with default plugins
+296     already loaded.
+297 
+298     This function can be used by integration with other tools, like hooking
+299     into pytest to run tests into an IDE.
+300     """
+301     return get_config().pluginmanager
+302 
+303 
+304 def _prepareconfig(
+305     args: Optional[Union[List[str], "os.PathLike[str]"]] = None,
+306     plugins: Optional[Sequence[Union[str, _PluggyPlugin]]] = None,
+307 ) -> "Config":
+308     if args is None:
+309         args = sys.argv[1:]
+310     elif isinstance(args, os.PathLike):
+311         args = [os.fspath(args)]
+312     elif not isinstance(args, list):
+313         msg = "`args` parameter expected to be a list of strings, got: {!r} (type: {})"
+314         raise TypeError(msg.format(args, type(args)))
+315 
+316     config = get_config(args, plugins)
+317     pluginmanager = config.pluginmanager
+318     try:
+319         if plugins:
+320             for plugin in plugins:
+321                 if isinstance(plugin, str):
+322                     pluginmanager.consider_pluginarg(plugin)
+323                 else:
+324                     pluginmanager.register(plugin)
+325         config = pluginmanager.hook.pytest_cmdline_parse(
+326             pluginmanager=pluginmanager, args=args
+327         )
+328         return config
+329     except BaseException:
+330         config._ensure_unconfigure()
+331         raise
+332 
+333 
+334 @final
+335 class PytestPluginManager(PluginManager):
+336     """A :py:class:`pluggy.PluginManager <pluggy.PluginManager>` with
+337     additional pytest-specific functionality:
+338 
+339     * Loading plugins from the command line, ``PYTEST_PLUGINS`` env variable and
+340       ``pytest_plugins`` global variables found in plugins being loaded.
+341     * ``conftest.py`` loading during start-up.
+342     """
+343 
+344     def __init__(self) -> None:
+345         import _pytest.assertion
+346 
+347         super().__init__("pytest")
+348         # The objects are module objects, only used generically.
+349         self._conftest_plugins: Set[types.ModuleType] = set()
+350 
+351         # State related to local conftest plugins.
+352         self._dirpath2confmods: Dict[Path, List[types.ModuleType]] = {}
+353         self._conftestpath2mod: Dict[Path, types.ModuleType] = {}
+354         self._confcutdir: Optional[Path] = None
+355         self._noconftest = False
+356         self._duplicatepaths: Set[Path] = set()
+357 
+358         # plugins that were explicitly skipped with pytest.skip
+359         # list of (module name, skip reason)
+360         # previously we would issue a warning when a plugin was skipped, but
+361         # since we refactored warnings as first citizens of Config, they are
+362         # just stored here to be used later.
+363         self.skipped_plugins: List[Tuple[str, str]] = []
+364 
+365         self.add_hookspecs(_pytest.hookspec)
+366         self.register(self)
+367         if os.environ.get("PYTEST_DEBUG"):
+368             err: IO[str] = sys.stderr
+369             encoding: str = getattr(err, "encoding", "utf8")
+370             try:
+371                 err = open(
+372                     os.dup(err.fileno()),
+373                     mode=err.mode,
+374                     buffering=1,
+375                     encoding=encoding,
+376                 )
+377             except Exception:
+378                 pass
+379             self.trace.root.setwriter(err.write)
+380             self.enable_tracing()
+381 
+382         # Config._consider_importhook will set a real object if required.
+383         self.rewrite_hook = _pytest.assertion.DummyRewriteHook()
+384         # Used to know when we are importing conftests after the pytest_configure stage.
+385         self._configured = False
+386 
+387     def parse_hookimpl_opts(self, plugin: _PluggyPlugin, name: str):
+388         # pytest hooks are always prefixed with "pytest_",
+389         # so we avoid accessing possibly non-readable attributes
+390         # (see issue #1073).
+391         if not name.startswith("pytest_"):
+392             return
+393         # Ignore names which can not be hooks.
+394         if name == "pytest_plugins":
+395             return
+396 
+397         method = getattr(plugin, name)
+398         opts = super().parse_hookimpl_opts(plugin, name)
+399 
+400         # Consider only actual functions for hooks (#3775).
+401         if not inspect.isroutine(method):
+402             return
+403 
+404         # Collect unmarked hooks as long as they have the `pytest_' prefix.
+405         if opts is None and name.startswith("pytest_"):
+406             opts = {}
+407         if opts is not None:
+408             # TODO: DeprecationWarning, people should use hookimpl
+409             # https://github.com/pytest-dev/pytest/issues/4562
+410             known_marks = {m.name for m in getattr(method, "pytestmark", [])}
+411 
+412             for name in ("tryfirst", "trylast", "optionalhook", "hookwrapper"):
+413                 opts.setdefault(name, hasattr(method, name) or name in known_marks)
+414         return opts
+415 
+416     def parse_hookspec_opts(self, module_or_class, name: str):
+417         opts = super().parse_hookspec_opts(module_or_class, name)
+418         if opts is None:
+419             method = getattr(module_or_class, name)
+420 
+421             if name.startswith("pytest_"):
+422                 # todo: deprecate hookspec hacks
+423                 # https://github.com/pytest-dev/pytest/issues/4562
+424                 known_marks = {m.name for m in getattr(method, "pytestmark", [])}
+425                 opts = {
+426                     "firstresult": hasattr(method, "firstresult")
+427                     or "firstresult" in known_marks,
+428                     "historic": hasattr(method, "historic")
+429                     or "historic" in known_marks,
+430                 }
+431         return opts
+432 
+433     def register(
+434         self, plugin: _PluggyPlugin, name: Optional[str] = None
+435     ) -> Optional[str]:
+436         if name in _pytest.deprecated.DEPRECATED_EXTERNAL_PLUGINS:
+437             warnings.warn(
+438                 PytestConfigWarning(
+439                     "{} plugin has been merged into the core, "
+440                     "please remove it from your requirements.".format(
+441                         name.replace("_", "-")
+442                     )
+443                 )
+444             )
+445             return None
+446         ret: Optional[str] = super().register(plugin, name)
+447         if ret:
+448             self.hook.pytest_plugin_registered.call_historic(
+449                 kwargs=dict(plugin=plugin, manager=self)
+450             )
+451 
+452             if isinstance(plugin, types.ModuleType):
+453                 self.consider_module(plugin)
+454         return ret
+455 
+456     def getplugin(self, name: str):
+457         # Support deprecated naming because plugins (xdist e.g.) use it.
+458         plugin: Optional[_PluggyPlugin] = self.get_plugin(name)
+459         return plugin
+460 
+461     def hasplugin(self, name: str) -> bool:
+462         """Return whether a plugin with the given name is registered."""
+463         return bool(self.get_plugin(name))
+464 
+465     def pytest_configure(self, config: "Config") -> None:
+466         """:meta private:"""
+467         # XXX now that the pluginmanager exposes hookimpl(tryfirst...)
+468         # we should remove tryfirst/trylast as markers.
+469         config.addinivalue_line(
+470             "markers",
+471             "tryfirst: mark a hook implementation function such that the "
+472             "plugin machinery will try to call it first/as early as possible.",
+473         )
+474         config.addinivalue_line(
+475             "markers",
+476             "trylast: mark a hook implementation function such that the "
+477             "plugin machinery will try to call it last/as late as possible.",
+478         )
+479         self._configured = True
+480 
+481     #
+482     # Internal API for local conftest plugin handling.
+483     #
+484     def _set_initial_conftests(
+485         self, namespace: argparse.Namespace, rootpath: Path
+486     ) -> None:
+487         """Load initial conftest files given a preparsed "namespace".
+488 
+489         As conftest files may add their own command line options which have
+490         arguments ('--my-opt somepath') we might get some false positives.
+491         All builtin and 3rd party plugins will have been loaded, however, so
+492         common options will not confuse our logic here.
+493         """
+494         current = Path.cwd()
+495         self._confcutdir = (
+496             absolutepath(current / namespace.confcutdir)
+497             if namespace.confcutdir
+498             else None
+499         )
+500         self._noconftest = namespace.noconftest
+501         self._using_pyargs = namespace.pyargs
+502         testpaths = namespace.file_or_dir
+503         foundanchor = False
+504         for testpath in testpaths:
+505             path = str(testpath)
+506             # remove node-id syntax
+507             i = path.find("::")
+508             if i != -1:
+509                 path = path[:i]
+510             anchor = absolutepath(current / path)
+511             if anchor.exists():  # we found some file object
+512                 self._try_load_conftest(anchor, namespace.importmode, rootpath)
+513                 foundanchor = True
+514         if not foundanchor:
+515             self._try_load_conftest(current, namespace.importmode, rootpath)
+516 
+517     def _try_load_conftest(
+518         self, anchor: Path, importmode: Union[str, ImportMode], rootpath: Path
+519     ) -> None:
+520         self._getconftestmodules(anchor, importmode, rootpath)
+521         # let's also consider test* subdirs
+522         if anchor.is_dir():
+523             for x in anchor.glob("test*"):
+524                 if x.is_dir():
+525                     self._getconftestmodules(x, importmode, rootpath)
+526 
+527     def _getconftestmodules(
+528         self, path: Path, importmode: Union[str, ImportMode], rootpath: Path
+529     ) -> List[types.ModuleType]:
+530         if self._noconftest:
+531             return []
+532 
+533         if path.is_file():
+534             directory = path.parent
+535         else:
+536             directory = path
+537 
+538         # Optimization: avoid repeated searches in the same directory.
+539         # Assumes always called with same importmode and rootpath.
+540         existing_clist = self._dirpath2confmods.get(directory)
+541         if existing_clist:
+542             return existing_clist
+543 
+544         # XXX these days we may rather want to use config.rootpath
+545         # and allow users to opt into looking into the rootdir parent
+546         # directories instead of requiring to specify confcutdir.
+547         clist = []
+548         confcutdir_parents = self._confcutdir.parents if self._confcutdir else []
+549         for parent in reversed((directory, *directory.parents)):
+550             if parent in confcutdir_parents:
+551                 continue
+552             conftestpath = parent / "conftest.py"
+553             if conftestpath.is_file():
+554                 mod = self._importconftest(conftestpath, importmode, rootpath)
+555                 clist.append(mod)
+556         self._dirpath2confmods[directory] = clist
+557         return clist
+558 
+559     def _rget_with_confmod(
+560         self,
+561         name: str,
+562         path: Path,
+563         importmode: Union[str, ImportMode],
+564         rootpath: Path,
+565     ) -> Tuple[types.ModuleType, Any]:
+566         modules = self._getconftestmodules(path, importmode, rootpath=rootpath)
+567         for mod in reversed(modules):
+568             try:
+569                 return mod, getattr(mod, name)
+570             except AttributeError:
+571                 continue
+572         raise KeyError(name)
+573 
+574     def _importconftest(
+575         self, conftestpath: Path, importmode: Union[str, ImportMode], rootpath: Path
+576     ) -> types.ModuleType:
+577         # Use a resolved Path object as key to avoid loading the same conftest
+578         # twice with build systems that create build directories containing
+579         # symlinks to actual files.
+580         # Using Path().resolve() is better than py.path.realpath because
+581         # it resolves to the correct path/drive in case-insensitive file systems (#5792)
+582         key = conftestpath.resolve()
+583 
+584         with contextlib.suppress(KeyError):
+585             return self._conftestpath2mod[key]
+586 
+587         pkgpath = resolve_package_path(conftestpath)
+588         if pkgpath is None:
+589             _ensure_removed_sysmodule(conftestpath.stem)
+590 
+591         try:
+592             mod = import_path(conftestpath, mode=importmode, root=rootpath)
+593         except Exception as e:
+594             assert e.__traceback__ is not None
+595             exc_info = (type(e), e, e.__traceback__)
+596             raise ConftestImportFailure(conftestpath, exc_info) from e
+597 
+598         self._check_non_top_pytest_plugins(mod, conftestpath)
+599 
+600         self._conftest_plugins.add(mod)
+601         self._conftestpath2mod[key] = mod
+602         dirpath = conftestpath.parent
+603         if dirpath in self._dirpath2confmods:
+604             for path, mods in self._dirpath2confmods.items():
+605                 if path and dirpath in path.parents or path == dirpath:
+606                     assert mod not in mods
+607                     mods.append(mod)
+608         self.trace(f"loading conftestmodule {mod!r}")
+609         self.consider_conftest(mod)
+610         return mod
+611 
+612     def _check_non_top_pytest_plugins(
+613         self,
+614         mod: types.ModuleType,
+615         conftestpath: Path,
+616     ) -> None:
+617         if (
+618             hasattr(mod, "pytest_plugins")
+619             and self._configured
+620             and not self._using_pyargs
+621         ):
+622             msg = (
+623                 "Defining 'pytest_plugins' in a non-top-level conftest is no longer supported:\n"
+624                 "It affects the entire test suite instead of just below the conftest as expected.\n"
+625                 "  {}\n"
+626                 "Please move it to a top level conftest file at the rootdir:\n"
+627                 "  {}\n"
+628                 "For more information, visit:\n"
+629                 "  https://docs.pytest.org/en/stable/deprecations.html#pytest-plugins-in-non-top-level-conftest-files"
+630             )
+631             fail(msg.format(conftestpath, self._confcutdir), pytrace=False)
+632 
+633     #
+634     # API for bootstrapping plugin loading
+635     #
+636     #
+637 
+638     def consider_preparse(
+639         self, args: Sequence[str], *, exclude_only: bool = False
+640     ) -> None:
+641         """:meta private:"""
+642         i = 0
+643         n = len(args)
+644         while i < n:
+645             opt = args[i]
+646             i += 1
+647             if isinstance(opt, str):
+648                 if opt == "-p":
+649                     try:
+650                         parg = args[i]
+651                     except IndexError:
+652                         return
+653                     i += 1
+654                 elif opt.startswith("-p"):
+655                     parg = opt[2:]
+656                 else:
+657                     continue
+658                 if exclude_only and not parg.startswith("no:"):
+659                     continue
+660                 self.consider_pluginarg(parg)
+661 
+662     def consider_pluginarg(self, arg: str) -> None:
+663         """:meta private:"""
+664         if arg.startswith("no:"):
+665             name = arg[3:]
+666             if name in essential_plugins:
+667                 raise UsageError("plugin %s cannot be disabled" % name)
+668 
+669             # PR #4304: remove stepwise if cacheprovider is blocked.
+670             if name == "cacheprovider":
+671                 self.set_blocked("stepwise")
+672                 self.set_blocked("pytest_stepwise")
+673 
+674             self.set_blocked(name)
+675             if not name.startswith("pytest_"):
+676                 self.set_blocked("pytest_" + name)
+677         else:
+678             name = arg
+679             # Unblock the plugin.  None indicates that it has been blocked.
+680             # There is no interface with pluggy for this.
+681             if self._name2plugin.get(name, -1) is None:
+682                 del self._name2plugin[name]
+683             if not name.startswith("pytest_"):
+684                 if self._name2plugin.get("pytest_" + name, -1) is None:
+685                     del self._name2plugin["pytest_" + name]
+686             self.import_plugin(arg, consider_entry_points=True)
+687 
+688     def consider_conftest(self, conftestmodule: types.ModuleType) -> None:
+689         """:meta private:"""
+690         self.register(conftestmodule, name=conftestmodule.__file__)
+691 
+692     def consider_env(self) -> None:
+693         """:meta private:"""
+694         self._import_plugin_specs(os.environ.get("PYTEST_PLUGINS"))
+695 
+696     def consider_module(self, mod: types.ModuleType) -> None:
+697         """:meta private:"""
+698         self._import_plugin_specs(getattr(mod, "pytest_plugins", []))
+699 
+700     def _import_plugin_specs(
+701         self, spec: Union[None, types.ModuleType, str, Sequence[str]]
+702     ) -> None:
+703         plugins = _get_plugin_specs_as_list(spec)
+704         for import_spec in plugins:
+705             self.import_plugin(import_spec)
+706 
+707     def import_plugin(self, modname: str, consider_entry_points: bool = False) -> None:
+708         """Import a plugin with ``modname``.
+709 
+710         If ``consider_entry_points`` is True, entry point names are also
+711         considered to find a plugin.
+712         """
+713         # Most often modname refers to builtin modules, e.g. "pytester",
+714         # "terminal" or "capture".  Those plugins are registered under their
+715         # basename for historic purposes but must be imported with the
+716         # _pytest prefix.
+717         assert isinstance(modname, str), (
+718             "module name as text required, got %r" % modname
+719         )
+720         if self.is_blocked(modname) or self.get_plugin(modname) is not None:
+721             return
+722 
+723         importspec = "_pytest." + modname if modname in builtin_plugins else modname
+724         self.rewrite_hook.mark_rewrite(importspec)
+725 
+726         if consider_entry_points:
+727             loaded = self.load_setuptools_entrypoints("pytest11", name=modname)
+728             if loaded:
+729                 return
+730 
+731         try:
+732             __import__(importspec)
+733         except ImportError as e:
+734             raise ImportError(
+735                 f'Error importing plugin "{modname}": {e.args[0]}'
+736             ).with_traceback(e.__traceback__) from e
+737 
+738         except Skipped as e:
+739             self.skipped_plugins.append((modname, e.msg or ""))
+740         else:
+741             mod = sys.modules[importspec]
+742             self.register(mod, modname)
+743 
+744 
+745 def _get_plugin_specs_as_list(
+746     specs: Union[None, types.ModuleType, str, Sequence[str]]
+747 ) -> List[str]:
+748     """Parse a plugins specification into a list of plugin names."""
+749     # None means empty.
+750     if specs is None:
+751         return []
+752     # Workaround for #3899 - a submodule which happens to be called "pytest_plugins".
+753     if isinstance(specs, types.ModuleType):
+754         return []
+755     # Comma-separated list.
+756     if isinstance(specs, str):
+757         return specs.split(",") if specs else []
+758     # Direct specification.
+759     if isinstance(specs, collections.abc.Sequence):
+760         return list(specs)
+761     raise UsageError(
+762         "Plugins may be specified as a sequence or a ','-separated string of plugin names. Got: %r"
+763         % specs
+764     )
+765 
+766 
+767 def _ensure_removed_sysmodule(modname: str) -> None:
+768     try:
+769         del sys.modules[modname]
+770     except KeyError:
+771         pass
+772 
+773 
+774 class Notset:
+775     def __repr__(self):
+776         return "<NOTSET>"
+777 
+778 
+779 notset = Notset()
+780 
+781 
+782 def _iter_rewritable_modules(package_files: Iterable[str]) -> Iterator[str]:
+783     """Given an iterable of file names in a source distribution, return the "names" that should
+784     be marked for assertion rewrite.
+785 
+786     For example the package "pytest_mock/__init__.py" should be added as "pytest_mock" in
+787     the assertion rewrite mechanism.
+788 
+789     This function has to deal with dist-info based distributions and egg based distributions
+790     (which are still very much in use for "editable" installs).
+791 
+792     Here are the file names as seen in a dist-info based distribution:
+793 
+794         pytest_mock/__init__.py
+795         pytest_mock/_version.py
+796         pytest_mock/plugin.py
+797         pytest_mock.egg-info/PKG-INFO
+798 
+799     Here are the file names as seen in an egg based distribution:
+800 
+801         src/pytest_mock/__init__.py
+802         src/pytest_mock/_version.py
+803         src/pytest_mock/plugin.py
+804         src/pytest_mock.egg-info/PKG-INFO
+805         LICENSE
+806         setup.py
+807 
+808     We have to take in account those two distribution flavors in order to determine which
+809     names should be considered for assertion rewriting.
+810 
+811     More information:
+812         https://github.com/pytest-dev/pytest-mock/issues/167
+813     """
+814     package_files = list(package_files)
+815     seen_some = False
+816     for fn in package_files:
+817         is_simple_module = "/" not in fn and fn.endswith(".py")
+818         is_package = fn.count("/") == 1 and fn.endswith("__init__.py")
+819         if is_simple_module:
+820             module_name, _ = os.path.splitext(fn)
+821             # we ignore "setup.py" at the root of the distribution
+822             if module_name != "setup":
+823                 seen_some = True
+824                 yield module_name
+825         elif is_package:
+826             package_name = os.path.dirname(fn)
+827             seen_some = True
+828             yield package_name
+829 
+830     if not seen_some:
+831         # At this point we did not find any packages or modules suitable for assertion
+832         # rewriting, so we try again by stripping the first path component (to account for
+833         # "src" based source trees for example).
+834         # This approach lets us have the common case continue to be fast, as egg-distributions
+835         # are rarer.
+836         new_package_files = []
+837         for fn in package_files:
+838             parts = fn.split("/")
+839             new_fn = "/".join(parts[1:])
+840             if new_fn:
+841                 new_package_files.append(new_fn)
+842         if new_package_files:
+843             yield from _iter_rewritable_modules(new_package_files)
+844 
+845 
+846 def _args_converter(args: Iterable[str]) -> Tuple[str, ...]:
+847     return tuple(args)
+848 
+849 
+850 @final
+851 class Config:
+852     """Access to configuration values, pluginmanager and plugin hooks.
+853 
+854     :param PytestPluginManager pluginmanager:
+855         A pytest PluginManager.
+856 
+857     :param InvocationParams invocation_params:
+858         Object containing parameters regarding the :func:`pytest.main`
+859         invocation.
+860     """
+861 
+862     @final
+863     @attr.s(frozen=True, auto_attribs=True)
+864     class InvocationParams:
+865         """Holds parameters passed during :func:`pytest.main`.
+866 
+867         The object attributes are read-only.
+868 
+869         .. versionadded:: 5.1
+870 
+871         .. note::
+872 
+873             Note that the environment variable ``PYTEST_ADDOPTS`` and the ``addopts``
+874             ini option are handled by pytest, not being included in the ``args`` attribute.
+875 
+876             Plugins accessing ``InvocationParams`` must be aware of that.
+877         """
+878 
+879         args: Tuple[str, ...] = attr.ib(converter=_args_converter)
+880         """The command-line arguments as passed to :func:`pytest.main`."""
+881         plugins: Optional[Sequence[Union[str, _PluggyPlugin]]]
+882         """Extra plugins, might be `None`."""
+883         dir: Path
+884         """The directory from which :func:`pytest.main` was invoked."""
+885 
+886     def __init__(
+887         self,
+888         pluginmanager: PytestPluginManager,
+889         *,
+890         invocation_params: Optional[InvocationParams] = None,
+891     ) -> None:
+892         from .argparsing import Parser, FILE_OR_DIR
+893 
+894         if invocation_params is None:
+895             invocation_params = self.InvocationParams(
+896                 args=(), plugins=None, dir=Path.cwd()
+897             )
+898 
+899         self.option = argparse.Namespace()
+900         """Access to command line option as attributes.
+901 
+902         :type: argparse.Namespace
+903         """
+904 
+905         self.invocation_params = invocation_params
+906         """The parameters with which pytest was invoked.
+907 
+908         :type: InvocationParams
+909         """
+910 
+911         _a = FILE_OR_DIR
+912         self._parser = Parser(
+913             usage=f"%(prog)s [options] [{_a}] [{_a}] [...]",
+914             processopt=self._processopt,
+915             _ispytest=True,
+916         )
+917         self.pluginmanager = pluginmanager
+918         """The plugin manager handles plugin registration and hook invocation.
+919 
+920         :type: PytestPluginManager
+921         """
+922 
+923         self.stash = Stash()
+924         """A place where plugins can store information on the config for their
+925         own use.
+926 
+927         :type: Stash
+928         """
+929         # Deprecated alias. Was never public. Can be removed in a few releases.
+930         self._store = self.stash
+931 
+932         from .compat import PathAwareHookProxy
+933 
+934         self.trace = self.pluginmanager.trace.root.get("config")
+935         self.hook = PathAwareHookProxy(self.pluginmanager.hook)
+936         self._inicache: Dict[str, Any] = {}
+937         self._override_ini: Sequence[str] = ()
+938         self._opt2dest: Dict[str, str] = {}
+939         self._cleanup: List[Callable[[], None]] = []
+940         self.pluginmanager.register(self, "pytestconfig")
+941         self._configured = False
+942         self.hook.pytest_addoption.call_historic(
+943             kwargs=dict(parser=self._parser, pluginmanager=self.pluginmanager)
+944         )
+945 
+946         if TYPE_CHECKING:
+947             from _pytest.cacheprovider import Cache
+948 
+949             self.cache: Optional[Cache] = None
+950 
+951     @property
+952     def rootpath(self) -> Path:
+953         """The path to the :ref:`rootdir <rootdir>`.
+954 
+955         :type: pathlib.Path
+956 
+957         .. versionadded:: 6.1
+958         """
+959         return self._rootpath
+960 
+961     @property
+962     def inipath(self) -> Optional[Path]:
+963         """The path to the :ref:`configfile <configfiles>`.
+964 
+965         :type: Optional[pathlib.Path]
+966 
+967         .. versionadded:: 6.1
+968         """
+969         return self._inipath
+970 
+971     def add_cleanup(self, func: Callable[[], None]) -> None:
+972         """Add a function to be called when the config object gets out of
+973         use (usually coninciding with pytest_unconfigure)."""
+974         self._cleanup.append(func)
+975 
+976     def _do_configure(self) -> None:
+977         assert not self._configured
+978         self._configured = True
+979         with warnings.catch_warnings():
+980             warnings.simplefilter("default")
+981             self.hook.pytest_configure.call_historic(kwargs=dict(config=self))
+982 
+983     def _ensure_unconfigure(self) -> None:
+984         if self._configured:
+985             self._configured = False
+986             self.hook.pytest_unconfigure(config=self)
+987             self.hook.pytest_configure._call_history = []
+988         while self._cleanup:
+989             fin = self._cleanup.pop()
+990             fin()
+991 
+992     def get_terminal_writer(self) -> TerminalWriter:
+993         terminalreporter: TerminalReporter = self.pluginmanager.get_plugin(
+994             "terminalreporter"
+995         )
+996         return terminalreporter._tw
+997 
+998     def pytest_cmdline_parse(
+999         self, pluginmanager: PytestPluginManager, args: List[str]
+1000     ) -> "Config":
+1001         try:
+1002             self.parse(args)
+1003         except UsageError:
+1004 
+1005             # Handle --version and --help here in a minimal fashion.
+1006             # This gets done via helpconfig normally, but its
+1007             # pytest_cmdline_main is not called in case of errors.
+1008             if getattr(self.option, "version", False) or "--version" in args:
+1009                 from _pytest.helpconfig import showversion
+1010 
+1011                 showversion(self)
+1012             elif (
+1013                 getattr(self.option, "help", False) or "--help" in args or "-h" in args
+1014             ):
+1015                 self._parser._getparser().print_help()
+1016                 sys.stdout.write(
+1017                     "\nNOTE: displaying only minimal help due to UsageError.\n\n"
+1018                 )
+1019 
+1020             raise
+1021 
+1022         return self
+1023 
+1024     def notify_exception(
+1025         self,
+1026         excinfo: ExceptionInfo[BaseException],
+1027         option: Optional[argparse.Namespace] = None,
+1028     ) -> None:
+1029         if option and getattr(option, "fulltrace", False):
+1030             style: _TracebackStyle = "long"
+1031         else:
+1032             style = "native"
+1033         excrepr = excinfo.getrepr(
+1034             funcargs=True, showlocals=getattr(option, "showlocals", False), style=style
+1035         )
+1036         res = self.hook.pytest_internalerror(excrepr=excrepr, excinfo=excinfo)
+1037         if not any(res):
+1038             for line in str(excrepr).split("\n"):
+1039                 sys.stderr.write("INTERNALERROR> %s\n" % line)
+1040                 sys.stderr.flush()
+1041 
+1042     def cwd_relative_nodeid(self, nodeid: str) -> str:
+1043         # nodeid's are relative to the rootpath, compute relative to cwd.
+1044         if self.invocation_params.dir != self.rootpath:
+1045             fullpath = self.rootpath / nodeid
+1046             nodeid = bestrelpath(self.invocation_params.dir, fullpath)
+1047         return nodeid
+1048 
+1049     @classmethod
+1050     def fromdictargs(cls, option_dict, args) -> "Config":
+1051         """Constructor usable for subprocesses."""
+1052         config = get_config(args)
+1053         config.option.__dict__.update(option_dict)
+1054         config.parse(args, addopts=False)
+1055         for x in config.option.plugins:
+1056             config.pluginmanager.consider_pluginarg(x)
+1057         return config
+1058 
+1059     def _processopt(self, opt: "Argument") -> None:
+1060         for name in opt._short_opts + opt._long_opts:
+1061             self._opt2dest[name] = opt.dest
+1062 
+1063         if hasattr(opt, "default"):
+1064             if not hasattr(self.option, opt.dest):
+1065                 setattr(self.option, opt.dest, opt.default)
+1066 
+1067     @hookimpl(trylast=True)
+1068     def pytest_load_initial_conftests(self, early_config: "Config") -> None:
+1069         self.pluginmanager._set_initial_conftests(
+1070             early_config.known_args_namespace, rootpath=early_config.rootpath
+1071         )
+1072 
+1073     def _initini(self, args: Sequence[str]) -> None:
+1074         ns, unknown_args = self._parser.parse_known_and_unknown_args(
+1075             args, namespace=copy.copy(self.option)
+1076         )
+1077         rootpath, inipath, inicfg = determine_setup(
+1078             ns.inifilename,
+1079             ns.file_or_dir + unknown_args,
+1080             rootdir_cmd_arg=ns.rootdir or None,
+1081             config=self,
+1082         )
+1083         self._rootpath = rootpath
+1084         self._inipath = inipath
+1085         self.inicfg = inicfg
+1086         self._parser.extra_info["rootdir"] = str(self.rootpath)
+1087         self._parser.extra_info["inifile"] = str(self.inipath)
+1088         self._parser.addini("addopts", "extra command line options", "args")
+1089         self._parser.addini("minversion", "minimally required pytest version")
+1090         self._parser.addini(
+1091             "required_plugins",
+1092             "plugins that must be present for pytest to run",
+1093             type="args",
+1094             default=[],
+1095         )
+1096         self._override_ini = ns.override_ini or ()
+1097 
+1098     def _consider_importhook(self, args: Sequence[str]) -> None:
+1099         """Install the PEP 302 import hook if using assertion rewriting.
+1100 
+1101         Needs to parse the --assert=<mode> option from the commandline
+1102         and find all the installed plugins to mark them for rewriting
+1103         by the importhook.
+1104         """
+1105         ns, unknown_args = self._parser.parse_known_and_unknown_args(args)
+1106         mode = getattr(ns, "assertmode", "plain")
+1107         if mode == "rewrite":
+1108             import _pytest.assertion
+1109 
+1110             try:
+1111                 hook = _pytest.assertion.install_importhook(self)
+1112             except SystemError:
+1113                 mode = "plain"
+1114             else:
+1115                 self._mark_plugins_for_rewrite(hook)
+1116         self._warn_about_missing_assertion(mode)
+1117 
+1118     def _mark_plugins_for_rewrite(self, hook) -> None:
+1119         """Given an importhook, mark for rewrite any top-level
+1120         modules or packages in the distribution package for
+1121         all pytest plugins."""
+1122         self.pluginmanager.rewrite_hook = hook
+1123 
+1124         if os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD"):
+1125             # We don't autoload from setuptools entry points, no need to continue.
+1126             return
+1127 
+1128         package_files = (
+1129             str(file)
+1130             for dist in importlib_metadata.distributions()
+1131             if any(ep.group == "pytest11" for ep in dist.entry_points)
+1132             for file in dist.files or []
+1133         )
+1134 
+1135         for name in _iter_rewritable_modules(package_files):
+1136             hook.mark_rewrite(name)
+1137 
+1138     def _validate_args(self, args: List[str], via: str) -> List[str]:
+1139         """Validate known args."""
+1140         self._parser._config_source_hint = via  # type: ignore
+1141         try:
+1142             self._parser.parse_known_and_unknown_args(
+1143                 args, namespace=copy.copy(self.option)
+1144             )
+1145         finally:
+1146             del self._parser._config_source_hint  # type: ignore
+1147 
+1148         return args
+1149 
+1150     def _preparse(self, args: List[str], addopts: bool = True) -> None:
+1151         if addopts:
+1152             env_addopts = os.environ.get("PYTEST_ADDOPTS", "")
+1153             if len(env_addopts):
+1154                 args[:] = (
+1155                     self._validate_args(shlex.split(env_addopts), "via PYTEST_ADDOPTS")
+1156                     + args
+1157                 )
+1158         self._initini(args)
+1159         if addopts:
+1160             args[:] = (
+1161                 self._validate_args(self.getini("addopts"), "via addopts config") + args
+1162             )
+1163 
+1164         self.known_args_namespace = self._parser.parse_known_args(
+1165             args, namespace=copy.copy(self.option)
+1166         )
+1167         self._checkversion()
+1168         self._consider_importhook(args)
+1169         self.pluginmanager.consider_preparse(args, exclude_only=False)
+1170         if not os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD"):
+1171             # Don't autoload from setuptools entry point. Only explicitly specified
+1172             # plugins are going to be loaded.
+1173             self.pluginmanager.load_setuptools_entrypoints("pytest11")
+1174         self.pluginmanager.consider_env()
+1175 
+1176         self.known_args_namespace = self._parser.parse_known_args(
+1177             args, namespace=copy.copy(self.known_args_namespace)
+1178         )
+1179 
+1180         self._validate_plugins()
+1181         self._warn_about_skipped_plugins()
+1182 
+1183         if self.known_args_namespace.strict:
+1184             self.issue_config_time_warning(
+1185                 _pytest.deprecated.STRICT_OPTION, stacklevel=2
+1186             )
+1187 
+1188         if self.known_args_namespace.confcutdir is None and self.inipath is not None:
+1189             confcutdir = str(self.inipath.parent)
+1190             self.known_args_namespace.confcutdir = confcutdir
+1191         try:
+1192             self.hook.pytest_load_initial_conftests(
+1193                 early_config=self, args=args, parser=self._parser
+1194             )
+1195         except ConftestImportFailure as e:
+1196             if self.known_args_namespace.help or self.known_args_namespace.version:
+1197                 # we don't want to prevent --help/--version to work
+1198                 # so just let is pass and print a warning at the end
+1199                 self.issue_config_time_warning(
+1200                     PytestConfigWarning(f"could not load initial conftests: {e.path}"),
+1201                     stacklevel=2,
+1202                 )
+1203             else:
+1204                 raise
+1205 
+1206     @hookimpl(hookwrapper=True)
+1207     def pytest_collection(self) -> Generator[None, None, None]:
+1208         # Validate invalid ini keys after collection is done so we take in account
+1209         # options added by late-loading conftest files.
+1210         yield
+1211         self._validate_config_options()
+1212 
+1213     def _checkversion(self) -> None:
+1214         import pytest
+1215 
+1216         minver = self.inicfg.get("minversion", None)
+1217         if minver:
+1218             # Imported lazily to improve start-up time.
+1219             from packaging.version import Version
+1220 
+1221             if not isinstance(minver, str):
+1222                 raise pytest.UsageError(
+1223                     "%s: 'minversion' must be a single value" % self.inipath
+1224                 )
+1225 
+1226             if Version(minver) > Version(pytest.__version__):
+1227                 raise pytest.UsageError(
+1228                     "%s: 'minversion' requires pytest-%s, actual pytest-%s'"
+1229                     % (
+1230                         self.inipath,
+1231                         minver,
+1232                         pytest.__version__,
+1233                     )
+1234                 )
+1235 
+1236     def _validate_config_options(self) -> None:
+1237         for key in sorted(self._get_unknown_ini_keys()):
+1238             self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+1239 
+1240     def _validate_plugins(self) -> None:
+1241         required_plugins = sorted(self.getini("required_plugins"))
+1242         if not required_plugins:
+1243             return
+1244 
+1245         # Imported lazily to improve start-up time.
+1246         from packaging.version import Version
+1247         from packaging.requirements import InvalidRequirement, Requirement
+1248 
+1249         plugin_info = self.pluginmanager.list_plugin_distinfo()
+1250         plugin_dist_info = {dist.project_name: dist.version for _, dist in plugin_info}
+1251 
+1252         missing_plugins = []
+1253         for required_plugin in required_plugins:
+1254             try:
+1255                 req = Requirement(required_plugin)
+1256             except InvalidRequirement:
+1257                 missing_plugins.append(required_plugin)
+1258                 continue
+1259 
+1260             if req.name not in plugin_dist_info:
+1261                 missing_plugins.append(required_plugin)
+1262             elif not req.specifier.contains(
+1263                 Version(plugin_dist_info[req.name]), prereleases=True
+1264             ):
+1265                 missing_plugins.append(required_plugin)
+1266 
+1267         if missing_plugins:
+1268             raise UsageError(
+1269                 "Missing required plugins: {}".format(", ".join(missing_plugins)),
+1270             )
+1271 
+1272     def _warn_or_fail_if_strict(self, message: str) -> None:
+1273         if self.known_args_namespace.strict_config:
+1274             raise UsageError(message)
+1275 
+1276         self.issue_config_time_warning(PytestConfigWarning(message), stacklevel=3)
+1277 
+1278     def _get_unknown_ini_keys(self) -> List[str]:
+1279         parser_inicfg = self._parser._inidict
+1280         return [name for name in self.inicfg if name not in parser_inicfg]
+1281 
+1282     def parse(self, args: List[str], addopts: bool = True) -> None:
+1283         # Parse given cmdline arguments into this config object.
+1284         assert not hasattr(
+1285             self, "args"
+1286         ), "can only parse cmdline args at most once per Config object"
+1287         self.hook.pytest_addhooks.call_historic(
+1288             kwargs=dict(pluginmanager=self.pluginmanager)
+1289         )
+1290         self._preparse(args, addopts=addopts)
+1291         # XXX deprecated hook:
+1292         self.hook.pytest_cmdline_preparse(config=self, args=args)
+1293         self._parser.after_preparse = True  # type: ignore
+1294         try:
+1295             args = self._parser.parse_setoption(
+1296                 args, self.option, namespace=self.option
+1297             )
+1298             if not args:
+1299                 if self.invocation_params.dir == self.rootpath:
+1300                     args = self.getini("testpaths")
+1301                 if not args:
+1302                     args = [str(self.invocation_params.dir)]
+1303             self.args = args
+1304         except PrintHelp:
+1305             pass
+1306 
+1307     def issue_config_time_warning(self, warning: Warning, stacklevel: int) -> None:
+1308         """Issue and handle a warning during the "configure" stage.
+1309 
+1310         During ``pytest_configure`` we can't capture warnings using the ``catch_warnings_for_item``
+1311         function because it is not possible to have hookwrappers around ``pytest_configure``.
+1312 
+1313         This function is mainly intended for plugins that need to issue warnings during
+1314         ``pytest_configure`` (or similar stages).
+1315 
+1316         :param warning: The warning instance.
+1317         :param stacklevel: stacklevel forwarded to warnings.warn.
+1318         """
+1319         if self.pluginmanager.is_blocked("warnings"):
+1320             return
+1321 
+1322         cmdline_filters = self.known_args_namespace.pythonwarnings or []
+1323         config_filters = self.getini("filterwarnings")
+1324 
+1325         with warnings.catch_warnings(record=True) as records:
+1326             warnings.simplefilter("always", type(warning))
+1327             apply_warning_filters(config_filters, cmdline_filters)
+1328             warnings.warn(warning, stacklevel=stacklevel)
+1329 
+1330         if records:
+1331             frame = sys._getframe(stacklevel - 1)
+1332             location = frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name
+1333             self.hook.pytest_warning_captured.call_historic(
+1334                 kwargs=dict(
+1335                     warning_message=records[0],
+1336                     when="config",
+1337                     item=None,
+1338                     location=location,
+1339                 )
+1340             )
+1341             self.hook.pytest_warning_recorded.call_historic(
+1342                 kwargs=dict(
+1343                     warning_message=records[0],
+1344                     when="config",
+1345                     nodeid="",
+1346                     location=location,
+1347                 )
+1348             )
+1349 
+1350     def addinivalue_line(self, name: str, line: str) -> None:
+1351         """Add a line to an ini-file option. The option must have been
+1352         declared but might not yet be set in which case the line becomes
+1353         the first line in its value."""
+1354         x = self.getini(name)
+1355         assert isinstance(x, list)
+1356         x.append(line)  # modifies the cached list inline
+1357 
+1358     def getini(self, name: str):
+1359         """Return configuration value from an :ref:`ini file <configfiles>`.
+1360 
+1361         If the specified name hasn't been registered through a prior
+1362         :func:`parser.addini <pytest.Parser.addini>` call (usually from a
+1363         plugin), a ValueError is raised.
+1364         """
+1365         try:
+1366             return self._inicache[name]
+1367         except KeyError:
+1368             self._inicache[name] = val = self._getini(name)
+1369             return val
+1370 
+1371     # Meant for easy monkeypatching by legacypath plugin.
+1372     # Can be inlined back (with no cover removed) once legacypath is gone.
+1373     def _getini_unknown_type(self, name: str, type: str, value: Union[str, List[str]]):
+1374         msg = f"unknown configuration type: {type}"
+1375         raise ValueError(msg, value)  # pragma: no cover
+1376 
+1377     def _getini(self, name: str):
+1378         try:
+1379             description, type, default = self._parser._inidict[name]
+1380         except KeyError as e:
+1381             raise ValueError(f"unknown configuration value: {name!r}") from e
+1382         override_value = self._get_override_ini_value(name)
+1383         if override_value is None:
+1384             try:
+1385                 value = self.inicfg[name]
+1386             except KeyError:
+1387                 if default is not None:
+1388                     return default
+1389                 if type is None:
+1390                     return ""
+1391                 return []
+1392         else:
+1393             value = override_value
+1394         # Coerce the values based on types.
+1395         #
+1396         # Note: some coercions are only required if we are reading from .ini files, because
+1397         # the file format doesn't contain type information, but when reading from toml we will
+1398         # get either str or list of str values (see _parse_ini_config_from_pyproject_toml).
+1399         # For example:
+1400         #
+1401         #   ini:
+1402         #     a_line_list = "tests acceptance"
+1403         #   in this case, we need to split the string to obtain a list of strings.
+1404         #
+1405         #   toml:
+1406         #     a_line_list = ["tests", "acceptance"]
+1407         #   in this case, we already have a list ready to use.
+1408         #
+1409         if type == "paths":
+1410             # TODO: This assert is probably not valid in all cases.
+1411             assert self.inipath is not None
+1412             dp = self.inipath.parent
+1413             input_values = shlex.split(value) if isinstance(value, str) else value
+1414             return [dp / x for x in input_values]
+1415         elif type == "args":
+1416             return shlex.split(value) if isinstance(value, str) else value
+1417         elif type == "linelist":
+1418             if isinstance(value, str):
+1419                 return [t for t in map(lambda x: x.strip(), value.split("\n")) if t]
+1420             else:
+1421                 return value
+1422         elif type == "bool":
+1423             return _strtobool(str(value).strip())
+1424         elif type == "string":
+1425             return value
+1426         elif type is None:
+1427             return value
+1428         else:
+1429             return self._getini_unknown_type(name, type, value)
+1430 
+1431     def _getconftest_pathlist(
+1432         self, name: str, path: Path, rootpath: Path
+1433     ) -> Optional[List[Path]]:
+1434         try:
+1435             mod, relroots = self.pluginmanager._rget_with_confmod(
+1436                 name, path, self.getoption("importmode"), rootpath
+1437             )
+1438         except KeyError:
+1439             return None
+1440         modpath = Path(mod.__file__).parent
+1441         values: List[Path] = []
+1442         for relroot in relroots:
+1443             if isinstance(relroot, os.PathLike):
+1444                 relroot = Path(relroot)
+1445             else:
+1446                 relroot = relroot.replace("/", os.sep)
+1447                 relroot = absolutepath(modpath / relroot)
+1448             values.append(relroot)
+1449         return values
+1450 
+1451     def _get_override_ini_value(self, name: str) -> Optional[str]:
+1452         value = None
+1453         # override_ini is a list of "ini=value" options.
+1454         # Always use the last item if multiple values are set for same ini-name,
+1455         # e.g. -o foo=bar1 -o foo=bar2 will set foo to bar2.
+1456         for ini_config in self._override_ini:
+1457             try:
+1458                 key, user_ini_value = ini_config.split("=", 1)
+1459             except ValueError as e:
+1460                 raise UsageError(
+1461                     "-o/--override-ini expects option=value style (got: {!r}).".format(
+1462                         ini_config
+1463                     )
+1464                 ) from e
+1465             else:
+1466                 if key == name:
+1467                     value = user_ini_value
+1468         return value
+1469 
+1470     def getoption(self, name: str, default=notset, skip: bool = False):
+1471         """Return command line option value.
+1472 
+1473         :param name: Name of the option.  You may also specify
+1474             the literal ``--OPT`` option instead of the "dest" option name.
+1475         :param default: Default value if no option of that name exists.
+1476         :param skip: If True, raise pytest.skip if option does not exists
+1477             or has a None value.
+1478         """
+1479         name = self._opt2dest.get(name, name)
+1480         try:
+1481             val = getattr(self.option, name)
+1482             if val is None and skip:
+1483                 raise AttributeError(name)
+1484             return val
+1485         except AttributeError as e:
+1486             if default is not notset:
+1487                 return default
+1488             if skip:
+1489                 import pytest
+1490 
+1491                 pytest.skip(f"no {name!r} option found")
+1492             raise ValueError(f"no option named {name!r}") from e
+1493 
+1494     def getvalue(self, name: str, path=None):
+1495         """Deprecated, use getoption() instead."""
+1496         return self.getoption(name)
+1497 
+1498     def getvalueorskip(self, name: str, path=None):
+1499         """Deprecated, use getoption(skip=True) instead."""
+1500         return self.getoption(name, skip=True)
+1501 
+1502     def _warn_about_missing_assertion(self, mode: str) -> None:
+1503         if not _assertion_supported():
+1504             if mode == "plain":
+1505                 warning_text = (
+1506                     "ASSERTIONS ARE NOT EXECUTED"
+1507                     " and FAILING TESTS WILL PASS.  Are you"
+1508                     " using python -O?"
+1509                 )
+1510             else:
+1511                 warning_text = (
+1512                     "assertions not in test modules or"
+1513                     " plugins will be ignored"
+1514                     " because assert statements are not executed "
+1515                     "by the underlying Python interpreter "
+1516                     "(are you using python -O?)\n"
+1517                 )
+1518             self.issue_config_time_warning(
+1519                 PytestConfigWarning(warning_text),
+1520                 stacklevel=3,
+1521             )
+1522 
+1523     def _warn_about_skipped_plugins(self) -> None:
+1524         for module_name, msg in self.pluginmanager.skipped_plugins:
+1525             self.issue_config_time_warning(
+1526                 PytestConfigWarning(f"skipped plugin {module_name!r}: {msg}"),
+1527                 stacklevel=2,
+1528             )
+1529 
+1530 
+1531 def _assertion_supported() -> bool:
+1532     try:
+1533         assert False
+1534     except AssertionError:
+1535         return True
+1536     else:
+1537         return False  # type: ignore[unreachable]
+1538 
+1539 
+1540 def create_terminal_writer(
+1541     config: Config, file: Optional[TextIO] = None
+1542 ) -> TerminalWriter:
+1543     """Create a TerminalWriter instance configured according to the options
+1544     in the config object.
+1545 
+1546     Every code which requires a TerminalWriter object and has access to a
+1547     config object should use this function.
+1548     """
+1549     tw = TerminalWriter(file=file)
+1550 
+1551     if config.option.color == "yes":
+1552         tw.hasmarkup = True
+1553     elif config.option.color == "no":
+1554         tw.hasmarkup = False
+1555 
+1556     if config.option.code_highlight == "yes":
+1557         tw.code_highlight = True
+1558     elif config.option.code_highlight == "no":
+1559         tw.code_highlight = False
+1560 
+1561     return tw
+1562 
+1563 
+1564 def _strtobool(val: str) -> bool:
+1565     """Convert a string representation of truth to True or False.
+1566 
+1567     True values are 'y', 'yes', 't', 'true', 'on', and '1'; false values
+1568     are 'n', 'no', 'f', 'false', 'off', and '0'.  Raises ValueError if
+1569     'val' is anything else.
+1570 
+1571     .. note:: Copied from distutils.util.
+1572     """
+1573     val = val.lower()
+1574     if val in ("y", "yes", "t", "true", "on", "1"):
+1575         return True
+1576     elif val in ("n", "no", "f", "false", "off", "0"):
+1577         return False
+1578     else:
+1579         raise ValueError(f"invalid truth value {val!r}")
+1580 
+1581 
+1582 @lru_cache(maxsize=50)
+1583 def parse_warning_filter(
+1584     arg: str, *, escape: bool
+1585 ) -> Tuple[str, str, Type[Warning], str, int]:
+1586     """Parse a warnings filter string.
+1587 
+1588     This is copied from warnings._setoption with the following changes:
+1589 
+1590     * Does not apply the filter.
+1591     * Escaping is optional.
+1592     * Raises UsageError so we get nice error messages on failure.
+1593     """
+1594     __tracebackhide__ = True
+1595     error_template = dedent(
+1596         f"""\
+1597         while parsing the following warning configuration:
+1598 
+1599           {arg}
+1600 
+1601         This error occurred:
+1602 
+1603         {{error}}
+1604         """
+1605     )
+1606 
+1607     parts = arg.split(":")
+1608     if len(parts) > 5:
+1609         doc_url = (
+1610             "https://docs.python.org/3/library/warnings.html#describing-warning-filters"
+1611         )
+1612         error = dedent(
+1613             f"""\
+1614             Too many fields ({len(parts)}), expected at most 5 separated by colons:
+1615 
+1616               action:message:category:module:line
+1617 
+1618             For more information please consult: {doc_url}
+1619             """
+1620         )
+1621         raise UsageError(error_template.format(error=error))
+1622 
+1623     while len(parts) < 5:
+1624         parts.append("")
+1625     action_, message, category_, module, lineno_ = (s.strip() for s in parts)
+1626     try:
+1627         action: str = warnings._getaction(action_)  # type: ignore[attr-defined]
+1628     except warnings._OptionError as e:
+1629         raise UsageError(error_template.format(error=str(e)))
+1630     try:
+1631         category: Type[Warning] = _resolve_warning_category(category_)
+1632     except Exception:
+1633         exc_info = ExceptionInfo.from_current()
+1634         exception_text = exc_info.getrepr(style="native")
+1635         raise UsageError(error_template.format(error=exception_text))
+1636     if message and escape:
+1637         message = re.escape(message)
+1638     if module and escape:
+1639         module = re.escape(module) + r"\Z"
+1640     if lineno_:
+1641         try:
+1642             lineno = int(lineno_)
+1643             if lineno < 0:
+1644                 raise ValueError("number is negative")
+1645         except ValueError as e:
+1646             raise UsageError(
+1647                 error_template.format(error=f"invalid lineno {lineno_!r}: {e}")
+1648             )
+1649     else:
+1650         lineno = 0
+1651     return action, message, category, module, lineno
+1652 
+1653 
+1654 def _resolve_warning_category(category: str) -> Type[Warning]:
+1655     """
+1656     Copied from warnings._getcategory, but changed so it lets exceptions (specially ImportErrors)
+1657     propagate so we can get access to their tracebacks (#9218).
+1658     """
+1659     __tracebackhide__ = True
+1660     if not category:
+1661         return Warning
+1662 
+1663     if "." not in category:
+1664         import builtins as m
+1665 
+1666         klass = category
+1667     else:
+1668         module, _, klass = category.rpartition(".")
+1669         m = __import__(module, None, None, [klass])
+1670     cat = getattr(m, klass)
+1671     if not issubclass(cat, Warning):
+1672         raise UsageError(f"{cat} is not a Warning subclass")
+1673     return cast(Type[Warning], cat)
+1674 
+1675 
+1676 def apply_warning_filters(
+1677     config_filters: Iterable[str], cmdline_filters: Iterable[str]
+1678 ) -> None:
+1679     """Applies pytest-configured filters to the warnings module"""
+1680     # Filters should have this precedence: cmdline options, config.
+1681     # Filters should be applied in the inverse order of precedence.
+1682     for arg in config_filters:
+1683         warnings.filterwarnings(*parse_warning_filter(arg, escape=False))
+1684 
+1685     for arg in cmdline_filters:
+1686         warnings.filterwarnings(*parse_warning_filter(arg, escape=True))
+1687 
+[end of src/_pytest/config/__init__.py]
+[start of src/_pytest/pathlib.py]
+1 import atexit
+2 import contextlib
+3 import fnmatch
+4 import importlib.util
+5 import itertools
+6 import os
+7 import shutil
+8 import sys
+9 import uuid
+10 import warnings
+11 from enum import Enum
+12 from errno import EBADF
+13 from errno import ELOOP
+14 from errno import ENOENT
+15 from errno import ENOTDIR
+16 from functools import partial
+17 from os.path import expanduser
+18 from os.path import expandvars
+19 from os.path import isabs
+20 from os.path import sep
+21 from pathlib import Path
+22 from pathlib import PurePath
+23 from posixpath import sep as posix_sep
+24 from types import ModuleType
+25 from typing import Callable
+26 from typing import Dict
+27 from typing import Iterable
+28 from typing import Iterator
+29 from typing import Optional
+30 from typing import Set
+31 from typing import TypeVar
+32 from typing import Union
+33 
+34 from _pytest.compat import assert_never
+35 from _pytest.outcomes import skip
+36 from _pytest.warning_types import PytestWarning
+37 
+38 LOCK_TIMEOUT = 60 * 60 * 24 * 3
+39 
+40 
+41 _AnyPurePath = TypeVar("_AnyPurePath", bound=PurePath)
+42 
+43 # The following function, variables and comments were
+44 # copied from cpython 3.9 Lib/pathlib.py file.
+45 
+46 # EBADF - guard against macOS `stat` throwing EBADF
+47 _IGNORED_ERRORS = (ENOENT, ENOTDIR, EBADF, ELOOP)
+48 
+49 _IGNORED_WINERRORS = (
+50     21,  # ERROR_NOT_READY - drive exists but is not accessible
+51     1921,  # ERROR_CANT_RESOLVE_FILENAME - fix for broken symlink pointing to itself
+52 )
+53 
+54 
+55 def _ignore_error(exception):
+56     return (
+57         getattr(exception, "errno", None) in _IGNORED_ERRORS
+58         or getattr(exception, "winerror", None) in _IGNORED_WINERRORS
+59     )
+60 
+61 
+62 def get_lock_path(path: _AnyPurePath) -> _AnyPurePath:
+63     return path.joinpath(".lock")
+64 
+65 
+66 def on_rm_rf_error(func, path: str, exc, *, start_path: Path) -> bool:
+67     """Handle known read-only errors during rmtree.
+68 
+69     The returned value is used only by our own tests.
+70     """
+71     exctype, excvalue = exc[:2]
+72 
+73     # Another process removed the file in the middle of the "rm_rf" (xdist for example).
+74     # More context: https://github.com/pytest-dev/pytest/issues/5974#issuecomment-543799018
+75     if isinstance(excvalue, FileNotFoundError):
+76         return False
+77 
+78     if not isinstance(excvalue, PermissionError):
+79         warnings.warn(
+80             PytestWarning(f"(rm_rf) error removing {path}\n{exctype}: {excvalue}")
+81         )
+82         return False
+83 
+84     if func not in (os.rmdir, os.remove, os.unlink):
+85         if func not in (os.open,):
+86             warnings.warn(
+87                 PytestWarning(
+88                     "(rm_rf) unknown function {} when removing {}:\n{}: {}".format(
+89                         func, path, exctype, excvalue
+90                     )
+91                 )
+92             )
+93         return False
+94 
+95     # Chmod + retry.
+96     import stat
+97 
+98     def chmod_rw(p: str) -> None:
+99         mode = os.stat(p).st_mode
+100         os.chmod(p, mode | stat.S_IRUSR | stat.S_IWUSR)
+101 
+102     # For files, we need to recursively go upwards in the directories to
+103     # ensure they all are also writable.
+104     p = Path(path)
+105     if p.is_file():
+106         for parent in p.parents:
+107             chmod_rw(str(parent))
+108             # Stop when we reach the original path passed to rm_rf.
+109             if parent == start_path:
+110                 break
+111     chmod_rw(str(path))
+112 
+113     func(path)
+114     return True
+115 
+116 
+117 def ensure_extended_length_path(path: Path) -> Path:
+118     """Get the extended-length version of a path (Windows).
+119 
+120     On Windows, by default, the maximum length of a path (MAX_PATH) is 260
+121     characters, and operations on paths longer than that fail. But it is possible
+122     to overcome this by converting the path to "extended-length" form before
+123     performing the operation:
+124     https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file#maximum-path-length-limitation
+125 
+126     On Windows, this function returns the extended-length absolute version of path.
+127     On other platforms it returns path unchanged.
+128     """
+129     if sys.platform.startswith("win32"):
+130         path = path.resolve()
+131         path = Path(get_extended_length_path_str(str(path)))
+132     return path
+133 
+134 
+135 def get_extended_length_path_str(path: str) -> str:
+136     """Convert a path to a Windows extended length path."""
+137     long_path_prefix = "\\\\?\\"
+138     unc_long_path_prefix = "\\\\?\\UNC\\"
+139     if path.startswith((long_path_prefix, unc_long_path_prefix)):
+140         return path
+141     # UNC
+142     if path.startswith("\\\\"):
+143         return unc_long_path_prefix + path[2:]
+144     return long_path_prefix + path
+145 
+146 
+147 def rm_rf(path: Path) -> None:
+148     """Remove the path contents recursively, even if some elements
+149     are read-only."""
+150     path = ensure_extended_length_path(path)
+151     onerror = partial(on_rm_rf_error, start_path=path)
+152     shutil.rmtree(str(path), onerror=onerror)
+153 
+154 
+155 def find_prefixed(root: Path, prefix: str) -> Iterator[Path]:
+156     """Find all elements in root that begin with the prefix, case insensitive."""
+157     l_prefix = prefix.lower()
+158     for x in root.iterdir():
+159         if x.name.lower().startswith(l_prefix):
+160             yield x
+161 
+162 
+163 def extract_suffixes(iter: Iterable[PurePath], prefix: str) -> Iterator[str]:
+164     """Return the parts of the paths following the prefix.
+165 
+166     :param iter: Iterator over path names.
+167     :param prefix: Expected prefix of the path names.
+168     """
+169     p_len = len(prefix)
+170     for p in iter:
+171         yield p.name[p_len:]
+172 
+173 
+174 def find_suffixes(root: Path, prefix: str) -> Iterator[str]:
+175     """Combine find_prefixes and extract_suffixes."""
+176     return extract_suffixes(find_prefixed(root, prefix), prefix)
+177 
+178 
+179 def parse_num(maybe_num) -> int:
+180     """Parse number path suffixes, returns -1 on error."""
+181     try:
+182         return int(maybe_num)
+183     except ValueError:
+184         return -1
+185 
+186 
+187 def _force_symlink(
+188     root: Path, target: Union[str, PurePath], link_to: Union[str, Path]
+189 ) -> None:
+190     """Helper to create the current symlink.
+191 
+192     It's full of race conditions that are reasonably OK to ignore
+193     for the context of best effort linking to the latest test run.
+194 
+195     The presumption being that in case of much parallelism
+196     the inaccuracy is going to be acceptable.
+197     """
+198     current_symlink = root.joinpath(target)
+199     try:
+200         current_symlink.unlink()
+201     except OSError:
+202         pass
+203     try:
+204         current_symlink.symlink_to(link_to)
+205     except Exception:
+206         pass
+207 
+208 
+209 def make_numbered_dir(root: Path, prefix: str, mode: int = 0o700) -> Path:
+210     """Create a directory with an increased number as suffix for the given prefix."""
+211     for i in range(10):
+212         # try up to 10 times to create the folder
+213         max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+214         new_number = max_existing + 1
+215         new_path = root.joinpath(f"{prefix}{new_number}")
+216         try:
+217             new_path.mkdir(mode=mode)
+218         except Exception:
+219             pass
+220         else:
+221             _force_symlink(root, prefix + "current", new_path)
+222             return new_path
+223     else:
+224         raise OSError(
+225             "could not create numbered dir with prefix "
+226             "{prefix} in {root} after 10 tries".format(prefix=prefix, root=root)
+227         )
+228 
+229 
+230 def create_cleanup_lock(p: Path) -> Path:
+231     """Create a lock to prevent premature folder cleanup."""
+232     lock_path = get_lock_path(p)
+233     try:
+234         fd = os.open(str(lock_path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+235     except FileExistsError as e:
+236         raise OSError(f"cannot create lockfile in {p}") from e
+237     else:
+238         pid = os.getpid()
+239         spid = str(pid).encode()
+240         os.write(fd, spid)
+241         os.close(fd)
+242         if not lock_path.is_file():
+243             raise OSError("lock path got renamed after successful creation")
+244         return lock_path
+245 
+246 
+247 def register_cleanup_lock_removal(lock_path: Path, register=atexit.register):
+248     """Register a cleanup function for removing a lock, by default on atexit."""
+249     pid = os.getpid()
+250 
+251     def cleanup_on_exit(lock_path: Path = lock_path, original_pid: int = pid) -> None:
+252         current_pid = os.getpid()
+253         if current_pid != original_pid:
+254             # fork
+255             return
+256         try:
+257             lock_path.unlink()
+258         except OSError:
+259             pass
+260 
+261     return register(cleanup_on_exit)
+262 
+263 
+264 def maybe_delete_a_numbered_dir(path: Path) -> None:
+265     """Remove a numbered directory if its lock can be obtained and it does
+266     not seem to be in use."""
+267     path = ensure_extended_length_path(path)
+268     lock_path = None
+269     try:
+270         lock_path = create_cleanup_lock(path)
+271         parent = path.parent
+272 
+273         garbage = parent.joinpath(f"garbage-{uuid.uuid4()}")
+274         path.rename(garbage)
+275         rm_rf(garbage)
+276     except OSError:
+277         #  known races:
+278         #  * other process did a cleanup at the same time
+279         #  * deletable folder was found
+280         #  * process cwd (Windows)
+281         return
+282     finally:
+283         # If we created the lock, ensure we remove it even if we failed
+284         # to properly remove the numbered dir.
+285         if lock_path is not None:
+286             try:
+287                 lock_path.unlink()
+288             except OSError:
+289                 pass
+290 
+291 
+292 def ensure_deletable(path: Path, consider_lock_dead_if_created_before: float) -> bool:
+293     """Check if `path` is deletable based on whether the lock file is expired."""
+294     if path.is_symlink():
+295         return False
+296     lock = get_lock_path(path)
+297     try:
+298         if not lock.is_file():
+299             return True
+300     except OSError:
+301         # we might not have access to the lock file at all, in this case assume
+302         # we don't have access to the entire directory (#7491).
+303         return False
+304     try:
+305         lock_time = lock.stat().st_mtime
+306     except Exception:
+307         return False
+308     else:
+309         if lock_time < consider_lock_dead_if_created_before:
+310             # We want to ignore any errors while trying to remove the lock such as:
+311             # - PermissionDenied, like the file permissions have changed since the lock creation;
+312             # - FileNotFoundError, in case another pytest process got here first;
+313             # and any other cause of failure.
+314             with contextlib.suppress(OSError):
+315                 lock.unlink()
+316                 return True
+317         return False
+318 
+319 
+320 def try_cleanup(path: Path, consider_lock_dead_if_created_before: float) -> None:
+321     """Try to cleanup a folder if we can ensure it's deletable."""
+322     if ensure_deletable(path, consider_lock_dead_if_created_before):
+323         maybe_delete_a_numbered_dir(path)
+324 
+325 
+326 def cleanup_candidates(root: Path, prefix: str, keep: int) -> Iterator[Path]:
+327     """List candidates for numbered directories to be removed - follows py.path."""
+328     max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+329     max_delete = max_existing - keep
+330     paths = find_prefixed(root, prefix)
+331     paths, paths2 = itertools.tee(paths)
+332     numbers = map(parse_num, extract_suffixes(paths2, prefix))
+333     for path, number in zip(paths, numbers):
+334         if number <= max_delete:
+335             yield path
+336 
+337 
+338 def cleanup_numbered_dir(
+339     root: Path, prefix: str, keep: int, consider_lock_dead_if_created_before: float
+340 ) -> None:
+341     """Cleanup for lock driven numbered directories."""
+342     for path in cleanup_candidates(root, prefix, keep):
+343         try_cleanup(path, consider_lock_dead_if_created_before)
+344     for path in root.glob("garbage-*"):
+345         try_cleanup(path, consider_lock_dead_if_created_before)
+346 
+347 
+348 def make_numbered_dir_with_cleanup(
+349     root: Path,
+350     prefix: str,
+351     keep: int,
+352     lock_timeout: float,
+353     mode: int,
+354 ) -> Path:
+355     """Create a numbered dir with a cleanup lock and remove old ones."""
+356     e = None
+357     for i in range(10):
+358         try:
+359             p = make_numbered_dir(root, prefix, mode)
+360             lock_path = create_cleanup_lock(p)
+361             register_cleanup_lock_removal(lock_path)
+362         except Exception as exc:
+363             e = exc
+364         else:
+365             consider_lock_dead_if_created_before = p.stat().st_mtime - lock_timeout
+366             # Register a cleanup for program exit
+367             atexit.register(
+368                 cleanup_numbered_dir,
+369                 root,
+370                 prefix,
+371                 keep,
+372                 consider_lock_dead_if_created_before,
+373             )
+374             return p
+375     assert e is not None
+376     raise e
+377 
+378 
+379 def resolve_from_str(input: str, rootpath: Path) -> Path:
+380     input = expanduser(input)
+381     input = expandvars(input)
+382     if isabs(input):
+383         return Path(input)
+384     else:
+385         return rootpath.joinpath(input)
+386 
+387 
+388 def fnmatch_ex(pattern: str, path: Union[str, "os.PathLike[str]"]) -> bool:
+389     """A port of FNMatcher from py.path.common which works with PurePath() instances.
+390 
+391     The difference between this algorithm and PurePath.match() is that the
+392     latter matches "**" glob expressions for each part of the path, while
+393     this algorithm uses the whole path instead.
+394 
+395     For example:
+396         "tests/foo/bar/doc/test_foo.py" matches pattern "tests/**/doc/test*.py"
+397         with this algorithm, but not with PurePath.match().
+398 
+399     This algorithm was ported to keep backward-compatibility with existing
+400     settings which assume paths match according this logic.
+401 
+402     References:
+403     * https://bugs.python.org/issue29249
+404     * https://bugs.python.org/issue34731
+405     """
+406     path = PurePath(path)
+407     iswin32 = sys.platform.startswith("win")
+408 
+409     if iswin32 and sep not in pattern and posix_sep in pattern:
+410         # Running on Windows, the pattern has no Windows path separators,
+411         # and the pattern has one or more Posix path separators. Replace
+412         # the Posix path separators with the Windows path separator.
+413         pattern = pattern.replace(posix_sep, sep)
+414 
+415     if sep not in pattern:
+416         name = path.name
+417     else:
+418         name = str(path)
+419         if path.is_absolute() and not os.path.isabs(pattern):
+420             pattern = f"*{os.sep}{pattern}"
+421     return fnmatch.fnmatch(name, pattern)
+422 
+423 
+424 def parts(s: str) -> Set[str]:
+425     parts = s.split(sep)
+426     return {sep.join(parts[: i + 1]) or sep for i in range(len(parts))}
+427 
+428 
+429 def symlink_or_skip(src, dst, **kwargs):
+430     """Make a symlink, or skip the test in case symlinks are not supported."""
+431     try:
+432         os.symlink(str(src), str(dst), **kwargs)
+433     except OSError as e:
+434         skip(f"symlinks not supported: {e}")
+435 
+436 
+437 class ImportMode(Enum):
+438     """Possible values for `mode` parameter of `import_path`."""
+439 
+440     prepend = "prepend"
+441     append = "append"
+442     importlib = "importlib"
+443 
+444 
+445 class ImportPathMismatchError(ImportError):
+446     """Raised on import_path() if there is a mismatch of __file__'s.
+447 
+448     This can happen when `import_path` is called multiple times with different filenames that has
+449     the same basename but reside in packages
+450     (for example "/tests1/test_foo.py" and "/tests2/test_foo.py").
+451     """
+452 
+453 
+454 def import_path(
+455     p: Union[str, "os.PathLike[str]"],
+456     *,
+457     mode: Union[str, ImportMode] = ImportMode.prepend,
+458     root: Path,
+459 ) -> ModuleType:
+460     """Import and return a module from the given path, which can be a file (a module) or
+461     a directory (a package).
+462 
+463     The import mechanism used is controlled by the `mode` parameter:
+464 
+465     * `mode == ImportMode.prepend`: the directory containing the module (or package, taking
+466       `__init__.py` files into account) will be put at the *start* of `sys.path` before
+467       being imported with `__import__.
+468 
+469     * `mode == ImportMode.append`: same as `prepend`, but the directory will be appended
+470       to the end of `sys.path`, if not already in `sys.path`.
+471 
+472     * `mode == ImportMode.importlib`: uses more fine control mechanisms provided by `importlib`
+473       to import the module, which avoids having to use `__import__` and muck with `sys.path`
+474       at all. It effectively allows having same-named test modules in different places.
+475 
+476     :param root:
+477         Used as an anchor when mode == ImportMode.importlib to obtain
+478         a unique name for the module being imported so it can safely be stored
+479         into ``sys.modules``.
+480 
+481     :raises ImportPathMismatchError:
+482         If after importing the given `path` and the module `__file__`
+483         are different. Only raised in `prepend` and `append` modes.
+484     """
+485     mode = ImportMode(mode)
+486 
+487     path = Path(p)
+488 
+489     if not path.exists():
+490         raise ImportError(path)
+491 
+492     if mode is ImportMode.importlib:
+493         module_name = module_name_from_path(path, root)
+494 
+495         for meta_importer in sys.meta_path:
+496             spec = meta_importer.find_spec(module_name, [str(path.parent)])
+497             if spec is not None:
+498                 break
+499         else:
+500             spec = importlib.util.spec_from_file_location(module_name, str(path))
+501 
+502         if spec is None:
+503             raise ImportError(f"Can't find module {module_name} at location {path}")
+504         mod = importlib.util.module_from_spec(spec)
+505         sys.modules[module_name] = mod
+506         spec.loader.exec_module(mod)  # type: ignore[union-attr]
+507         insert_missing_modules(sys.modules, module_name)
+508         return mod
+509 
+510     pkg_path = resolve_package_path(path)
+511     if pkg_path is not None:
+512         pkg_root = pkg_path.parent
+513         names = list(path.with_suffix("").relative_to(pkg_root).parts)
+514         if names[-1] == "__init__":
+515             names.pop()
+516         module_name = ".".join(names)
+517     else:
+518         pkg_root = path.parent
+519         module_name = path.stem
+520 
+521     # Change sys.path permanently: restoring it at the end of this function would cause surprising
+522     # problems because of delayed imports: for example, a conftest.py file imported by this function
+523     # might have local imports, which would fail at runtime if we restored sys.path.
+524     if mode is ImportMode.append:
+525         if str(pkg_root) not in sys.path:
+526             sys.path.append(str(pkg_root))
+527     elif mode is ImportMode.prepend:
+528         if str(pkg_root) != sys.path[0]:
+529             sys.path.insert(0, str(pkg_root))
+530     else:
+531         assert_never(mode)
+532 
+533     importlib.import_module(module_name)
+534 
+535     mod = sys.modules[module_name]
+536     if path.name == "__init__.py":
+537         return mod
+538 
+539     ignore = os.environ.get("PY_IGNORE_IMPORTMISMATCH", "")
+540     if ignore != "1":
+541         module_file = mod.__file__
+542         if module_file.endswith((".pyc", ".pyo")):
+543             module_file = module_file[:-1]
+544         if module_file.endswith(os.path.sep + "__init__.py"):
+545             module_file = module_file[: -(len(os.path.sep + "__init__.py"))]
+546 
+547         try:
+548             is_same = _is_same(str(path), module_file)
+549         except FileNotFoundError:
+550             is_same = False
+551 
+552         if not is_same:
+553             raise ImportPathMismatchError(module_name, module_file, path)
+554 
+555     return mod
+556 
+557 
+558 # Implement a special _is_same function on Windows which returns True if the two filenames
+559 # compare equal, to circumvent os.path.samefile returning False for mounts in UNC (#7678).
+560 if sys.platform.startswith("win"):
+561 
+562     def _is_same(f1: str, f2: str) -> bool:
+563         return Path(f1) == Path(f2) or os.path.samefile(f1, f2)
+564 
+565 
+566 else:
+567 
+568     def _is_same(f1: str, f2: str) -> bool:
+569         return os.path.samefile(f1, f2)
+570 
+571 
+572 def module_name_from_path(path: Path, root: Path) -> str:
+573     """
+574     Return a dotted module name based on the given path, anchored on root.
+575 
+576     For example: path="projects/src/tests/test_foo.py" and root="/projects", the
+577     resulting module name will be "src.tests.test_foo".
+578     """
+579     path = path.with_suffix("")
+580     try:
+581         relative_path = path.relative_to(root)
+582     except ValueError:
+583         # If we can't get a relative path to root, use the full path, except
+584         # for the first part ("d:\\" or "/" depending on the platform, for example).
+585         path_parts = path.parts[1:]
+586     else:
+587         # Use the parts for the relative path to the root path.
+588         path_parts = relative_path.parts
+589 
+590     return ".".join(path_parts)
+591 
+592 
+593 def insert_missing_modules(modules: Dict[str, ModuleType], module_name: str) -> None:
+594     """
+595     Used by ``import_path`` to create intermediate modules when using mode=importlib.
+596 
+597     When we want to import a module as "src.tests.test_foo" for example, we need
+598     to create empty modules "src" and "src.tests" after inserting "src.tests.test_foo",
+599     otherwise "src.tests.test_foo" is not importable by ``__import__``.
+600     """
+601     module_parts = module_name.split(".")
+602     while module_name:
+603         if module_name not in modules:
+604             module = ModuleType(
+605                 module_name,
+606                 doc="Empty module created by pytest's importmode=importlib.",
+607             )
+608             modules[module_name] = module
+609         module_parts.pop(-1)
+610         module_name = ".".join(module_parts)
+611 
+612 
+613 def resolve_package_path(path: Path) -> Optional[Path]:
+614     """Return the Python package path by looking for the last
+615     directory upwards which still contains an __init__.py.
+616 
+617     Returns None if it can not be determined.
+618     """
+619     result = None
+620     for parent in itertools.chain((path,), path.parents):
+621         if parent.is_dir():
+622             if not parent.joinpath("__init__.py").is_file():
+623                 break
+624             if not parent.name.isidentifier():
+625                 break
+626             result = parent
+627     return result
+628 
+629 
+630 def visit(
+631     path: Union[str, "os.PathLike[str]"], recurse: Callable[["os.DirEntry[str]"], bool]
+632 ) -> Iterator["os.DirEntry[str]"]:
+633     """Walk a directory recursively, in breadth-first order.
+634 
+635     Entries at each directory level are sorted.
+636     """
+637 
+638     # Skip entries with symlink loops and other brokenness, so the caller doesn't
+639     # have to deal with it.
+640     entries = []
+641     for entry in os.scandir(path):
+642         try:
+643             entry.is_file()
+644         except OSError as err:
+645             if _ignore_error(err):
+646                 continue
+647             raise
+648         entries.append(entry)
+649 
+650     entries.sort(key=lambda entry: entry.name)
+651 
+652     yield from entries
+653 
+654     for entry in entries:
+655         if entry.is_dir() and recurse(entry):
+656             yield from visit(entry.path, recurse)
+657 
+658 
+659 def absolutepath(path: Union[Path, str]) -> Path:
+660     """Convert a path to an absolute path using os.path.abspath.
+661 
+662     Prefer this over Path.resolve() (see #6523).
+663     Prefer this over Path.absolute() (not public, doesn't normalize).
+664     """
+665     return Path(os.path.abspath(str(path)))
+666 
+667 
+668 def commonpath(path1: Path, path2: Path) -> Optional[Path]:
+669     """Return the common part shared with the other path, or None if there is
+670     no common part.
+671 
+672     If one path is relative and one is absolute, returns None.
+673     """
+674     try:
+675         return Path(os.path.commonpath((str(path1), str(path2))))
+676     except ValueError:
+677         return None
+678 
+679 
+680 def bestrelpath(directory: Path, dest: Path) -> str:
+681     """Return a string which is a relative path from directory to dest such
+682     that directory/bestrelpath == dest.
+683 
+684     The paths must be either both absolute or both relative.
+685 
+686     If no such path can be determined, returns dest.
+687     """
+688     assert isinstance(directory, Path)
+689     assert isinstance(dest, Path)
+690     if dest == directory:
+691         return os.curdir
+692     # Find the longest common directory.
+693     base = commonpath(directory, dest)
+694     # Can be the case on Windows for two absolute paths on different drives.
+695     # Can be the case for two relative paths without common prefix.
+696     # Can be the case for a relative path and an absolute path.
+697     if not base:
+698         return str(dest)
+699     reldirectory = directory.relative_to(base)
+700     reldest = dest.relative_to(base)
+701     return os.path.join(
+702         # Back from directory to base.
+703         *([os.pardir] * len(reldirectory.parts)),
+704         # Forward from base to dest.
+705         *reldest.parts,
+706     )
+707 
+708 
+709 # Originates from py. path.local.copy(), with siginficant trims and adjustments.
+710 # TODO(py38): Replace with shutil.copytree(..., symlinks=True, dirs_exist_ok=True)
+711 def copytree(source: Path, target: Path) -> None:
+712     """Recursively copy a source directory to target."""
+713     assert source.is_dir()
+714     for entry in visit(source, recurse=lambda entry: not entry.is_symlink()):
+715         x = Path(entry)
+716         relpath = x.relative_to(source)
+717         newx = target / relpath
+718         newx.parent.mkdir(exist_ok=True)
+719         if x.is_symlink():
+720             newx.symlink_to(os.readlink(x))
+721         elif x.is_file():
+722             shutil.copyfile(x, newx)
+723         elif x.is_dir():
+724             newx.mkdir(exist_ok=True)
+725 
+[end of src/_pytest/pathlib.py]
+[start of src/_pytest/terminal.py]
+1 """Terminal reporting of the full testing process.
+2 
+3 This is a good source for looking at the various reporting hooks.
+4 """
+5 import argparse
+6 import datetime
+7 import inspect
+8 import platform
+9 import sys
+10 import warnings
+11 from collections import Counter
+12 from functools import partial
+13 from pathlib import Path
+14 from typing import Any
+15 from typing import Callable
+16 from typing import cast
+17 from typing import ClassVar
+18 from typing import Dict
+19 from typing import Generator
+20 from typing import List
+21 from typing import Mapping
+22 from typing import Optional
+23 from typing import Sequence
+24 from typing import Set
+25 from typing import TextIO
+26 from typing import Tuple
+27 from typing import TYPE_CHECKING
+28 from typing import Union
+29 
+30 import attr
+31 import pluggy
+32 
+33 import _pytest._version
+34 from _pytest import nodes
+35 from _pytest import timing
+36 from _pytest._code import ExceptionInfo
+37 from _pytest._code.code import ExceptionRepr
+38 from _pytest._io.wcwidth import wcswidth
+39 from _pytest.compat import final
+40 from _pytest.config import _PluggyPlugin
+41 from _pytest.config import Config
+42 from _pytest.config import ExitCode
+43 from _pytest.config import hookimpl
+44 from _pytest.config.argparsing import Parser
+45 from _pytest.nodes import Item
+46 from _pytest.nodes import Node
+47 from _pytest.pathlib import absolutepath
+48 from _pytest.pathlib import bestrelpath
+49 from _pytest.reports import BaseReport
+50 from _pytest.reports import CollectReport
+51 from _pytest.reports import TestReport
+52 
+53 if TYPE_CHECKING:
+54     from typing_extensions import Literal
+55 
+56     from _pytest.main import Session
+57 
+58 
+59 REPORT_COLLECTING_RESOLUTION = 0.5
+60 
+61 KNOWN_TYPES = (
+62     "failed",
+63     "passed",
+64     "skipped",
+65     "deselected",
+66     "xfailed",
+67     "xpassed",
+68     "warnings",
+69     "error",
+70 )
+71 
+72 _REPORTCHARS_DEFAULT = "fE"
+73 
+74 
+75 class MoreQuietAction(argparse.Action):
+76     """A modified copy of the argparse count action which counts down and updates
+77     the legacy quiet attribute at the same time.
+78 
+79     Used to unify verbosity handling.
+80     """
+81 
+82     def __init__(
+83         self,
+84         option_strings: Sequence[str],
+85         dest: str,
+86         default: object = None,
+87         required: bool = False,
+88         help: Optional[str] = None,
+89     ) -> None:
+90         super().__init__(
+91             option_strings=option_strings,
+92             dest=dest,
+93             nargs=0,
+94             default=default,
+95             required=required,
+96             help=help,
+97         )
+98 
+99     def __call__(
+100         self,
+101         parser: argparse.ArgumentParser,
+102         namespace: argparse.Namespace,
+103         values: Union[str, Sequence[object], None],
+104         option_string: Optional[str] = None,
+105     ) -> None:
+106         new_count = getattr(namespace, self.dest, 0) - 1
+107         setattr(namespace, self.dest, new_count)
+108         # todo Deprecate config.quiet
+109         namespace.quiet = getattr(namespace, "quiet", 0) + 1
+110 
+111 
+112 def pytest_addoption(parser: Parser) -> None:
+113     group = parser.getgroup("terminal reporting", "reporting", after="general")
+114     group._addoption(
+115         "-v",
+116         "--verbose",
+117         action="count",
+118         default=0,
+119         dest="verbose",
+120         help="increase verbosity.",
+121     )
+122     group._addoption(
+123         "--no-header",
+124         action="store_true",
+125         default=False,
+126         dest="no_header",
+127         help="disable header",
+128     )
+129     group._addoption(
+130         "--no-summary",
+131         action="store_true",
+132         default=False,
+133         dest="no_summary",
+134         help="disable summary",
+135     )
+136     group._addoption(
+137         "-q",
+138         "--quiet",
+139         action=MoreQuietAction,
+140         default=0,
+141         dest="verbose",
+142         help="decrease verbosity.",
+143     )
+144     group._addoption(
+145         "--verbosity",
+146         dest="verbose",
+147         type=int,
+148         default=0,
+149         help="set verbosity. Default is 0.",
+150     )
+151     group._addoption(
+152         "-r",
+153         action="store",
+154         dest="reportchars",
+155         default=_REPORTCHARS_DEFAULT,
+156         metavar="chars",
+157         help="show extra test summary info as specified by chars: (f)ailed, "
+158         "(E)rror, (s)kipped, (x)failed, (X)passed, "
+159         "(p)assed, (P)assed with output, (a)ll except passed (p/P), or (A)ll. "
+160         "(w)arnings are enabled by default (see --disable-warnings), "
+161         "'N' can be used to reset the list. (default: 'fE').",
+162     )
+163     group._addoption(
+164         "--disable-warnings",
+165         "--disable-pytest-warnings",
+166         default=False,
+167         dest="disable_warnings",
+168         action="store_true",
+169         help="disable warnings summary",
+170     )
+171     group._addoption(
+172         "-l",
+173         "--showlocals",
+174         action="store_true",
+175         dest="showlocals",
+176         default=False,
+177         help="show locals in tracebacks (disabled by default).",
+178     )
+179     group._addoption(
+180         "--tb",
+181         metavar="style",
+182         action="store",
+183         dest="tbstyle",
+184         default="auto",
+185         choices=["auto", "long", "short", "no", "line", "native"],
+186         help="traceback print mode (auto/long/short/line/native/no).",
+187     )
+188     group._addoption(
+189         "--show-capture",
+190         action="store",
+191         dest="showcapture",
+192         choices=["no", "stdout", "stderr", "log", "all"],
+193         default="all",
+194         help="Controls how captured stdout/stderr/log is shown on failed tests. "
+195         "Default is 'all'.",
+196     )
+197     group._addoption(
+198         "--fulltrace",
+199         "--full-trace",
+200         action="store_true",
+201         default=False,
+202         help="don't cut any tracebacks (default is to cut).",
+203     )
+204     group._addoption(
+205         "--color",
+206         metavar="color",
+207         action="store",
+208         dest="color",
+209         default="auto",
+210         choices=["yes", "no", "auto"],
+211         help="color terminal output (yes/no/auto).",
+212     )
+213     group._addoption(
+214         "--code-highlight",
+215         default="yes",
+216         choices=["yes", "no"],
+217         help="Whether code should be highlighted (only if --color is also enabled)",
+218     )
+219 
+220     parser.addini(
+221         "console_output_style",
+222         help='console output: "classic", or with additional progress information ("progress" (percentage) | "count").',
+223         default="progress",
+224     )
+225 
+226 
+227 def pytest_configure(config: Config) -> None:
+228     reporter = TerminalReporter(config, sys.stdout)
+229     config.pluginmanager.register(reporter, "terminalreporter")
+230     if config.option.debug or config.option.traceconfig:
+231 
+232         def mywriter(tags, args):
+233             msg = " ".join(map(str, args))
+234             reporter.write_line("[traceconfig] " + msg)
+235 
+236         config.trace.root.setprocessor("pytest:config", mywriter)
+237 
+238 
+239 def getreportopt(config: Config) -> str:
+240     reportchars: str = config.option.reportchars
+241 
+242     old_aliases = {"F", "S"}
+243     reportopts = ""
+244     for char in reportchars:
+245         if char in old_aliases:
+246             char = char.lower()
+247         if char == "a":
+248             reportopts = "sxXEf"
+249         elif char == "A":
+250             reportopts = "PpsxXEf"
+251         elif char == "N":
+252             reportopts = ""
+253         elif char not in reportopts:
+254             reportopts += char
+255 
+256     if not config.option.disable_warnings and "w" not in reportopts:
+257         reportopts = "w" + reportopts
+258     elif config.option.disable_warnings and "w" in reportopts:
+259         reportopts = reportopts.replace("w", "")
+260 
+261     return reportopts
+262 
+263 
+264 @hookimpl(trylast=True)  # after _pytest.runner
+265 def pytest_report_teststatus(report: BaseReport) -> Tuple[str, str, str]:
+266     letter = "F"
+267     if report.passed:
+268         letter = "."
+269     elif report.skipped:
+270         letter = "s"
+271 
+272     outcome: str = report.outcome
+273     if report.when in ("collect", "setup", "teardown") and outcome == "failed":
+274         outcome = "error"
+275         letter = "E"
+276 
+277     return outcome, letter, outcome.upper()
+278 
+279 
+280 @attr.s(auto_attribs=True)
+281 class WarningReport:
+282     """Simple structure to hold warnings information captured by ``pytest_warning_recorded``.
+283 
+284     :ivar str message:
+285         User friendly message about the warning.
+286     :ivar str|None nodeid:
+287         nodeid that generated the warning (see ``get_location``).
+288     :ivar tuple fslocation:
+289         File system location of the source of the warning (see ``get_location``).
+290     """
+291 
+292     message: str
+293     nodeid: Optional[str] = None
+294     fslocation: Optional[Tuple[str, int]] = None
+295 
+296     count_towards_summary: ClassVar = True
+297 
+298     def get_location(self, config: Config) -> Optional[str]:
+299         """Return the more user-friendly information about the location of a warning, or None."""
+300         if self.nodeid:
+301             return self.nodeid
+302         if self.fslocation:
+303             filename, linenum = self.fslocation
+304             relpath = bestrelpath(config.invocation_params.dir, absolutepath(filename))
+305             return f"{relpath}:{linenum}"
+306         return None
+307 
+308 
+309 @final
+310 class TerminalReporter:
+311     def __init__(self, config: Config, file: Optional[TextIO] = None) -> None:
+312         import _pytest.config
+313 
+314         self.config = config
+315         self._numcollected = 0
+316         self._session: Optional[Session] = None
+317         self._showfspath: Optional[bool] = None
+318 
+319         self.stats: Dict[str, List[Any]] = {}
+320         self._main_color: Optional[str] = None
+321         self._known_types: Optional[List[str]] = None
+322         self.startpath = config.invocation_params.dir
+323         if file is None:
+324             file = sys.stdout
+325         self._tw = _pytest.config.create_terminal_writer(config, file)
+326         self._screen_width = self._tw.fullwidth
+327         self.currentfspath: Union[None, Path, str, int] = None
+328         self.reportchars = getreportopt(config)
+329         self.hasmarkup = self._tw.hasmarkup
+330         self.isatty = file.isatty()
+331         self._progress_nodeids_reported: Set[str] = set()
+332         self._show_progress_info = self._determine_show_progress_info()
+333         self._collect_report_last_write: Optional[float] = None
+334         self._already_displayed_warnings: Optional[int] = None
+335         self._keyboardinterrupt_memo: Optional[ExceptionRepr] = None
+336 
+337     def _determine_show_progress_info(self) -> "Literal['progress', 'count', False]":
+338         """Return whether we should display progress information based on the current config."""
+339         # do not show progress if we are not capturing output (#3038)
+340         if self.config.getoption("capture", "no") == "no":
+341             return False
+342         # do not show progress if we are showing fixture setup/teardown
+343         if self.config.getoption("setupshow", False):
+344             return False
+345         cfg: str = self.config.getini("console_output_style")
+346         if cfg == "progress":
+347             return "progress"
+348         elif cfg == "count":
+349             return "count"
+350         else:
+351             return False
+352 
+353     @property
+354     def verbosity(self) -> int:
+355         verbosity: int = self.config.option.verbose
+356         return verbosity
+357 
+358     @property
+359     def showheader(self) -> bool:
+360         return self.verbosity >= 0
+361 
+362     @property
+363     def no_header(self) -> bool:
+364         return bool(self.config.option.no_header)
+365 
+366     @property
+367     def no_summary(self) -> bool:
+368         return bool(self.config.option.no_summary)
+369 
+370     @property
+371     def showfspath(self) -> bool:
+372         if self._showfspath is None:
+373             return self.verbosity >= 0
+374         return self._showfspath
+375 
+376     @showfspath.setter
+377     def showfspath(self, value: Optional[bool]) -> None:
+378         self._showfspath = value
+379 
+380     @property
+381     def showlongtestinfo(self) -> bool:
+382         return self.verbosity > 0
+383 
+384     def hasopt(self, char: str) -> bool:
+385         char = {"xfailed": "x", "skipped": "s"}.get(char, char)
+386         return char in self.reportchars
+387 
+388     def write_fspath_result(self, nodeid: str, res, **markup: bool) -> None:
+389         fspath = self.config.rootpath / nodeid.split("::")[0]
+390         if self.currentfspath is None or fspath != self.currentfspath:
+391             if self.currentfspath is not None and self._show_progress_info:
+392                 self._write_progress_information_filling_space()
+393             self.currentfspath = fspath
+394             relfspath = bestrelpath(self.startpath, fspath)
+395             self._tw.line()
+396             self._tw.write(relfspath + " ")
+397         self._tw.write(res, flush=True, **markup)
+398 
+399     def write_ensure_prefix(self, prefix: str, extra: str = "", **kwargs) -> None:
+400         if self.currentfspath != prefix:
+401             self._tw.line()
+402             self.currentfspath = prefix
+403             self._tw.write(prefix)
+404         if extra:
+405             self._tw.write(extra, **kwargs)
+406             self.currentfspath = -2
+407 
+408     def ensure_newline(self) -> None:
+409         if self.currentfspath:
+410             self._tw.line()
+411             self.currentfspath = None
+412 
+413     def write(self, content: str, *, flush: bool = False, **markup: bool) -> None:
+414         self._tw.write(content, flush=flush, **markup)
+415 
+416     def flush(self) -> None:
+417         self._tw.flush()
+418 
+419     def write_line(self, line: Union[str, bytes], **markup: bool) -> None:
+420         if not isinstance(line, str):
+421             line = str(line, errors="replace")
+422         self.ensure_newline()
+423         self._tw.line(line, **markup)
+424 
+425     def rewrite(self, line: str, **markup: bool) -> None:
+426         """Rewinds the terminal cursor to the beginning and writes the given line.
+427 
+428         :param erase:
+429             If True, will also add spaces until the full terminal width to ensure
+430             previous lines are properly erased.
+431 
+432         The rest of the keyword arguments are markup instructions.
+433         """
+434         erase = markup.pop("erase", False)
+435         if erase:
+436             fill_count = self._tw.fullwidth - len(line) - 1
+437             fill = " " * fill_count
+438         else:
+439             fill = ""
+440         line = str(line)
+441         self._tw.write("\r" + line + fill, **markup)
+442 
+443     def write_sep(
+444         self,
+445         sep: str,
+446         title: Optional[str] = None,
+447         fullwidth: Optional[int] = None,
+448         **markup: bool,
+449     ) -> None:
+450         self.ensure_newline()
+451         self._tw.sep(sep, title, fullwidth, **markup)
+452 
+453     def section(self, title: str, sep: str = "=", **kw: bool) -> None:
+454         self._tw.sep(sep, title, **kw)
+455 
+456     def line(self, msg: str, **kw: bool) -> None:
+457         self._tw.line(msg, **kw)
+458 
+459     def _add_stats(self, category: str, items: Sequence[Any]) -> None:
+460         set_main_color = category not in self.stats
+461         self.stats.setdefault(category, []).extend(items)
+462         if set_main_color:
+463             self._set_main_color()
+464 
+465     def pytest_internalerror(self, excrepr: ExceptionRepr) -> bool:
+466         for line in str(excrepr).split("\n"):
+467             self.write_line("INTERNALERROR> " + line)
+468         return True
+469 
+470     def pytest_warning_recorded(
+471         self,
+472         warning_message: warnings.WarningMessage,
+473         nodeid: str,
+474     ) -> None:
+475         from _pytest.warnings import warning_record_to_str
+476 
+477         fslocation = warning_message.filename, warning_message.lineno
+478         message = warning_record_to_str(warning_message)
+479 
+480         warning_report = WarningReport(
+481             fslocation=fslocation, message=message, nodeid=nodeid
+482         )
+483         self._add_stats("warnings", [warning_report])
+484 
+485     def pytest_plugin_registered(self, plugin: _PluggyPlugin) -> None:
+486         if self.config.option.traceconfig:
+487             msg = f"PLUGIN registered: {plugin}"
+488             # XXX This event may happen during setup/teardown time
+489             #     which unfortunately captures our output here
+490             #     which garbles our output if we use self.write_line.
+491             self.write_line(msg)
+492 
+493     def pytest_deselected(self, items: Sequence[Item]) -> None:
+494         self._add_stats("deselected", items)
+495 
+496     def pytest_runtest_logstart(
+497         self, nodeid: str, location: Tuple[str, Optional[int], str]
+498     ) -> None:
+499         # Ensure that the path is printed before the
+500         # 1st test of a module starts running.
+501         if self.showlongtestinfo:
+502             line = self._locationline(nodeid, *location)
+503             self.write_ensure_prefix(line, "")
+504             self.flush()
+505         elif self.showfspath:
+506             self.write_fspath_result(nodeid, "")
+507             self.flush()
+508 
+509     def pytest_runtest_logreport(self, report: TestReport) -> None:
+510         self._tests_ran = True
+511         rep = report
+512         res: Tuple[
+513             str, str, Union[str, Tuple[str, Mapping[str, bool]]]
+514         ] = self.config.hook.pytest_report_teststatus(report=rep, config=self.config)
+515         category, letter, word = res
+516         if not isinstance(word, tuple):
+517             markup = None
+518         else:
+519             word, markup = word
+520         self._add_stats(category, [rep])
+521         if not letter and not word:
+522             # Probably passed setup/teardown.
+523             return
+524         running_xdist = hasattr(rep, "node")
+525         if markup is None:
+526             was_xfail = hasattr(report, "wasxfail")
+527             if rep.passed and not was_xfail:
+528                 markup = {"green": True}
+529             elif rep.passed and was_xfail:
+530                 markup = {"yellow": True}
+531             elif rep.failed:
+532                 markup = {"red": True}
+533             elif rep.skipped:
+534                 markup = {"yellow": True}
+535             else:
+536                 markup = {}
+537         if self.verbosity <= 0:
+538             self._tw.write(letter, **markup)
+539         else:
+540             self._progress_nodeids_reported.add(rep.nodeid)
+541             line = self._locationline(rep.nodeid, *rep.location)
+542             if not running_xdist:
+543                 self.write_ensure_prefix(line, word, **markup)
+544                 if rep.skipped or hasattr(report, "wasxfail"):
+545                     available_width = (
+546                         (self._tw.fullwidth - self._tw.width_of_current_line)
+547                         - len(" [100%]")
+548                         - 1
+549                     )
+550                     reason = _get_raw_skip_reason(rep)
+551                     reason_ = _format_trimmed(" ({})", reason, available_width)
+552                     if reason and reason_ is not None:
+553                         self._tw.write(reason_)
+554                 if self._show_progress_info:
+555                     self._write_progress_information_filling_space()
+556             else:
+557                 self.ensure_newline()
+558                 self._tw.write("[%s]" % rep.node.gateway.id)
+559                 if self._show_progress_info:
+560                     self._tw.write(
+561                         self._get_progress_information_message() + " ", cyan=True
+562                     )
+563                 else:
+564                     self._tw.write(" ")
+565                 self._tw.write(word, **markup)
+566                 self._tw.write(" " + line)
+567                 self.currentfspath = -2
+568         self.flush()
+569 
+570     @property
+571     def _is_last_item(self) -> bool:
+572         assert self._session is not None
+573         return len(self._progress_nodeids_reported) == self._session.testscollected
+574 
+575     def pytest_runtest_logfinish(self, nodeid: str) -> None:
+576         assert self._session
+577         if self.verbosity <= 0 and self._show_progress_info:
+578             if self._show_progress_info == "count":
+579                 num_tests = self._session.testscollected
+580                 progress_length = len(f" [{num_tests}/{num_tests}]")
+581             else:
+582                 progress_length = len(" [100%]")
+583 
+584             self._progress_nodeids_reported.add(nodeid)
+585 
+586             if self._is_last_item:
+587                 self._write_progress_information_filling_space()
+588             else:
+589                 main_color, _ = self._get_main_color()
+590                 w = self._width_of_current_line
+591                 past_edge = w + progress_length + 1 >= self._screen_width
+592                 if past_edge:
+593                     msg = self._get_progress_information_message()
+594                     self._tw.write(msg + "\n", **{main_color: True})
+595 
+596     def _get_progress_information_message(self) -> str:
+597         assert self._session
+598         collected = self._session.testscollected
+599         if self._show_progress_info == "count":
+600             if collected:
+601                 progress = self._progress_nodeids_reported
+602                 counter_format = f"{{:{len(str(collected))}d}}"
+603                 format_string = f" [{counter_format}/{{}}]"
+604                 return format_string.format(len(progress), collected)
+605             return f" [ {collected} / {collected} ]"
+606         else:
+607             if collected:
+608                 return " [{:3d}%]".format(
+609                     len(self._progress_nodeids_reported) * 100 // collected
+610                 )
+611             return " [100%]"
+612 
+613     def _write_progress_information_filling_space(self) -> None:
+614         color, _ = self._get_main_color()
+615         msg = self._get_progress_information_message()
+616         w = self._width_of_current_line
+617         fill = self._tw.fullwidth - w - 1
+618         self.write(msg.rjust(fill), flush=True, **{color: True})
+619 
+620     @property
+621     def _width_of_current_line(self) -> int:
+622         """Return the width of the current line."""
+623         return self._tw.width_of_current_line
+624 
+625     def pytest_collection(self) -> None:
+626         if self.isatty:
+627             if self.config.option.verbose >= 0:
+628                 self.write("collecting ... ", flush=True, bold=True)
+629                 self._collect_report_last_write = timing.time()
+630         elif self.config.option.verbose >= 1:
+631             self.write("collecting ... ", flush=True, bold=True)
+632 
+633     def pytest_collectreport(self, report: CollectReport) -> None:
+634         if report.failed:
+635             self._add_stats("error", [report])
+636         elif report.skipped:
+637             self._add_stats("skipped", [report])
+638         items = [x for x in report.result if isinstance(x, Item)]
+639         self._numcollected += len(items)
+640         if self.isatty:
+641             self.report_collect()
+642 
+643     def report_collect(self, final: bool = False) -> None:
+644         if self.config.option.verbose < 0:
+645             return
+646 
+647         if not final:
+648             # Only write "collecting" report every 0.5s.
+649             t = timing.time()
+650             if (
+651                 self._collect_report_last_write is not None
+652                 and self._collect_report_last_write > t - REPORT_COLLECTING_RESOLUTION
+653             ):
+654                 return
+655             self._collect_report_last_write = t
+656 
+657         errors = len(self.stats.get("error", []))
+658         skipped = len(self.stats.get("skipped", []))
+659         deselected = len(self.stats.get("deselected", []))
+660         selected = self._numcollected - errors - skipped - deselected
+661         line = "collected " if final else "collecting "
+662         line += (
+663             str(self._numcollected) + " item" + ("" if self._numcollected == 1 else "s")
+664         )
+665         if errors:
+666             line += " / %d error%s" % (errors, "s" if errors != 1 else "")
+667         if deselected:
+668             line += " / %d deselected" % deselected
+669         if skipped:
+670             line += " / %d skipped" % skipped
+671         if self._numcollected > selected > 0:
+672             line += " / %d selected" % selected
+673         if self.isatty:
+674             self.rewrite(line, bold=True, erase=True)
+675             if final:
+676                 self.write("\n")
+677         else:
+678             self.write_line(line)
+679 
+680     @hookimpl(trylast=True)
+681     def pytest_sessionstart(self, session: "Session") -> None:
+682         self._session = session
+683         self._sessionstarttime = timing.time()
+684         if not self.showheader:
+685             return
+686         self.write_sep("=", "test session starts", bold=True)
+687         verinfo = platform.python_version()
+688         if not self.no_header:
+689             msg = f"platform {sys.platform} -- Python {verinfo}"
+690             pypy_version_info = getattr(sys, "pypy_version_info", None)
+691             if pypy_version_info:
+692                 verinfo = ".".join(map(str, pypy_version_info[:3]))
+693                 msg += f"[pypy-{verinfo}-{pypy_version_info[3]}]"
+694             msg += ", pytest-{}, pluggy-{}".format(
+695                 _pytest._version.version, pluggy.__version__
+696             )
+697             if (
+698                 self.verbosity > 0
+699                 or self.config.option.debug
+700                 or getattr(self.config.option, "pastebin", None)
+701             ):
+702                 msg += " -- " + str(sys.executable)
+703             self.write_line(msg)
+704             lines = self.config.hook.pytest_report_header(
+705                 config=self.config, startpath=self.startpath
+706             )
+707             self._write_report_lines_from_hooks(lines)
+708 
+709     def _write_report_lines_from_hooks(
+710         self, lines: Sequence[Union[str, Sequence[str]]]
+711     ) -> None:
+712         for line_or_lines in reversed(lines):
+713             if isinstance(line_or_lines, str):
+714                 self.write_line(line_or_lines)
+715             else:
+716                 for line in line_or_lines:
+717                     self.write_line(line)
+718 
+719     def pytest_report_header(self, config: Config) -> List[str]:
+720         line = "rootdir: %s" % config.rootpath
+721 
+722         if config.inipath:
+723             line += ", configfile: " + bestrelpath(config.rootpath, config.inipath)
+724 
+725         testpaths: List[str] = config.getini("testpaths")
+726         if config.invocation_params.dir == config.rootpath and config.args == testpaths:
+727             line += ", testpaths: {}".format(", ".join(testpaths))
+728 
+729         result = [line]
+730 
+731         plugininfo = config.pluginmanager.list_plugin_distinfo()
+732         if plugininfo:
+733             result.append("plugins: %s" % ", ".join(_plugin_nameversions(plugininfo)))
+734         return result
+735 
+736     def pytest_collection_finish(self, session: "Session") -> None:
+737         self.report_collect(True)
+738 
+739         lines = self.config.hook.pytest_report_collectionfinish(
+740             config=self.config,
+741             startpath=self.startpath,
+742             items=session.items,
+743         )
+744         self._write_report_lines_from_hooks(lines)
+745 
+746         if self.config.getoption("collectonly"):
+747             if session.items:
+748                 if self.config.option.verbose > -1:
+749                     self._tw.line("")
+750                 self._printcollecteditems(session.items)
+751 
+752             failed = self.stats.get("failed")
+753             if failed:
+754                 self._tw.sep("!", "collection failures")
+755                 for rep in failed:
+756                     rep.toterminal(self._tw)
+757 
+758     def _printcollecteditems(self, items: Sequence[Item]) -> None:
+759         if self.config.option.verbose < 0:
+760             if self.config.option.verbose < -1:
+761                 counts = Counter(item.nodeid.split("::", 1)[0] for item in items)
+762                 for name, count in sorted(counts.items()):
+763                     self._tw.line("%s: %d" % (name, count))
+764             else:
+765                 for item in items:
+766                     self._tw.line(item.nodeid)
+767             return
+768         stack: List[Node] = []
+769         indent = ""
+770         for item in items:
+771             needed_collectors = item.listchain()[1:]  # strip root node
+772             while stack:
+773                 if stack == needed_collectors[: len(stack)]:
+774                     break
+775                 stack.pop()
+776             for col in needed_collectors[len(stack) :]:
+777                 stack.append(col)
+778                 indent = (len(stack) - 1) * "  "
+779                 self._tw.line(f"{indent}{col}")
+780                 if self.config.option.verbose >= 1:
+781                     obj = getattr(col, "obj", None)
+782                     doc = inspect.getdoc(obj) if obj else None
+783                     if doc:
+784                         for line in doc.splitlines():
+785                             self._tw.line("{}{}".format(indent + "  ", line))
+786 
+787     @hookimpl(hookwrapper=True)
+788     def pytest_sessionfinish(
+789         self, session: "Session", exitstatus: Union[int, ExitCode]
+790     ):
+791         outcome = yield
+792         outcome.get_result()
+793         self._tw.line("")
+794         summary_exit_codes = (
+795             ExitCode.OK,
+796             ExitCode.TESTS_FAILED,
+797             ExitCode.INTERRUPTED,
+798             ExitCode.USAGE_ERROR,
+799             ExitCode.NO_TESTS_COLLECTED,
+800         )
+801         if exitstatus in summary_exit_codes and not self.no_summary:
+802             self.config.hook.pytest_terminal_summary(
+803                 terminalreporter=self, exitstatus=exitstatus, config=self.config
+804             )
+805         if session.shouldfail:
+806             self.write_sep("!", str(session.shouldfail), red=True)
+807         if exitstatus == ExitCode.INTERRUPTED:
+808             self._report_keyboardinterrupt()
+809             self._keyboardinterrupt_memo = None
+810         elif session.shouldstop:
+811             self.write_sep("!", str(session.shouldstop), red=True)
+812         self.summary_stats()
+813 
+814     @hookimpl(hookwrapper=True)
+815     def pytest_terminal_summary(self) -> Generator[None, None, None]:
+816         self.summary_errors()
+817         self.summary_failures()
+818         self.summary_warnings()
+819         self.summary_passes()
+820         yield
+821         self.short_test_summary()
+822         # Display any extra warnings from teardown here (if any).
+823         self.summary_warnings()
+824 
+825     def pytest_keyboard_interrupt(self, excinfo: ExceptionInfo[BaseException]) -> None:
+826         self._keyboardinterrupt_memo = excinfo.getrepr(funcargs=True)
+827 
+828     def pytest_unconfigure(self) -> None:
+829         if self._keyboardinterrupt_memo is not None:
+830             self._report_keyboardinterrupt()
+831 
+832     def _report_keyboardinterrupt(self) -> None:
+833         excrepr = self._keyboardinterrupt_memo
+834         assert excrepr is not None
+835         assert excrepr.reprcrash is not None
+836         msg = excrepr.reprcrash.message
+837         self.write_sep("!", msg)
+838         if "KeyboardInterrupt" in msg:
+839             if self.config.option.fulltrace:
+840                 excrepr.toterminal(self._tw)
+841             else:
+842                 excrepr.reprcrash.toterminal(self._tw)
+843                 self._tw.line(
+844                     "(to show a full traceback on KeyboardInterrupt use --full-trace)",
+845                     yellow=True,
+846                 )
+847 
+848     def _locationline(
+849         self, nodeid: str, fspath: str, lineno: Optional[int], domain: str
+850     ) -> str:
+851         def mkrel(nodeid: str) -> str:
+852             line = self.config.cwd_relative_nodeid(nodeid)
+853             if domain and line.endswith(domain):
+854                 line = line[: -len(domain)]
+855                 values = domain.split("[")
+856                 values[0] = values[0].replace(".", "::")  # don't replace '.' in params
+857                 line += "[".join(values)
+858             return line
+859 
+860         # collect_fspath comes from testid which has a "/"-normalized path.
+861         if fspath:
+862             res = mkrel(nodeid)
+863             if self.verbosity >= 2 and nodeid.split("::")[0] != fspath.replace(
+864                 "\\", nodes.SEP
+865             ):
+866                 res += " <- " + bestrelpath(self.startpath, Path(fspath))
+867         else:
+868             res = "[location]"
+869         return res + " "
+870 
+871     def _getfailureheadline(self, rep):
+872         head_line = rep.head_line
+873         if head_line:
+874             return head_line
+875         return "test session"  # XXX?
+876 
+877     def _getcrashline(self, rep):
+878         try:
+879             return str(rep.longrepr.reprcrash)
+880         except AttributeError:
+881             try:
+882                 return str(rep.longrepr)[:50]
+883             except AttributeError:
+884                 return ""
+885 
+886     #
+887     # Summaries for sessionfinish.
+888     #
+889     def getreports(self, name: str):
+890         return [x for x in self.stats.get(name, ()) if not hasattr(x, "_pdbshown")]
+891 
+892     def summary_warnings(self) -> None:
+893         if self.hasopt("w"):
+894             all_warnings: Optional[List[WarningReport]] = self.stats.get("warnings")
+895             if not all_warnings:
+896                 return
+897 
+898             final = self._already_displayed_warnings is not None
+899             if final:
+900                 warning_reports = all_warnings[self._already_displayed_warnings :]
+901             else:
+902                 warning_reports = all_warnings
+903             self._already_displayed_warnings = len(warning_reports)
+904             if not warning_reports:
+905                 return
+906 
+907             reports_grouped_by_message: Dict[str, List[WarningReport]] = {}
+908             for wr in warning_reports:
+909                 reports_grouped_by_message.setdefault(wr.message, []).append(wr)
+910 
+911             def collapsed_location_report(reports: List[WarningReport]) -> str:
+912                 locations = []
+913                 for w in reports:
+914                     location = w.get_location(self.config)
+915                     if location:
+916                         locations.append(location)
+917 
+918                 if len(locations) < 10:
+919                     return "\n".join(map(str, locations))
+920 
+921                 counts_by_filename = Counter(
+922                     str(loc).split("::", 1)[0] for loc in locations
+923                 )
+924                 return "\n".join(
+925                     "{}: {} warning{}".format(k, v, "s" if v > 1 else "")
+926                     for k, v in counts_by_filename.items()
+927                 )
+928 
+929             title = "warnings summary (final)" if final else "warnings summary"
+930             self.write_sep("=", title, yellow=True, bold=False)
+931             for message, message_reports in reports_grouped_by_message.items():
+932                 maybe_location = collapsed_location_report(message_reports)
+933                 if maybe_location:
+934                     self._tw.line(maybe_location)
+935                     lines = message.splitlines()
+936                     indented = "\n".join("  " + x for x in lines)
+937                     message = indented.rstrip()
+938                 else:
+939                     message = message.rstrip()
+940                 self._tw.line(message)
+941                 self._tw.line()
+942             self._tw.line(
+943                 "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html"
+944             )
+945 
+946     def summary_passes(self) -> None:
+947         if self.config.option.tbstyle != "no":
+948             if self.hasopt("P"):
+949                 reports: List[TestReport] = self.getreports("passed")
+950                 if not reports:
+951                     return
+952                 self.write_sep("=", "PASSES")
+953                 for rep in reports:
+954                     if rep.sections:
+955                         msg = self._getfailureheadline(rep)
+956                         self.write_sep("_", msg, green=True, bold=True)
+957                         self._outrep_summary(rep)
+958                     self._handle_teardown_sections(rep.nodeid)
+959 
+960     def _get_teardown_reports(self, nodeid: str) -> List[TestReport]:
+961         reports = self.getreports("")
+962         return [
+963             report
+964             for report in reports
+965             if report.when == "teardown" and report.nodeid == nodeid
+966         ]
+967 
+968     def _handle_teardown_sections(self, nodeid: str) -> None:
+969         for report in self._get_teardown_reports(nodeid):
+970             self.print_teardown_sections(report)
+971 
+972     def print_teardown_sections(self, rep: TestReport) -> None:
+973         showcapture = self.config.option.showcapture
+974         if showcapture == "no":
+975             return
+976         for secname, content in rep.sections:
+977             if showcapture != "all" and showcapture not in secname:
+978                 continue
+979             if "teardown" in secname:
+980                 self._tw.sep("-", secname)
+981                 if content[-1:] == "\n":
+982                     content = content[:-1]
+983                 self._tw.line(content)
+984 
+985     def summary_failures(self) -> None:
+986         if self.config.option.tbstyle != "no":
+987             reports: List[BaseReport] = self.getreports("failed")
+988             if not reports:
+989                 return
+990             self.write_sep("=", "FAILURES")
+991             if self.config.option.tbstyle == "line":
+992                 for rep in reports:
+993                     line = self._getcrashline(rep)
+994                     self.write_line(line)
+995             else:
+996                 for rep in reports:
+997                     msg = self._getfailureheadline(rep)
+998                     self.write_sep("_", msg, red=True, bold=True)
+999                     self._outrep_summary(rep)
+1000                     self._handle_teardown_sections(rep.nodeid)
+1001 
+1002     def summary_errors(self) -> None:
+1003         if self.config.option.tbstyle != "no":
+1004             reports: List[BaseReport] = self.getreports("error")
+1005             if not reports:
+1006                 return
+1007             self.write_sep("=", "ERRORS")
+1008             for rep in self.stats["error"]:
+1009                 msg = self._getfailureheadline(rep)
+1010                 if rep.when == "collect":
+1011                     msg = "ERROR collecting " + msg
+1012                 else:
+1013                     msg = f"ERROR at {rep.when} of {msg}"
+1014                 self.write_sep("_", msg, red=True, bold=True)
+1015                 self._outrep_summary(rep)
+1016 
+1017     def _outrep_summary(self, rep: BaseReport) -> None:
+1018         rep.toterminal(self._tw)
+1019         showcapture = self.config.option.showcapture
+1020         if showcapture == "no":
+1021             return
+1022         for secname, content in rep.sections:
+1023             if showcapture != "all" and showcapture not in secname:
+1024                 continue
+1025             self._tw.sep("-", secname)
+1026             if content[-1:] == "\n":
+1027                 content = content[:-1]
+1028             self._tw.line(content)
+1029 
+1030     def summary_stats(self) -> None:
+1031         if self.verbosity < -1:
+1032             return
+1033 
+1034         session_duration = timing.time() - self._sessionstarttime
+1035         (parts, main_color) = self.build_summary_stats_line()
+1036         line_parts = []
+1037 
+1038         display_sep = self.verbosity >= 0
+1039         if display_sep:
+1040             fullwidth = self._tw.fullwidth
+1041         for text, markup in parts:
+1042             with_markup = self._tw.markup(text, **markup)
+1043             if display_sep:
+1044                 fullwidth += len(with_markup) - len(text)
+1045             line_parts.append(with_markup)
+1046         msg = ", ".join(line_parts)
+1047 
+1048         main_markup = {main_color: True}
+1049         duration = f" in {format_session_duration(session_duration)}"
+1050         duration_with_markup = self._tw.markup(duration, **main_markup)
+1051         if display_sep:
+1052             fullwidth += len(duration_with_markup) - len(duration)
+1053         msg += duration_with_markup
+1054 
+1055         if display_sep:
+1056             markup_for_end_sep = self._tw.markup("", **main_markup)
+1057             if markup_for_end_sep.endswith("\x1b[0m"):
+1058                 markup_for_end_sep = markup_for_end_sep[:-4]
+1059             fullwidth += len(markup_for_end_sep)
+1060             msg += markup_for_end_sep
+1061 
+1062         if display_sep:
+1063             self.write_sep("=", msg, fullwidth=fullwidth, **main_markup)
+1064         else:
+1065             self.write_line(msg, **main_markup)
+1066 
+1067     def short_test_summary(self) -> None:
+1068         if not self.reportchars:
+1069             return
+1070 
+1071         def show_simple(stat, lines: List[str]) -> None:
+1072             failed = self.stats.get(stat, [])
+1073             if not failed:
+1074                 return
+1075             termwidth = self._tw.fullwidth
+1076             config = self.config
+1077             for rep in failed:
+1078                 line = _get_line_with_reprcrash_message(config, rep, termwidth)
+1079                 lines.append(line)
+1080 
+1081         def show_xfailed(lines: List[str]) -> None:
+1082             xfailed = self.stats.get("xfailed", [])
+1083             for rep in xfailed:
+1084                 verbose_word = rep._get_verbose_word(self.config)
+1085                 pos = _get_pos(self.config, rep)
+1086                 lines.append(f"{verbose_word} {pos}")
+1087                 reason = rep.wasxfail
+1088                 if reason:
+1089                     lines.append("  " + str(reason))
+1090 
+1091         def show_xpassed(lines: List[str]) -> None:
+1092             xpassed = self.stats.get("xpassed", [])
+1093             for rep in xpassed:
+1094                 verbose_word = rep._get_verbose_word(self.config)
+1095                 pos = _get_pos(self.config, rep)
+1096                 reason = rep.wasxfail
+1097                 lines.append(f"{verbose_word} {pos} {reason}")
+1098 
+1099         def show_skipped(lines: List[str]) -> None:
+1100             skipped: List[CollectReport] = self.stats.get("skipped", [])
+1101             fskips = _folded_skips(self.startpath, skipped) if skipped else []
+1102             if not fskips:
+1103                 return
+1104             verbose_word = skipped[0]._get_verbose_word(self.config)
+1105             for num, fspath, lineno, reason in fskips:
+1106                 if reason.startswith("Skipped: "):
+1107                     reason = reason[9:]
+1108                 if lineno is not None:
+1109                     lines.append(
+1110                         "%s [%d] %s:%d: %s"
+1111                         % (verbose_word, num, fspath, lineno, reason)
+1112                     )
+1113                 else:
+1114                     lines.append("%s [%d] %s: %s" % (verbose_word, num, fspath, reason))
+1115 
+1116         REPORTCHAR_ACTIONS: Mapping[str, Callable[[List[str]], None]] = {
+1117             "x": show_xfailed,
+1118             "X": show_xpassed,
+1119             "f": partial(show_simple, "failed"),
+1120             "s": show_skipped,
+1121             "p": partial(show_simple, "passed"),
+1122             "E": partial(show_simple, "error"),
+1123         }
+1124 
+1125         lines: List[str] = []
+1126         for char in self.reportchars:
+1127             action = REPORTCHAR_ACTIONS.get(char)
+1128             if action:  # skipping e.g. "P" (passed with output) here.
+1129                 action(lines)
+1130 
+1131         if lines:
+1132             self.write_sep("=", "short test summary info")
+1133             for line in lines:
+1134                 self.write_line(line)
+1135 
+1136     def _get_main_color(self) -> Tuple[str, List[str]]:
+1137         if self._main_color is None or self._known_types is None or self._is_last_item:
+1138             self._set_main_color()
+1139             assert self._main_color
+1140             assert self._known_types
+1141         return self._main_color, self._known_types
+1142 
+1143     def _determine_main_color(self, unknown_type_seen: bool) -> str:
+1144         stats = self.stats
+1145         if "failed" in stats or "error" in stats:
+1146             main_color = "red"
+1147         elif "warnings" in stats or "xpassed" in stats or unknown_type_seen:
+1148             main_color = "yellow"
+1149         elif "passed" in stats or not self._is_last_item:
+1150             main_color = "green"
+1151         else:
+1152             main_color = "yellow"
+1153         return main_color
+1154 
+1155     def _set_main_color(self) -> None:
+1156         unknown_types: List[str] = []
+1157         for found_type in self.stats.keys():
+1158             if found_type:  # setup/teardown reports have an empty key, ignore them
+1159                 if found_type not in KNOWN_TYPES and found_type not in unknown_types:
+1160                     unknown_types.append(found_type)
+1161         self._known_types = list(KNOWN_TYPES) + unknown_types
+1162         self._main_color = self._determine_main_color(bool(unknown_types))
+1163 
+1164     def build_summary_stats_line(self) -> Tuple[List[Tuple[str, Dict[str, bool]]], str]:
+1165         """
+1166         Build the parts used in the last summary stats line.
+1167 
+1168         The summary stats line is the line shown at the end, "=== 12 passed, 2 errors in Xs===".
+1169 
+1170         This function builds a list of the "parts" that make up for the text in that line, in
+1171         the example above it would be:
+1172 
+1173             [
+1174                 ("12 passed", {"green": True}),
+1175                 ("2 errors", {"red": True}
+1176             ]
+1177 
+1178         That last dict for each line is a "markup dictionary", used by TerminalWriter to
+1179         color output.
+1180 
+1181         The final color of the line is also determined by this function, and is the second
+1182         element of the returned tuple.
+1183         """
+1184         if self.config.getoption("collectonly"):
+1185             return self._build_collect_only_summary_stats_line()
+1186         else:
+1187             return self._build_normal_summary_stats_line()
+1188 
+1189     def _get_reports_to_display(self, key: str) -> List[Any]:
+1190         """Get test/collection reports for the given status key, such as `passed` or `error`."""
+1191         reports = self.stats.get(key, [])
+1192         return [x for x in reports if getattr(x, "count_towards_summary", True)]
+1193 
+1194     def _build_normal_summary_stats_line(
+1195         self,
+1196     ) -> Tuple[List[Tuple[str, Dict[str, bool]]], str]:
+1197         main_color, known_types = self._get_main_color()
+1198         parts = []
+1199 
+1200         for key in known_types:
+1201             reports = self._get_reports_to_display(key)
+1202             if reports:
+1203                 count = len(reports)
+1204                 color = _color_for_type.get(key, _color_for_type_default)
+1205                 markup = {color: True, "bold": color == main_color}
+1206                 parts.append(("%d %s" % pluralize(count, key), markup))
+1207 
+1208         if not parts:
+1209             parts = [("no tests ran", {_color_for_type_default: True})]
+1210 
+1211         return parts, main_color
+1212 
+1213     def _build_collect_only_summary_stats_line(
+1214         self,
+1215     ) -> Tuple[List[Tuple[str, Dict[str, bool]]], str]:
+1216         deselected = len(self._get_reports_to_display("deselected"))
+1217         errors = len(self._get_reports_to_display("error"))
+1218 
+1219         if self._numcollected == 0:
+1220             parts = [("no tests collected", {"yellow": True})]
+1221             main_color = "yellow"
+1222 
+1223         elif deselected == 0:
+1224             main_color = "green"
+1225             collected_output = "%d %s collected" % pluralize(self._numcollected, "test")
+1226             parts = [(collected_output, {main_color: True})]
+1227         else:
+1228             all_tests_were_deselected = self._numcollected == deselected
+1229             if all_tests_were_deselected:
+1230                 main_color = "yellow"
+1231                 collected_output = f"no tests collected ({deselected} deselected)"
+1232             else:
+1233                 main_color = "green"
+1234                 selected = self._numcollected - deselected
+1235                 collected_output = f"{selected}/{self._numcollected} tests collected ({deselected} deselected)"
+1236 
+1237             parts = [(collected_output, {main_color: True})]
+1238 
+1239         if errors:
+1240             main_color = _color_for_type["error"]
+1241             parts += [("%d %s" % pluralize(errors, "error"), {main_color: True})]
+1242 
+1243         return parts, main_color
+1244 
+1245 
+1246 def _get_pos(config: Config, rep: BaseReport):
+1247     nodeid = config.cwd_relative_nodeid(rep.nodeid)
+1248     return nodeid
+1249 
+1250 
+1251 def _format_trimmed(format: str, msg: str, available_width: int) -> Optional[str]:
+1252     """Format msg into format, ellipsizing it if doesn't fit in available_width.
+1253 
+1254     Returns None if even the ellipsis can't fit.
+1255     """
+1256     # Only use the first line.
+1257     i = msg.find("\n")
+1258     if i != -1:
+1259         msg = msg[:i]
+1260 
+1261     ellipsis = "..."
+1262     format_width = wcswidth(format.format(""))
+1263     if format_width + len(ellipsis) > available_width:
+1264         return None
+1265 
+1266     if format_width + wcswidth(msg) > available_width:
+1267         available_width -= len(ellipsis)
+1268         msg = msg[:available_width]
+1269         while format_width + wcswidth(msg) > available_width:
+1270             msg = msg[:-1]
+1271         msg += ellipsis
+1272 
+1273     return format.format(msg)
+1274 
+1275 
+1276 def _get_line_with_reprcrash_message(
+1277     config: Config, rep: BaseReport, termwidth: int
+1278 ) -> str:
+1279     """Get summary line for a report, trying to add reprcrash message."""
+1280     verbose_word = rep._get_verbose_word(config)
+1281     pos = _get_pos(config, rep)
+1282 
+1283     line = f"{verbose_word} {pos}"
+1284     line_width = wcswidth(line)
+1285 
+1286     try:
+1287         # Type ignored intentionally -- possible AttributeError expected.
+1288         msg = rep.longrepr.reprcrash.message  # type: ignore[union-attr]
+1289     except AttributeError:
+1290         pass
+1291     else:
+1292         available_width = termwidth - line_width
+1293         msg = _format_trimmed(" - {}", msg, available_width)
+1294         if msg is not None:
+1295             line += msg
+1296 
+1297     return line
+1298 
+1299 
+1300 def _folded_skips(
+1301     startpath: Path,
+1302     skipped: Sequence[CollectReport],
+1303 ) -> List[Tuple[int, str, Optional[int], str]]:
+1304     d: Dict[Tuple[str, Optional[int], str], List[CollectReport]] = {}
+1305     for event in skipped:
+1306         assert event.longrepr is not None
+1307         assert isinstance(event.longrepr, tuple), (event, event.longrepr)
+1308         assert len(event.longrepr) == 3, (event, event.longrepr)
+1309         fspath, lineno, reason = event.longrepr
+1310         # For consistency, report all fspaths in relative form.
+1311         fspath = bestrelpath(startpath, Path(fspath))
+1312         keywords = getattr(event, "keywords", {})
+1313         # Folding reports with global pytestmark variable.
+1314         # This is a workaround, because for now we cannot identify the scope of a skip marker
+1315         # TODO: Revisit after marks scope would be fixed.
+1316         if (
+1317             event.when == "setup"
+1318             and "skip" in keywords
+1319             and "pytestmark" not in keywords
+1320         ):
+1321             key: Tuple[str, Optional[int], str] = (fspath, None, reason)
+1322         else:
+1323             key = (fspath, lineno, reason)
+1324         d.setdefault(key, []).append(event)
+1325     values: List[Tuple[int, str, Optional[int], str]] = []
+1326     for key, events in d.items():
+1327         values.append((len(events), *key))
+1328     return values
+1329 
+1330 
+1331 _color_for_type = {
+1332     "failed": "red",
+1333     "error": "red",
+1334     "warnings": "yellow",
+1335     "passed": "green",
+1336 }
+1337 _color_for_type_default = "yellow"
+1338 
+1339 
+1340 def pluralize(count: int, noun: str) -> Tuple[int, str]:
+1341     # No need to pluralize words such as `failed` or `passed`.
+1342     if noun not in ["error", "warnings", "test"]:
+1343         return count, noun
+1344 
+1345     # The `warnings` key is plural. To avoid API breakage, we keep it that way but
+1346     # set it to singular here so we can determine plurality in the same way as we do
+1347     # for `error`.
+1348     noun = noun.replace("warnings", "warning")
+1349 
+1350     return count, noun + "s" if count != 1 else noun
+1351 
+1352 
+1353 def _plugin_nameversions(plugininfo) -> List[str]:
+1354     values: List[str] = []
+1355     for plugin, dist in plugininfo:
+1356         # Gets us name and version!
+1357         name = "{dist.project_name}-{dist.version}".format(dist=dist)
+1358         # Questionable convenience, but it keeps things short.
+1359         if name.startswith("pytest-"):
+1360             name = name[7:]
+1361         # We decided to print python package names they can have more than one plugin.
+1362         if name not in values:
+1363             values.append(name)
+1364     return values
+1365 
+1366 
+1367 def format_session_duration(seconds: float) -> str:
+1368     """Format the given seconds in a human readable manner to show in the final summary."""
+1369     if seconds < 60:
+1370         return f"{seconds:.2f}s"
+1371     else:
+1372         dt = datetime.timedelta(seconds=int(seconds))
+1373         return f"{seconds:.2f}s ({dt})"
+1374 
+1375 
+1376 def _get_raw_skip_reason(report: TestReport) -> str:
+1377     """Get the reason string of a skip/xfail/xpass test report.
+1378 
+1379     The string is just the part given by the user.
+1380     """
+1381     if hasattr(report, "wasxfail"):
+1382         reason = cast(str, report.wasxfail)
+1383         if reason.startswith("reason: "):
+1384             reason = reason[len("reason: ") :]
+1385         return reason
+1386     else:
+1387         assert report.skipped
+1388         assert isinstance(report.longrepr, tuple)
+1389         _, _, reason = report.longrepr
+1390         if reason.startswith("Skipped: "):
+1391             reason = reason[len("Skipped: ") :]
+1392         elif reason == "Skipped":
+1393             reason = ""
+1394         return reason
+1395 
+[end of src/_pytest/terminal.py]
+</code>
+I need you to solve this issue by generating a single patch file that I can apply directly to this repository using git apply. Please respond with a single patch file in the following format.
+<patch>
+--- a/file.py
++++ b/file.py
+@@ -1,27 +1,35 @@
+ def euclidean(a, b):
+-    while b:
+-        a, b = b, a % b
+-    return a
++    if b == 0:
++        return a
++    return euclidean(b, a % b)
+ 
+ 
+ def bresenham(x0, y0, x1, y1):
+     points = []
+     dx = abs(x1 - x0)
+     dy = abs(y1 - y0)
+-    sx = 1 if x0 < x1 else -1
+-    sy = 1 if y0 < y1 else -1
+-    err = dx - dy
++    x, y = x0, y0
++    sx = -1 if x0 > x1 else 1
++    sy = -1 if y0 > y1 else 1
+ 
+-    while True:
+-        points.append((x0, y0))
+-        if x0 == x1 and y0 == y1:
+-            break
+-        e2 = 2 * err
+-        if e2 > -dy:
++    if dx > dy:
++        err = dx / 2.0
++        while x != x1:
++            points.append((x, y))
+             err -= dy
+-            x0 += sx
+-        if e2 < dx:
+-            err += dx
+-            y0 += sy
++            if err < 0:
++                y += sy
++                err += dx
++            x += sx
++    else:
++        err = dy / 2.0
++        while y != y1:
++            points.append((x, y))
++            err -= dx
++            if err < 0:
++                x += sx
++                err += dy
++            y += sy
+ 
++    points.append((x, y))
+     return points
+</patch>
+Max number of tokens       : 65536
+Cache                      : disk
+Speculative decoding       : auto
+Running warmup..
+Running iteration 1 of 3..
+Running iteration 2 of 3..
+Running iteration 3 of 3..
+----- Results -----
+Prefill speed:        601.54 tokens/s
+Decode speed:         45.45 tokens/s
+Init time:            1.7994 s
+Time to first token:  80.5748 s
+Init to first token:  89.5912 s
+exit 0

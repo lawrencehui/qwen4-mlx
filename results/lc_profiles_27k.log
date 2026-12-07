@@ -1,0 +1,17 @@
+# 09:30:20 load averages: 2.25 2.31 2.26; rustc: 0
+stock (1-minute load 2.9)
+  ctx 0 run 1: prefill 640 decode 34.4
+  ctx 0 run 2: prefill 640 decode 34.5
+  ctx 0 run 3: prefill 639 decode 34.0
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'F_exact': True, 'F_member_by_member': 0, 'Y': True, 'Q': True, 'H': True, 'K': True, 'T': True, 'U': False, 'Z': True}
+exact and fast (1-minute load 1.7)
+  ctx 0 run 1 exact: prefill 807 decode 42.4 first token that differs from stock: None
+  ctx 0 run 1 fast: prefill 896 decode 47.2 first token that differs from stock: 0
+  ctx 0 run 2 fast: prefill 896 decode 47.3 first token that differs from stock: 5
+  ctx 0 run 2 exact: prefill 807 decode 42.4 first token that differs from stock: None
+  ctx 0 run 3 exact: prefill 806 decode 42.5 first token that differs from stock: None
+  ctx 0 run 3 fast: prefill 896 decode 47.3 first token that differs from stock: 0
+ctx     0 stock  prefill    640 tok/s (x1.00)  decode  34.4 tok/s (x1.00)  peak 37.0 GB
+ctx     0 exact  prefill    807 tok/s (x1.26)  decode  42.4 tok/s (x1.23)  peak 37.3 GB  tokens identical to stock in 3 of 3 runs
+ctx     0 fast   prefill    896 tok/s (x1.40)  decode  47.3 tok/s (x1.38)  peak 37.3 GB  tokens identical to stock in 0 of 3 runs
+exit 0

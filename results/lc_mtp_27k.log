@@ -1,0 +1,14 @@
+# 10:45:48 load averages: 2.82 3.85 3.61; rustc: 0
+patched {'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'F_exact': True, 'F_member_by_member': 0, 'Y': True, 'Q': True, 'H': True, 'K': True, 'T': True, 'U': False, 'Z': True}; draft vocab full; active mem 34.5 GB
+ar {"ctx": 31598, "gen_tokens": 512, "prefill_tps": 890.860513477227, "decode_tps": 47.0275413092359, "ttft_s": 35.46907683298923, "peak_mem_gb": 37.820550864, "warm": false}
+pmtp2 {"ctx": 31598, "gen_tokens": 512, "prefill_tps": 838.2901897909645, "decode_tps": 63.46898920915161, "ttft_s": 37.69339112495072, "peak_mem_gb": 38.433066628, "warm": false, "drafted": 262, "accepted": 250, "rounds": 262, "first_diff_vs_ar": 0}
+ar {"ctx": 31598, "gen_tokens": 512, "prefill_tps": 893.4805932312032, "decode_tps": 46.903488772296306, "ttft_s": 35.36506583285518, "peak_mem_gb": 37.903191847, "warm": true}
+pmtp2 {"ctx": 31598, "gen_tokens": 512, "prefill_tps": 836.3042051438679, "decode_tps": 64.70732698234127, "ttft_s": 37.782902209088206, "peak_mem_gb": 38.515674837, "warm": true, "drafted": 260, "accepted": 252, "rounds": 260, "first_diff_vs_ar": 14}
+ar {"ctx": 31598, "gen_tokens": 512, "prefill_tps": 889.0065094433204, "decode_tps": 46.125911610157644, "ttft_s": 35.54304683301598, "peak_mem_gb": 37.903191847, "warm": true}
+pmtp2 {"ctx": 31598, "gen_tokens": 512, "prefill_tps": 834.1465814846316, "decode_tps": 57.51492122936813, "ttft_s": 37.880632374901325, "peak_mem_gb": 38.515674837, "warm": true, "drafted": 286, "accepted": 226, "rounds": 286, "first_diff_vs_ar": 15}
+ar {"ctx": 31596, "gen_tokens": 512, "prefill_tps": 893.102180580836, "decode_tps": 47.29660525759276, "ttft_s": 35.37781083397567, "peak_mem_gb": 37.903191847, "warm": true}
+pmtp2 {"ctx": 31596, "gen_tokens": 512, "prefill_tps": 835.1977936284595, "decode_tps": 65.31112427210628, "ttft_s": 37.83055970817804, "peak_mem_gb": 38.515674839, "warm": true, "drafted": 258, "accepted": 253, "rounds": 258, "first_diff_vs_ar": 0}
+0 ar {"prefill_tps": 893.102180580836, "decode_tps": 46.903488772296306}
+0 pmtp2 {"prefill_tps": 835.1977936284595, "decode_tps": 64.70732698234127, "accept_rate": 0.9092039800995025, "tokens_per_round": 1.9067164179104477, "same_as_ar": 0, "runs": 3}
+wrote /Users/work/Dev/research/llm-research/experiments/qwen4-mlx/results/lc_mtp_27k.json
+exit 0

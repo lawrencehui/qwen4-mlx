@@ -1,0 +1,41 @@
+# 18:07:21 load averages: 2.85 2.13 2.02; rustc: 0
+stock (1-minute load 2.6)
+  ctx 512 run 1: prefill 569 decode 39.0
+  ctx 512 run 2: prefill 570 decode 39.3
+  ctx 512 run 3: prefill 567 decode 38.9
+  ctx 512 run 4: prefill 568 decode 39.2
+  ctx 512 run 5: prefill 567 decode 39.1
+  ctx 4096 run 1: prefill 660 decode 35.5
+  ctx 4096 run 2: prefill 659 decode 35.5
+  ctx 4096 run 3: prefill 661 decode 35.6
+  ctx 4096 run 4: prefill 661 decode 35.4
+  ctx 4096 run 5: prefill 660 decode 35.3
+{'F': 200, 'R': True, 'C': True, 'A': True, 'B': True, 'G': True, 'I': True, 'M': True, 'P': True, 'E': True, 'X': True, 'S': False, 'D': False, 'F_exact': True, 'F_member_by_member': 0, 'Y': True, 'Q': True, 'H': True, 'K': True, 'T': True, 'U': False, 'Z': True}
+exact and fast (1-minute load 2.1)
+  ctx 512 run 1 exact: prefill 654 decode 49.0 first token that differs from stock: None
+  ctx 512 run 1 fast: prefill 772 decode 55.2 first token that differs from stock: 97
+  ctx 512 run 2 fast: prefill 774 decode 55.4 first token that differs from stock: 41
+  ctx 512 run 2 exact: prefill 638 decode 49.0 first token that differs from stock: None
+  ctx 512 run 3 exact: prefill 652 decode 48.8 first token that differs from stock: None
+  ctx 512 run 3 fast: prefill 770 decode 55.6 first token that differs from stock: 41
+  ctx 512 run 4 fast: prefill 774 decode 55.2 first token that differs from stock: 73
+  ctx 512 run 4 exact: prefill 652 decode 49.4 first token that differs from stock: None
+  ctx 512 run 5 exact: prefill 652 decode 49.3 first token that differs from stock: None
+  ctx 512 run 5 fast: prefill 773 decode 55.6 first token that differs from stock: 52
+  ctx 4096 run 1 exact: prefill 838 decode 45.0 first token that differs from stock: None
+  ctx 4096 run 1 fast: prefill 937 decode 50.7 first token that differs from stock: None
+  ctx 4096 run 2 fast: prefill 936 decode 50.5 first token that differs from stock: None
+  ctx 4096 run 2 exact: prefill 838 decode 45.2 first token that differs from stock: None
+  ctx 4096 run 3 exact: prefill 838 decode 44.9 first token that differs from stock: None
+  ctx 4096 run 3 fast: prefill 937 decode 50.7 first token that differs from stock: None
+  ctx 4096 run 4 fast: prefill 934 decode 50.7 first token that differs from stock: None
+  ctx 4096 run 4 exact: prefill 838 decode 44.9 first token that differs from stock: None
+  ctx 4096 run 5 exact: prefill 838 decode 45.0 first token that differs from stock: None
+  ctx 4096 run 5 fast: prefill 937 decode 50.5 first token that differs from stock: None
+ctx   512 stock  prefill    568 tok/s (x1.00)  decode  39.1 tok/s (x1.00)  peak 34.8 GB
+ctx   512 exact  prefill    652 tok/s (x1.15)  decode  49.0 tok/s (x1.25)  peak 35.1 GB  tokens identical to stock in 5 of 5 runs
+ctx   512 fast   prefill    773 tok/s (x1.36)  decode  55.4 tok/s (x1.42)  peak 35.0 GB  tokens identical to stock in 0 of 5 runs
+ctx  4096 stock  prefill    660 tok/s (x1.00)  decode  35.5 tok/s (x1.00)  peak 36.0 GB
+ctx  4096 exact  prefill    838 tok/s (x1.27)  decode  45.0 tok/s (x1.27)  peak 36.4 GB  tokens identical to stock in 5 of 5 runs
+ctx  4096 fast   prefill    937 tok/s (x1.42)  decode  50.7 tok/s (x1.43)  peak 36.3 GB  tokens identical to stock in 5 of 5 runs
+exit 0

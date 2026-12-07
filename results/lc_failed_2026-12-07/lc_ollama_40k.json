@@ -1,0 +1,61 @@
+{
+  "kind": "ollama",
+  "url": "http://127.0.0.1:11500",
+  "model": "qwen4:35b-a3b",
+  "gen": 512,
+  "load_at_start": 1.85400390625,
+  "ctx": {
+    "0": {
+      "prefill_tps": 944.7375619082006,
+      "decode_tps": 45.98233233374009,
+      "ttft_s": 51.29043445899151,
+      "runs": [
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 51.299544166075066,
+          "prefill_tps": 944.5697966268572,
+          "decode_tps": 44.35839199225722,
+          "engine_timings": {
+            "prompt_eval_count": 48456,
+            "prompt_eval_duration": 51183196709,
+            "eval_count": 512,
+            "eval_duration": 11584477250,
+            "load_duration": 17614917
+          },
+          "head": "Please make sure the patch is in unified diff format and can be applied cleanly."
+        },
+        {
+          "prompt_tokens_engine": 48455,
+          "completion_tokens": 512,
+          "ttft_s": 51.24286295892671,
+          "prefill_tps": 945.5950975814662,
+          "decode_tps": 45.998905217992125,
+          "engine_timings": {
+            "prompt_eval_count": 48455,
+            "prompt_eval_duration": 51138006959,
+            "eval_count": 512,
+            "eval_duration": 11176859583,
+            "load_duration": 5865083
+          },
+          "head": "I will analyze the issue and generate a patch to fix it.\n\n## Issue Analysis\n\nThe"
+        },
+        {
+          "prompt_tokens_engine": 48456,
+          "completion_tokens": 512,
+          "ttft_s": 51.29043445899151,
+          "prefill_tps": 944.7375619082006,
+          "decode_tps": 45.98233233374009,
+          "engine_timings": {
+            "prompt_eval_count": 48456,
+            "prompt_eval_duration": 51193955250,
+            "eval_count": 512,
+            "eval_duration": 11173103000,
+            "load_duration": 6674584
+          },
+          "head": "Answer:\n<think>\nThe issue is about an extra code line being printed when using `"
+        }
+      ]
+    }
+  }
+}

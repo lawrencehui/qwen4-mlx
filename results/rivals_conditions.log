@@ -1,0 +1,19 @@
+llamabench: # 09:09:12 load averages: 2.72 3.72 4.14; rustc: 0
+rival_llama: # 09:15:22 load averages: 2.94 3.77 4.09; rustc: 0 ctx   512 rival_llama: prefill    686 tok/s  decode  45.9 tok/s ctx  4096 rival_llama: prefill    633 tok/s  decode  44.8 tok/s 
+rival_llama_mtp1: # 09:19:24 load averages: 2.73 3.67 4.01; rustc: 0 ctx   512 rival_llama_mtp1: prefill    623 tok/s  decode  52.0 tok/s ctx  4096 rival_llama_mtp1: prefill    563 tok/s  decode  57.0 tok/s 
+rival_llama_mtp2: # 09:22:05 load averages: 2.84 3.63 3.95; rustc: 0 ctx   512 rival_llama_mtp2: prefill    624 tok/s  decode  48.7 tok/s ctx  4096 rival_llama_mtp2: prefill    569 tok/s  decode  57.1 tok/s 
+done: 09:23:46
+rival_sinter: # 09:24:05 load averages: 2.38 3.28 3.77; rustc: 0 
+rival_sinter_mtp: # 09:24:55 load averages: 2.29 3.12 3.68; rustc: 0 
+stock_4bittext: # 09:27:03 load averages: 2.55 2.96 3.54; rustc: 0
+done: 09:27:13
+stock_4bittext: # 09:33:58 load averages: 2.69 3.69 3.70; rustc: 0
+pub2_mtp_4096: # 09:52:45 load averages: 4.17 5.07 5.75; rustc: 0
+pub2_litert_512: # 10:10:46 load averages: 12.69 9.69 8.82; rustc: 0
+# queue start 2026-12-07 09:02:16
+stock_4bittext: # 09:02:36 load averages: 2.70 2.39 2.12; rustc: 0
+pub2_mtp_4096: # 09:06:17 load averages: 2.72 2.54 2.24; rustc: 0
+pub2_litert_512: # 09:08:45 load averages: 2.58 2.48 2.25; rustc: 0
+pub2_litert_4096: # 09:11:51 load averages: 2.89 3.06 2.57; rustc: 0
+rival_ollama: # 09:12:39 load averages: 2.54 2.90 2.53; rustc: 0 ctx   512 rival_ollama: prefill    531 tok/s  decode  45.6 tok/s ctx  4096 rival_ollama: prefill    487 tok/s  decode  47.5 tok/s 
+done: 09:14:34

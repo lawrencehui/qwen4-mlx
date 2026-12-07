@@ -1,0 +1,61 @@
+{
+  "kind": "ollama",
+  "url": "http://127.0.0.1:11500",
+  "model": "qwen4:35b-a3b",
+  "gen": 512,
+  "load_at_start": 2.84033203125,
+  "ctx": {
+    "0": {
+      "prefill_tps": 478.6742133086355,
+      "decode_tps": 50.335155009270665,
+      "ttft_s": 66.01149408402853,
+      "runs": [
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 65.08703254209831,
+          "prefill_tps": 485.4730468709324,
+          "decode_tps": 51.947688880528425,
+          "engine_timings": {
+            "prompt_eval_count": 31598,
+            "prompt_eval_duration": 64915314625,
+            "eval_count": 512,
+            "eval_duration": 9971465084,
+            "load_duration": 17078917
+          },
+          "head": "Please ensure the patch is correctly formatted and can be applied without errors"
+        },
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 66.02032862487249,
+          "prefill_tps": 478.6101592971437,
+          "decode_tps": 50.335155009270665,
+          "engine_timings": {
+            "prompt_eval_count": 31598,
+            "prompt_eval_duration": 65856674583,
+            "eval_count": 512,
+            "eval_duration": 10278991333,
+            "load_duration": 14109333
+          },
+          "head": "Please ensure the patch is correctly formatted and can be applied without errors"
+        },
+        {
+          "prompt_tokens_engine": 31598,
+          "completion_tokens": 512,
+          "ttft_s": 66.01149408402853,
+          "prefill_tps": 478.6742133086355,
+          "decode_tps": 50.11488666065508,
+          "engine_timings": {
+            "prompt_eval_count": 31598,
+            "prompt_eval_duration": 65859914334,
+            "eval_count": 512,
+            "eval_duration": 10318505875,
+            "load_duration": 9486875
+          },
+          "head": "diff --git a/src/_pytest/config/__init__.py b/src/_pytest/config/__init__.py\nind"
+        }
+      ]
+    }
+  }
+}

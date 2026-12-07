@@ -1,0 +1,21 @@
+# queue start 2026-12-07 09:30:20
+lc_profiles_27k: # 09:30:20 load averages: 2.25 2.31 2.26; rustc: 0
+lc_profiles_40k: # 09:41:30 load averages: 1.96 1.80 1.96; rustc: 0
+lc_mtp_27k: # 10:02:00 load averages: 2.98 3.30 2.65; rustc: 0
+lc_mtp_40k: # 10:04:37 load averages: 2.70 3.30 2.77; rustc: 0
+lc_llama: # 10:09:42 load averages: 2.82 3.43 3.04; rustc: 0 
+lc_llama_mtp1: # 10:17:34 load averages: 2.94 5.05 4.78; rustc: 0 
+lc_ollama: # 10:19:15 load averages: 2.98 4.50 4.59; rustc: 0 ctx     0 lc_ollama_27k: prefill    479 tok/s  decode  49.8 tok/s ctx     0 lc_ollama_40k: prefill    945 tok/s  decode  46.0 tok/s 
+lc_litert_27k: # 10:29:24 load averages: 2.37 2.31 3.19; rustc: 0 Prefill speed:        617.21 tokens/s Decode speed:         46.68 tokens/s 
+lc_litert_40k: # 10:35:09 load averages: 2.50 2.40 2.91; rustc: 0 Prefill speed:        601.54 tokens/s Decode speed:         45.45 tokens/s 
+done: 10:41:27
+# queue start 2026-12-07 10:43:48
+lc_mtp_27k: # 10:45:48 load averages: 2.82 3.85 3.61; rustc: 0
+lc_mtp_40k: # 10:53:41 load averages: 2.83 3.83 3.70; rustc: 0
+lc_llama: # 11:09:51 load averages: 2.47 3.44 3.66; rustc: 0 ctx     0 lc_llama_27k: prefill    572 tok/s  decode  40.6 tok/s ctx     0 lc_llama_40k: prefill    530 tok/s  decode  39.0 tok/s 
+lc_llama_mtp1: # 11:23:26 load averages: 2.66 4.39 4.92; rustc: 0 ctx     0 lc_llama_mtp1_27k: prefill    521 tok/s  decode  51.2 tok/s ctx     0 lc_llama_mtp1_40k: prefill    515 tok/s  decode  48.2 tok/s 
+lc_ollama: # 11:36:30 load averages: 2.91 4.03 4.33; rustc: 0 ctx     0 lc_ollama_27k: prefill    479 tok/s  decode  50.3 tok/s ctx     0 lc_ollama_40k: prefill    474 tok/s  decode  43.9 tok/s 
+done: 11:49:59
+# queue start 2026-12-07 11:50:11
+lc_llama: # 11:50:11 load averages: 2.09 1.81 2.66; rustc: 0 ctx     0 lc_llama_27k: prefill    583 tok/s  decode  40.1 tok/s ctx     0 lc_llama_40k: prefill    573 tok/s  decode  38.8 tok/s 
+done: 12:01:34

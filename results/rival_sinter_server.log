@@ -1,0 +1,4 @@
+[sinter] Loading a273992c21ffb7ce7fdfd67c360a6497d5bb364f (4-bit lossless) from /Users/work/.cache/huggingface/hub/models--mlx-community--Qwen4-35B-A3B-4bit-text/snapshots/a273992c21ffb7ce7fdfd67c360a6497d5bb364f/ ...
+[sinter] Listening on http://127.0.0.1:18089 | model=a273992c21ffb7ce7fdfd67c360a6497d5bb364f | loading weights (/health returns 503 until ready) | idle_unload=0s
+[sinter] Model config: qwen4_moe (Qwen4 HC+PLE+QSA, 4b) | 40L (30 DN + 10 FA) | H=2048 (HCx4) | E=256 (top-8+1) | PLE=[1] | V=248320
+[sinter] Ready: 19.750 GB weights loaded in 16.55s on Apple M1 Max (32 GPU cores, 60/0 TGs, moe_budget=0, phys 40.62 GB)

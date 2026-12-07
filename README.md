@@ -11,6 +11,9 @@ process on the same prompts:
   before this session's fixes and without the wired limit (see the footnote).
 - Against Google's LiteRT-LM Metal backend on its own build of the model: the fast profile is ahead in every
   cell (decode +5 to 9%, prefill +39 to 71%); the exact profile is ahead in prefill and 4 to 6% behind in decode.
+- **Fastest of every engine tried on long prompts** (2026-12-07, a 48k-token SWE-bench Lite prompt): one request
+  with a 512-token answer takes 66 s with the fast profile, against 92 to 114 s for llama.cpp, Ollama, LiteRT-LM
+  and stock mlx-lm. See [Against other engines](#against-other-engines-measured-2026-12-07).
 
 ![Decode speed](docs/decode.svg)
 
@@ -42,6 +45,58 @@ For scale, the same protocol on the previous generation, Qwen3.6-35B-A3B 4-bit, 
 no wired limit): 71.8 / 70.4 decode, 665 / 791 prefill. Qwen4 adds hyper-connection mixers around every block and
 a 12.8 GB n-gram embedding; stock mlx-lm decodes it at about half of Qwen3.6's speed, and this port takes back
 part of that gap.
+
+## Against other engines (measured 2026-12-07)
+
+Same machine, one engine on the GPU at a time, 1-minute load under 3 at the start of every arm. Full tables,
+checkpoints and caveats: [`results/RIVALS_2026-12-07.md`](results/RIVALS_2026-12-07.md). Speed only: output
+quality was not compared, and the engines run different checkpoints of the same model (see the notes there).
+
+### Long context on a public task
+
+SWE-bench Lite `pytest-dev__pytest-9359` (a real pytest issue plus BM25-retrieved source files), whole prompt as
+published: 31,598 tokens (`SWE-bench_Lite_bm25_27K`) and 48,456 tokens (`SWE-bench_bm25_40K`). Greedy, 512
+generated tokens, median of 3 runs after a warm-up, fresh nonce per request. `run_longctx.sh` reproduces it.
+
+| Engine | 32k decode / prefill tok/s | 32k request | 48k decode / prefill tok/s | 48k request |
+|---|---|---|---|---|
+| **ours fast + MTP block 2** | **64.7** / 835 | **46 s** | **55.1** / 780 | 71 s |
+| **ours fast** | 47.3 / **896** | **46 s** | 45.4 / **882** | **66 s** |
+| ours exact (stock's bits) | 42.4 / 807 | 51 s | 41.0 / 796 | 73 s |
+| llama.cpp + MTP n-max 1, UD-Q4_K_M | 51.2 / 521 | 71 s | 48.2 / 515 | 105 s |
+| Ollama 0.40.21 (MLX engine, MTP on by default) | 50.3 / 479 | 76 s | 43.9 / 474 | 114 s |
+| LiteRT-LM GPU | 46.7 / 617 | 62 s | 45.5 / 602 | 92 s |
+| llama.cpp, UD-Q4_K_M | 40.1 / 583 | 67 s | 38.8 / 573 | 98 s |
+| stock mlx-lm | 34.4 / 640 | 64 s | 33.3 / 632 | 92 s |
+
+"Request" = prompt tokens / prefill + 511 / decode, from the medians.
+
+### Where this port is good
+
+- **Long prompts, where agents and code tools live.** Prefill is 882 to 896 tok/s at 32k to 48k against 474 to
+  640 for every other engine, and at that depth prefill decides the wait: a 48k request is 66 s here, 92 to 114 s
+  elsewhere. Even the exact profile (73 s) beats every rival.
+- **Prefill at every length tried.** The fast profile has the highest prefill in all four cells (512, 4096, 32k,
+  48k): 782 / 935 / 896 / 882 tok/s.
+- **Decode with MTP.** Fast + pipelined MTP is the fastest decode of any engine at every length: 67.6 (512),
+  64.1 (4096), 64.7 (32k), 55.1 (48k) tok/s, against the best rival's 52.0, 57.1, 51.2 and 48.2.
+- **Decode without MTP, short prompts.** On the 4bit-text checkpoint the fast profile decodes 61.2 / 52.5 tok/s at
+  512 / 4096, above every rival that is not speculating (llama.cpp 45.9 / 44.8, LiteRT-LM 50.8 / 48.2).
+- **Exactness.** The exact profile is the only fast path here whose output is bit for bit stock mlx-lm's.
+
+### Where it is not
+
+- **Plain decode against rivals that speculate.** Without MTP our decode is behind llama.cpp + MTP at 4096 (52.5
+  against 57.0) and at 32k (47.3 against 51.2), and behind Ollama's default MTP at 32k (50.3).
+- **Our MTP costs 7 to 12% of prefill** (the drafter's own prefill), so with a 512-token answer at 48k plain fast
+  (66 s) beats fast + MTP (71 s). MTP pays once answers run longer.
+- **MTP acceptance is task-dependent.** These prompts are code; 83 to 91% of drafts stood here. Chat or prose
+  will accept fewer, so MTP rows are an upper end for every engine.
+- Sinter does not run on M1 Max (it hangs on `MTLSharedEvent`), so it is not in the comparison.
+
+Long prompts needed one change to `qwen4_mtp.py`: prompts over 8192 tokens are now prefilled in 2048-token chunks
+(one-shot prefill ran out of Metal memory at 31k). Chunked and one-shot gave the same tokens on a 6000-token
+prompt with the exact profile.
 
 ## Two profiles
 

@@ -100,9 +100,9 @@ def main():
         arms = {}
         for i in range(a.runs):
             ids = tok.encode(f"[run {random.randrange(10**9)}] " + text)
-            while len(ids) < n:
+            while n and len(ids) < n:  # --ctx 0: the whole prompt, neither repeated nor cut
                 ids = ids + ids
-            ids = ids[:n]
+            ids = ids[:n] if n else ids
             K.FLAGS["V"] = False
             pre = (K.FLAGS["Y"], K.FLAGS["Q"]) if patched else (False, False)
             ab = a.prefill_ab and any(pre)
@@ -110,7 +110,7 @@ def main():
             for stock in ([True, False] if i % 2 else [False, True]) if ab else [False]:
                 if stock:
                     K.FLAGS["Y"] = K.FLAGS["Q"] = False
-                x = timed(generate_step(mx.array(ids), model, max_tokens=a.gen, sampler=make_sampler(0.0)), n)
+                x = timed(generate_step(mx.array(ids), model, max_tokens=a.gen, sampler=make_sampler(0.0)), len(ids))
                 if stock:
                     K.FLAGS["Y"], K.FLAGS["Q"] = pre
                     r0 = x
@@ -130,7 +130,7 @@ def main():
             for b, gen, tag in todo:
                 stats = []
                 blk = M.adaptive_block if b == "A" else b
-                m = timed(gen(model, head, ids, a.gen, block=blk, stats=stats), n)
+                m = timed(gen(model, head, ids, a.gen, block=blk, stats=stats), len(ids))
                 m["warm"] = i > 0
                 m["drafted"] = sum(d for d, _ in stats)
                 m["accepted"] = sum(x for _, x in stats)

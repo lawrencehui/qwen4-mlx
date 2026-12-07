@@ -261,17 +261,46 @@ def load_drafter(model_dir, model, fuse=True):
 # ------------------------------------------------------------------------------------------------ loop
 
 
+CHUNK, CHUNK_OVER = 2048, 8192
+
+
+def start(model, drafter, prompt_ids, cache):
+    """Prefill target and drafter on the prompt; returns the target's first new token [1, 1], evaluated.
+    Prompts over CHUNK_OVER tokens go through in CHUNK-token pieces (as mlx_lm's generate_step prefills), so
+    attention never holds an n x n score matrix; shorter prompts take the one-shot path the 512/4096 results used."""
+    n = len(prompt_ids)
+    prompt = mx.array([prompt_ids])
+    if n <= CHUNK_OVER:
+        hyper = target_hyper(model, prompt, cache)
+        first = target_argmax(model, hyper[:, -1:])
+        drafter.reset()
+        drafter.prefill(prompt, hyper, first)
+        mx.eval(first, cache_arrays(cache), drafter.state())
+        return first
+    hypers = []
+    for a in range(0, n, CHUNK):
+        h = target_hyper(model, prompt[:, a:a + CHUNK], cache)
+        mx.eval(h, cache_arrays(cache))
+        hypers.append(h)
+        mx.clear_cache()
+    first = target_argmax(model, hypers[-1][:, -1:])
+    shifted = mx.concatenate([prompt[:, 1:], first], axis=1)
+    drafter.reset()
+    for k, a in enumerate(range(0, n, CHUNK)):
+        out = drafter.forward(shifted[:, a:a + CHUNK], hypers[k])
+        mx.eval(out, drafter.state())
+    drafter._set_seed(*out)
+    drafter.appended = 0
+    mx.eval(first, drafter.state())
+    return first
+
+
+
 def generate(model, drafter, prompt_ids, max_tokens, block=3, stats=None):
     """Greedy tokens. block = verify width (1 kept token + block-1 drafts). Sets FLAGS["V"]."""
     K.FLAGS["V"] = True
     cache = model.make_cache()
-    prompt = mx.array([prompt_ids])
-    hyper = target_hyper(model, prompt, cache)
-    first = target_argmax(model, hyper[:, -1:])
-    drafter.reset()
-    drafter.prefill(prompt, hyper, first)
-    mx.eval(first, cache_arrays(cache), drafter.state())
-    del hyper
+    first = start(model, drafter, prompt_ids, cache)
     b = int(first.item())
     out = [b]
     yield b
@@ -320,13 +349,7 @@ def generate_pipelined(model, drafter, prompt_ids, max_tokens, block=3, stats=No
     pick = block if callable(block) else (lambda _stats: block)
     hist = stats if stats is not None else []
     cache = model.make_cache()
-    prompt = mx.array([prompt_ids])
-    hyper = target_hyper(model, prompt, cache)
-    first = target_argmax(model, hyper[:, -1:])
-    drafter.reset()
-    drafter.prefill(prompt, hyper, first)
-    mx.eval(first, cache_arrays(cache), drafter.state())
-    del hyper
+    first = start(model, drafter, prompt_ids, cache)
     out = [int(first.item())]
     yield out[0]
 

@@ -1,0 +1,16 @@
+# 10:19:15 load averages: 2.98 4.50 4.59; rustc: 0
+# server: env OLLAMA_HOST=127.0.0.1:11500 /Users/work/.cache/rivals/ollama-0.40.21/ollama serve
+lc_ollama_27k (1-minute load 2.8)
+  ctx 0 run 0 (warm-up): prompt 31598 prefill 328 decode 43.5 (512 tokens)
+  ctx 0 run 1: prompt 31598 prefill 486 decode 49.8 (512 tokens)
+  ctx 0 run 2: prompt 31597 prefill 476 decode 51.1 (512 tokens)
+  ctx 0 run 3: prompt 31598 prefill 479 decode 44.2 (512 tokens)
+ctx     0 lc_ollama_27k: prefill    479 tok/s  decode  49.8 tok/s
+exit 0
+lc_ollama_40k (1-minute load 1.9)
+  ctx 0 run 0 (warm-up): prompt 48456 prefill 851 decode 42.7 (512 tokens)
+  ctx 0 run 1: prompt 48456 prefill 945 decode 44.4 (512 tokens)
+  ctx 0 run 2: prompt 48455 prefill 946 decode 46.0 (512 tokens)
+  ctx 0 run 3: prompt 48456 prefill 945 decode 46.0 (512 tokens)
+ctx     0 lc_ollama_40k: prefill    945 tok/s  decode  46.0 tok/s
+exit 0

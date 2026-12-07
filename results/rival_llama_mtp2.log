@@ -1,0 +1,18 @@
+# 09:22:05 load averages: 2.84 3.63 3.95; rustc: 0
+# server: llama-server -m /Users/work/.cache/gguf-qwen4/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --host 127.0.0.1 --port 18080 -c 8192 -ngl 99 -np 1 --spec-type draft-mtp --spec-draft-n-max 2
+rival_llama_mtp2 (1-minute load 2.9)
+  ctx 512 run 0 (warm-up): prompt 512 prefill 527 decode 44.5 (128 tokens)
+  ctx 512 run 1: prompt 512 prefill 624 decode 49.2 (128 tokens)
+  ctx 512 run 2: prompt 512 prefill 624 decode 50.3 (128 tokens)
+  ctx 512 run 3: prompt 512 prefill 624 decode 47.9 (128 tokens)
+  ctx 512 run 4: prompt 512 prefill 623 decode 48.7 (128 tokens)
+  ctx 512 run 5: prompt 512 prefill 625 decode 46.9 (128 tokens)
+ctx   512 rival_llama_mtp2: prefill    624 tok/s  decode  48.7 tok/s
+  ctx 4096 run 0 (warm-up): prompt 4096 prefill 566 decode 56.4 (128 tokens)
+  ctx 4096 run 1: prompt 4096 prefill 569 decode 59.1 (128 tokens)
+  ctx 4096 run 2: prompt 4096 prefill 570 decode 55.4 (128 tokens)
+  ctx 4096 run 3: prompt 4096 prefill 562 decode 57.1 (128 tokens)
+  ctx 4096 run 4: prompt 4096 prefill 568 decode 57.9 (128 tokens)
+  ctx 4096 run 5: prompt 4096 prefill 569 decode 56.3 (128 tokens)
+ctx  4096 rival_llama_mtp2: prefill    569 tok/s  decode  57.1 tok/s
+exit 0
