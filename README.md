@@ -36,13 +36,21 @@ Measured on an M1 Max 64 GB against stock mlx-lm on the same checkpoint:
 
 - A Mac with Apple silicon and **48 GB of memory or more**; 64 GB for prompts past about 16k tokens. The weights
   take about 30 GB and peak use measured 36 to 40 GB.
-- [uv](https://docs.astral.sh/uv/) (or pip) and Python 3.11+.
+- Nothing else: the install script brings uv and Python. (With pip instead: Python 3.11+.)
 - About 28 GB of disk for the model, downloaded from Hugging Face on first use.
 
 ## Install
 
 ```bash
-uv tool install git+https://github.com/lawrencehui/qwen4-mlx
+curl -fsSL https://raw.githubusercontent.com/lawrencehui/qwen4-mlx/main/install.sh | sh
+```
+
+The [script](install.sh) checks that this is an Apple silicon Mac, installs [uv](https://docs.astral.sh/uv/) if it
+is missing, and installs the `qwen4-mlx` command in its own Python 3.12 environment. No sudo, nothing
+system-wide; run it again to upgrade. If you already use uv, the same in one line:
+
+```bash
+uv tool install --python 3.12 git+https://github.com/lawrencehui/qwen4-mlx
 ```
 
 Check the machine and the model download:
