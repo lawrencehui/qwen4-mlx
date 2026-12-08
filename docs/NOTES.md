@@ -5,6 +5,28 @@ numbers of the day they were measured; the README has the current ones. Read the
 sections call stages R, B and F exact on the strength of tests that later proved too small. Paths are relative to
 the repository root.
 
+## Serving memory guards (2026-12-08)
+
+pi on `qwen4-mlx serve` failed with "Stream ended without finish_reason": the GPU ran out of memory mid-reply
+(`kIOGPUCommandBufferCallbackErrorOutOfMemory` in the server log). mlx_lm.server had kept 10 saved prompt caches
+(19.25 GB at a ~90k-token session, 20 KB a token) beside the 33 GB of weights, never limits their bytes when it
+serves one request at a time, and kept the full cache after the error, so every retry failed the same way.
+`serve` now (`_guard_memory` in `cli.py`):
+
+- caps saved caches at 8 GB (`--prompt-cache-bytes`, also llama.cpp's `--cache-ram` default), enforced in the cache;
+- before each request, evicts saved caches until weights + caches + the request fit under 90% of the recommended
+  working set (50.1 GB here; the margin oMLX keeps), and refuses with a clear error if it still does not fit;
+- clears the caches after an out-of-memory error, so the client's retry can fit;
+- sends a failure after the stream has started as an OpenAI `error` event, which pi's OpenAI SDK raises with
+  the message, instead of closing the stream.
+
+The request estimate is the new tokens' KV, an 8k reply, and prefill working memory of 2.5 GB + 18 KB per context
+token. Measured peak above the start (fast profile, 2048-token prefill steps): 3.4 GB at a 31,628-token prompt and
+5.7 GB at 94,833 (KV included), i.e. working memory 2.75 and 3.8 GB. Checked through the server with a test budget
+of 38.3 GB: a second 32k prompt evicted the first's cache and ran; a 95k prompt got the error event; the next
+request ran. The out-of-memory path was checked in-process with a simulated Metal error, not a real one. A pi
+task (fix a bug, run it) completed against the restarted server. Not measured: prefill above 95k tokens.
+
 ## oMLX 0.8.6rc1 against us (measured 2026-12-07 22:34 to 23:25)
 
 oMLX 0.8.6rc1, the release wheel (`omlx-0.8.6rc1-cp312`, GitHub release asset; not the app), served on 127.0.0.1 with

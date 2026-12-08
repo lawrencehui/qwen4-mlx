@@ -6,6 +6,7 @@
   qwen4-mlx bench                     stock mlx-lm vs the exact and fast profiles (and MTP) on this machine
 """
 import argparse, json, os, platform, random, statistics, subprocess, sys, time
+from pathlib import Path
 
 from . import DEFAULT_MODEL, __version__, chat_template, data_path, patch, resolve
 
@@ -106,6 +107,110 @@ def cmd_generate(a):
           f"{', MTP block %d' % a.block if a.mtp else ''}]", file=sys.stderr)
 
 
+def kv_bytes_per_token(model_dir):
+    """KV-cache bytes one token adds: only the full-attention layers grow with the context."""
+    c = json.loads((Path(model_dir) / "config.json").read_text())
+    c = c.get("text_config", c)
+    n_full = c["layer_types"].count("full_attention") if "layer_types" in c else c["num_hidden_layers"]
+    return n_full * 2 * c["num_key_value_heads"] * c["head_dim"] * 2  # K and V, bf16
+
+
+def _is_oom(e):
+    s = str(e)
+    return "Insufficient Memory" in s or "OutOfMemory" in s
+
+
+def _guard_memory(S, caches, kv_per_token):
+    """Keep a request from running the GPU out of memory, and recover when one does anyway.
+
+    mlx_lm.server checks nothing before a prefill: an agent session that had filled the prompt cache ran the GPU
+    out of memory, the stream was cut with no finish_reason, and the full cache stayed, so every retry failed too.
+    Before each request this evicts saved caches (oldest first) until the request fits under 90% of the
+    recommended working set, the margin oMLX keeps for Metal's own overhead; after an out-of-memory error it
+    clears the cache so the client's retry can succeed; and an error after the stream has started goes to the
+    client as an error event instead of a silently closed stream.
+    """
+    import logging
+    import mlx.core as mx
+
+    budget = 0.9 * mx.device_info()["max_recommended_working_set_size"]
+    if os.environ.get("QWEN4_MLX_BUDGET_GB"):  # for testing the guard
+        budget = float(os.environ["QWEN4_MLX_BUDGET_GB"]) * 1e9
+    orig_stream_generate = S.stream_generate
+
+    def evict(need):
+        n = 0
+        for c in caches:
+            while len(c) and mx.get_active_memory() + need > budget:
+                c.trim_to(n_sequences=len(c) - 1)
+                mx.clear_cache()
+                n += 1
+        return n
+
+    def stream_generate(*args, prompt, prompt_cache, max_tokens, prefill_step_size=2048, **kw):
+        # The new tokens' KV, a reply of up to 8k tokens, and the prefill's working memory, which grows with the
+        # whole context (saved prefix included). Measured on the oQ4e-mtp snapshot, fast profile, 2048-token
+        # steps: peak above the start was 3.4 GB at a 31.6k prompt and 5.7 GB at 94.8k, KV included, i.e.
+        # working memory 2.75 and 3.8 GB, about 2.2 GB + 16.6 KB a token. The constants round both up.
+        cached = max((getattr(c, "offset", 0) for c in prompt_cache), default=0)
+        need = (kv_per_token * (len(prompt) + min(max_tokens, 8192))
+                + PREFILL_FIXED + PREFILL_PER_TOKEN * (cached + len(prompt)))
+        evicted = evict(need)
+        active = mx.get_active_memory()
+        mx.reset_peak_memory()
+        logging.info(f"qwen4-mlx: {len(prompt)} new prompt tokens; evicted {evicted} saved caches; "
+                     f"active {active / 1e9:.1f} GB + need {need / 1e9:.1f} GB, budget {budget / 1e9:.1f} GB")
+        if active + need > budget:
+            raise MemoryError(f"request needs {need / 1e9:.1f} GB but only {(budget - active) / 1e9:.1f} GB is "
+                              f"free with no saved caches left: the prompt is too long for this machine")
+        try:
+            yield from orig_stream_generate(*args, prompt=prompt, prompt_cache=prompt_cache, max_tokens=max_tokens,
+                                            prefill_step_size=prefill_step_size, **kw)
+        except Exception as e:
+            if not _is_oom(e):
+                raise
+            for c in caches:
+                c.trim_to(n_sequences=0)
+            mx.clear_cache()
+            raise MemoryError("GPU out of memory; the saved prompt caches were cleared, so a retry should fit") from e
+        finally:
+            logging.info(f"qwen4-mlx: peak {mx.get_peak_memory() / 1e9:.1f} GB "
+                         f"({(mx.get_peak_memory() - active) / 1e9:.1f} GB above the start)")
+
+    S.stream_generate = stream_generate
+
+    orig_headers = S.APIHandler._set_stream_headers
+    orig_completion = S.APIHandler.handle_completion
+
+    def _set_stream_headers(self, *args, **kw):
+        self._qwen4_streaming = True
+        return orig_headers(self, *args, **kw)
+
+    def handle_completion(self, *args, **kw):
+        self._qwen4_streaming = False
+        try:
+            return orig_completion(self, *args, **kw)
+        except Exception as e:
+            if not self._qwen4_streaming:
+                raise
+            # OpenAI's stream format: a data event with an "error" object. Clients raise it as an API error with
+            # this message (and retry), rather than reporting "stream ended without finish_reason".
+            logging.error(f"qwen4-mlx: request failed mid-stream: {e}")
+            err = {"error": {"message": str(e), "type": "server_error",
+                             "code": "out_of_memory" if isinstance(e, MemoryError) else None}}
+            try:
+                self.wfile.write(f"data: {json.dumps(err)}\n\n".encode())
+                self.wfile.flush()
+            except OSError:
+                pass
+
+    S.APIHandler._set_stream_headers = _set_stream_headers
+    S.APIHandler.handle_completion = handle_completion
+
+
+PREFILL_FIXED, PREFILL_PER_TOKEN = 2.5e9, 18e3
+
+
 def cmd_serve(a):
     import mlx_lm.server as S
     if a.host not in ("127.0.0.1", "localhost", "::1") and not a.i_know_this_is_exposed:
@@ -129,6 +234,30 @@ def cmd_serve(a):
         # every longer reply then stops at 512 with its tool call cut off and dropped. 262144 is the context
         # window, so, as with Ollama's default, a reply runs until the model ends it.
         sys.argv += ["--max-tokens", "262144"]
+    if "--prompt-cache-bytes" not in a.extra:
+        # Each agent turn saves its whole conversation as a new cache entry (about 1.9 GB at 90k tokens, 20 KB a
+        # token), and mlx_lm.server keeps 10 with no byte limit. Ten of them beside the 33 GB of weights ran the
+        # GPU out of memory mid-reply, which clients see as a stream cut off with no finish_reason.
+        sys.argv += ["--prompt-cache-bytes", "8GB"]
+    # mlx_lm.server enforces --prompt-cache-bytes only when it batches requests, and the kernels turn batching
+    # off, so the limit goes to the cache itself, which evicts on every insert.
+    base_cache = S.LRUPromptCache
+    caches = []
+
+    class _ByteCappedCache(base_cache):
+        def __init__(self, max_size=10, max_bytes=1 << 63):
+            super().__init__(max_size, S.ModelProvider.cap_bytes)
+            caches.append(self)
+
+    S.LRUPromptCache = _ByteCappedCache
+    orig_init = S.ModelProvider.__init__
+
+    def _init(self, cli_args, *args, **kw):
+        orig_init(self, cli_args, *args, **kw)
+        S.ModelProvider.cap_bytes = cli_args.prompt_cache_bytes
+
+    S.ModelProvider.__init__ = _init
+    _guard_memory(S, caches, kv_bytes_per_token(model))
     if "--chat-template" not in a.extra and not has_template(model):
         # Given at load, not set afterwards: mlx-lm decides has_chat_template and the tool-call parser from the
         # template when it builds the tokenizer.
