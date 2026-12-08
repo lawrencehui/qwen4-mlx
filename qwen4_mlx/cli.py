@@ -212,6 +212,36 @@ def _guard_memory(S, caches, kv_per_token):
 
 PREFILL_FIXED, PREFILL_PER_TOKEN = 2.5e9, 18e3
 
+# OpenAI-style effort names onto the four the Qwen4 template accepts (xhigh, high, low, off).
+EFFORTS = {"none": "off", "off": "off", "minimal": "low", "low": "low", "medium": "high", "high": "high",
+           "xhigh": "xhigh", "max": "xhigh"}
+
+
+def _pass_reasoning_effort(S):
+    """Hand a request's top-level reasoning_effort to the chat template.
+
+    Clients such as pi send their thinking level as OpenAI's top-level reasoning_effort; mlx_lm.server passes only
+    chat_template_kwargs to the template, which then thinks at its default, high. pi set to "minimal" thought at
+    high on every turn: 6k to 39k characters of thinking on some turns. Explicit chat_template_kwargs still win.
+    """
+    import logging
+
+    dump = os.environ.get("QWEN4_MLX_DUMP_DIR")  # save each request body, to replay a failure exactly
+
+    def _set(self, body):
+        if dump and isinstance(body, dict):
+            Path(dump).mkdir(parents=True, exist_ok=True)
+            (Path(dump) / f"{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns() % 10**9}.json").write_text(json.dumps(body))
+        if isinstance(body, dict) and isinstance(body.get("reasoning_effort"), str):
+            kw = body.get("chat_template_kwargs") or {}
+            effort = EFFORTS.get(body["reasoning_effort"].lower())
+            if effort and "reasoning_effort" not in kw and "enable_thinking" not in kw:
+                body["chat_template_kwargs"] = {**kw, "reasoning_effort": effort}
+                logging.info(f"qwen4-mlx: reasoning_effort {body['reasoning_effort']} -> {effort}")
+        self.__dict__["_qwen4_body"] = body
+
+    S.APIHandler.body = property(lambda self: self.__dict__.get("_qwen4_body"), _set)
+
 
 def cmd_serve(a):
     import mlx_lm.server as S
@@ -270,6 +300,7 @@ def cmd_serve(a):
 
     S.ModelProvider.__init__ = _init
     _guard_memory(S, caches, kv_bytes_per_token(model))
+    _pass_reasoning_effort(S)
     if "--chat-template" not in a.extra and not has_template(model):
         # Given at load, not set afterwards: mlx-lm decides has_chat_template and the tool-call parser from the
         # template when it builds the tokenizer.
