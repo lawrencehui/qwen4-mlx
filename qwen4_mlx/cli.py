@@ -124,6 +124,11 @@ def cmd_serve(a):
     S.ModelProvider._load = _load
     model = str(resolve(a.model))
     sys.argv = ["mlx_lm.server", "--model", model, "--host", a.host, "--port", str(a.port), *a.extra]
+    if "--max-tokens" not in a.extra:
+        # mlx_lm.server caps a request that sends no max_tokens at 512, and agent clients such as pi send none:
+        # every longer reply then stops at 512 with its tool call cut off and dropped. 262144 is the context
+        # window, so, as with Ollama's default, a reply runs until the model ends it.
+        sys.argv += ["--max-tokens", "262144"]
     if "--chat-template" not in a.extra and not has_template(model):
         # Given at load, not set afterwards: mlx-lm decides has_chat_template and the tool-call parser from the
         # template when it builds the tokenizer.
