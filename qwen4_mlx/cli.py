@@ -152,8 +152,10 @@ def _guard_memory(S, caches, kv_per_token):
         # whole context (saved prefix included). Measured on the oQ4e-mtp snapshot, fast profile, 2048-token
         # steps: peak above the start was 3.4 GB at a 31.6k prompt and 5.7 GB at 94.8k, KV included, i.e.
         # working memory 2.75 and 3.8 GB, about 2.2 GB + 16.6 KB a token. The constants round both up.
+        # On a cache hit prompt_cache is a fresh copy of the saved entry, not yet counted in active memory
+        # (measured: an 80-token turn on a ~90k session peaked 2.8 GB above the start); count it whole.
         cached = max((getattr(c, "offset", 0) for c in prompt_cache), default=0)
-        need = (kv_per_token * (len(prompt) + min(max_tokens, 8192))
+        need = (sum(c.nbytes for c in prompt_cache) + kv_per_token * (len(prompt) + min(max_tokens, 8192))
                 + PREFILL_FIXED + PREFILL_PER_TOKEN * (cached + len(prompt)))
         evicted = evict(need)
         active = mx.get_active_memory()
@@ -234,6 +236,16 @@ def cmd_serve(a):
         # every longer reply then stops at 512 with its tool call cut off and dropped. 262144 is the context
         # window, so, as with Ollama's default, a reply runs until the model ends it.
         sys.argv += ["--max-tokens", "262144"]
+    # mlx_lm.server ignores generation_config.json and samples greedily (temperature 0) when a request sends no
+    # temperature, as pi does. Greedy decoding on a ~100k-token agent session looped for 34 minutes on "I'm
+    # invoking the bash tool" without ever emitting the call. Default to the model's own sampling instead:
+    # temperature 1.0, top_p 0.95, top_k 20 (generation_config.json; Qwen's thinking-mode recommendation).
+    # A request that sends its own values still wins.
+    gen = Path(model) / "generation_config.json"
+    gen = json.loads(gen.read_text()) if gen.exists() else {}
+    for flag, key in (("--temp", "temperature"), ("--top-p", "top_p"), ("--top-k", "top_k")):
+        if flag not in a.extra and key in gen:
+            sys.argv += [flag, str(gen[key])]
     if "--prompt-cache-bytes" not in a.extra:
         # Each agent turn saves its whole conversation as a new cache entry (about 1.9 GB at 90k tokens, 20 KB a
         # token), and mlx_lm.server keeps 10 with no byte limit. Ten of them beside the 33 GB of weights ran the

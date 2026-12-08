@@ -27,6 +27,12 @@ of 38.3 GB: a second 32k prompt evicted the first's cache and ran; a 95k prompt 
 request ran. The out-of-memory path was checked in-process with a simulated Metal error, not a real one. A pi
 task (fix a bug, run it) completed against the restarted server. Not measured: prefill above 95k tokens.
 
+Later the same day: the estimate now also counts the copy of a saved cache that a turn works on (an 80-token turn
+on a ~90k session peaked 2.8 GB above its start, against a 2.7 GB estimate). And `serve` now defaults to the
+model's own sampling from `generation_config.json` (temperature 1.0, top_p 0.95, top_k 20): pi sends no
+temperature, mlx_lm.server then decoded greedily, and on a ~100k-token session the model repeated "I'm invoking
+the bash tool" for 34 minutes without emitting the call. A request's own values still win.
+
 ## oMLX 0.8.6rc1 against us (measured 2026-12-07 22:34 to 23:25)
 
 oMLX 0.8.6rc1, the release wheel (`omlx-0.8.6rc1-cp312`, GitHub release asset; not the app), served on 127.0.0.1 with
