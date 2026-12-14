@@ -1,0 +1,59 @@
+{
+ "info": {
+  "ranks": 1,
+  "profile": "stock",
+  "split": [
+   40
+  ],
+  "machine": {
+   "chip": "Apple M5 Pro",
+   "model": "Mac17,9",
+   "memory_gb": 48,
+   "macos": "27.2",
+   "gpu": "applegpu_g17s",
+   "max_working_set_gb": 37.4,
+   "python": "3.12.15",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.1.dev1007+g7b35ab571",
+   "qwen4_mlx": "0.1.0"
+  }
+ },
+ "rows": [
+  {
+   "prompt_tokens": 512,
+   "run": 1,
+   "prefill_tps": 1419.8293837618571,
+   "decode_tps": 53.93127690259901,
+   "ttft_s": 0.3606067079999775,
+   "total_s": 2.7154554580001786,
+   "peak_mem_gb": 34.79723511
+  },
+  {
+   "prompt_tokens": 512,
+   "run": 2,
+   "prefill_tps": 1420.188425607341,
+   "decode_tps": 52.2155648400347,
+   "ttft_s": 0.3605155420000301,
+   "total_s": 2.7927405000000363,
+   "peak_mem_gb": 34.79723511
+  },
+  {
+   "prompt_tokens": 4096,
+   "run": 1,
+   "prefill_tps": 1913.583887773689,
+   "decode_tps": 49.60281376842415,
+   "ttft_s": 2.1404862499994124,
+   "total_s": 4.700824874999853,
+   "peak_mem_gb": 35.968848706
+  },
+  {
+   "prompt_tokens": 4096,
+   "run": 2,
+   "prefill_tps": 1915.8866067231997,
+   "decode_tps": 49.74278994258521,
+   "ttft_s": 2.1379135829993174,
+   "total_s": 4.691047416999936,
+   "peak_mem_gb": 35.968832322
+  }
+ ]
+}

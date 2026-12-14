@@ -1,0 +1,42 @@
+{
+ "info": {
+  "ranks": 2,
+  "profile": "fast",
+  "split": [
+   6,
+   34
+  ],
+  "machine": {
+   "chip": "Apple M4 Pro",
+   "model": "Mac16,11",
+   "memory_gb": 24,
+   "macos": "27.2",
+   "gpu": "applegpu_g16s",
+   "max_working_set_gb": 17.8,
+   "python": "3.12.16",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.1.dev1007+g7b35ab571",
+   "qwen4_mlx": "0.1.0"
+  }
+ },
+ "rows": [
+  {
+   "prompt_tokens": 512,
+   "run": 1,
+   "prefill_tps": 1171.6430366318925,
+   "decode_tps": 55.803336429991745,
+   "ttft_s": 0.43699316600032034,
+   "total_s": 2.7128427500001635,
+   "peak_mem_gb": 4.712406484
+  },
+  {
+   "prompt_tokens": 4096,
+   "run": 1,
+   "prefill_tps": 1618.3006783869434,
+   "decode_tps": 51.392641959652,
+   "ttft_s": 2.531050042000061,
+   "total_s": 5.002220917000159,
+   "peak_mem_gb": 4.993543814
+  }
+ ]
+}
