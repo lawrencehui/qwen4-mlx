@@ -36,7 +36,7 @@ qwen4-mlx = "qwen4_mlx.cli:main"
 
 [tool.setuptools]
 packages = ["qwen4_mlx"]
-py-modules = ["qwen4_kernels", "qwen4_prefill", "qwen4_mtp", "qwen4_tok", "gdn_kernel_a"]
+py-modules = ["qwen4_kernels", "qwen4_prefill", "qwen4_mtp", "qwen4_tok", "qwen4_pipeline", "gdn_kernel_a"]
 
 [tool.setuptools.package-data]
 qwen4_mlx = ["data/*"]
